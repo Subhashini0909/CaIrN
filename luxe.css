@@ -157,3 +157,10 @@
 .pl-photo[hidden]{display:none}
 .pl-photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
 .pl-photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 18px 12px;font:500 12px Inter,sans-serif;color:#F3E3B0;background:linear-gradient(transparent,#0B1026e6)}
+
+/* photo mode: gates marked on the picture itself */
+.pl-ph .pll{font-size:24px;stroke-width:5.5px}
+.pl-ph .plm-n{font-size:17px}
+.pl-cap{margin:0;padding:10px 16px 12px;font:500 12px Inter,sans-serif;color:#C9CDE6;background:#0B1026}
+.pl-ph-img{filter:saturate(1.05)}
+@media(max-width:860px){.pl-ph .pll:not(.on){display:none}.pl-ph .pll{font-size:30px;stroke-width:7px}.pl-ph .plm-n{font-size:22px}}

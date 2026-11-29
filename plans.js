@@ -165,7 +165,11 @@ const NEW=(()=>{
 })();
 
 TAB.mr=8.5;TEM.mr=8.5;
-NEH.photo={url:'https://cdn.gamma.app/gi175i9v47ldswm/design-anything/SHiIwkjQyhMrKsdrlmpnS/IMXW8bEuiEapRUKTeKy9k.jpg',alt:'Artist\u2019s impression of Jerusalem with its rebuilt wall, gate towers and the temple at dawn',cap:'Artist\u2019s impression (AI-generated), not a historical record. The map below shows the order of the gates.'};
+NEH.photo={url:'https://cdn.gamma.app/gi175i9v47ldswm/design-anything/SHiIwkjQyhMrKsdrlmpnS/IMXW8bEuiEapRUKTeKy9k.jpg',alt:'Artist\u2019s impression of Jerusalem with its rebuilt wall, gate towers and the temple at dawn',cap:'Artist\u2019s impression (AI-generated), not a historical record. Gate positions mark the matching stretch of wall.'};
+// Gate positions on the photo (1000 x 558 canvas = the image). The picture is AI-made and shows no labelled gates, so these mark the matching stretch of wall.
+// To nudge one, edit its numbers: x, y, then label x, label y, label anchor.
+const PH=[[845,98,845,70,'middle'],[622,98,622,72,'middle'],[475,126,475,100,'middle'],[335,190,335,165,'middle'],[222,290,222,265,'middle'],[220,412,220,448,'middle'],[580,355,580,392,'middle'],[756,304,756,342,'middle'],[831,248,831,284,'middle'],[893,189,893,226,'middle'],[915,142,990,118,'end']];
+NEH.pts.forEach((q,i)=>{q.ph=PH[i]});
 const PLANS=[NEH,TAB,CAMP,TEM,ARK,NEW];
 PLANS.forEach(p=>{if(ART.draw[p.id])p.draw=ART.draw[p.id](p);p.facts=ART.facts[p.id]||[];p.pts.forEach(q=>{q.b=BK(q.r[0]);(q.m||[]).forEach(m=>{m.b=BK(m[0])})})});
 
@@ -188,8 +192,11 @@ function marker(q,i,on,w,R){R=R||11.5;const c=inch(q,w);
  return `<g class="plm${on?' on':''}${c?' inch':''}" data-pl="pt:${i}" data-pt="${i}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${i+1}. ${esc(q.n)}, ${esc(refTxt(q.r))}" transform="translate(${q.x} ${q.y})"><circle class="plm-h" r="${R+7.5}"/><circle class="plm-c" r="${R}"/><text class="plm-n" y="${(R*.36).toFixed(1)}" font-size="${R<10?10:12}" text-anchor="middle">${i+1}</text></g>`}
 function label(q,i,on){if(!q.l||q.nolab)return '';const[x,y,a,t]=q.l,L=lines(fill(t||q.n));
  return `<text class="pll${on?' on':''}" data-pl="pt:${i}" data-pt="${i}" x="${x}" y="${y}" text-anchor="${a}">${L.map((s,j)=>`<tspan x="${x}" dy="${j?13.5:0}">${esc(s)}</tspan>`).join('')}</text>`}
-function stage(p){const t=st(),w=here();
- return `<svg viewBox="${p.vb.length===4?p.vb.join(' '):'0 0 '+p.vb[0]+' '+p.vb[1]}" class="pl-svg" role="group" aria-label="${esc(p.t)}: ${p.pts.length} points. Tap a number to read about it.">${DEFS}${p.draw}${p.pts.map(q=>q.lead?`<line class="pl-lead" x1="${q.lead[0]}" y1="${q.lead[1]}" x2="${q.lead[2]}" y2="${q.lead[3]}"/>`:'').join('')}${p.pts.map((q,i)=>label(q,i,i===t.i)).join('')}${p.pts.map((q,i)=>marker(q,i,i===t.i,w,p.mr)).join('')}</svg>`}
+const photoMode=p=>!!(p.photo&&!p.photoFailed);
+const pv=p=>photoMode(p)?p.pts.map(q=>({...q,x:q.ph[0],y:q.ph[1],l:[q.ph[2],q.ph[3],q.ph[4]],lead:null})):p.pts;
+function stage(p){const t=st(),w=here(),ph=photoMode(p),V=pv(p),vb=ph?'0 0 1000 558':(p.vb.length===4?p.vb.join(' '):'0 0 '+p.vb[0]+' '+p.vb[1]);
+ const art=ph?`<image class="pl-ph-img" href="${esc(p.photo.url)}" x="0" y="0" width="1000" height="558" preserveAspectRatio="xMidYMid slice"/><rect width="1000" height="558" fill="url(#gPhShade)"/>`:p.draw;
+ return `<svg viewBox="${vb}" class="pl-svg${ph?' pl-ph':''}" role="group" aria-label="${esc(p.t)}: ${p.pts.length} points. Tap a number to read about it.">${DEFS}${ph?'<defs><linearGradient id="gPhShade" x1="0" y1="0" x2="0" y2="1"><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient></defs>':''}${art}${V.map(q=>q.lead?`<line class="pl-lead" x1="${q.lead[0]}" y1="${q.lead[1]}" x2="${q.lead[2]}" y2="${q.lead[3]}"/>`:'').join('')}${V.map((q,i)=>label(q,i,i===t.i)).join('')}${V.map((q,i)=>marker(q,i,i===t.i,w,ph?17:p.mr)).join('')}</svg>${ph?`<p class="pl-cap">${esc(p.photo.cap)}</p>`:''}`}
 function side(){const p=cur(),t=st(),q=p.pts[t.i];
  return `<span class="pl-pill">${esc(refTxt(q.r))}</span><h3 class="pl-name">${esc(fill(q.n))}</h3><p class="pl-d">${esc(fill(q.d))}</p>${q.s?`<p class="pl-m"><span>${esc(p.k)}</span>${esc(q.s)}</p>`:''}<div class="pl-a">${goBtn(q.r,q.b)}${(q.m||[]).map(m=>goBtn(m,m.b,m[3])).join('')}</div>`}
 function nav(){const p=cur(),t=st();return `<button class="g" data-pl="prev" aria-label="Previous point">\u2039 Previous</button><span class="pl-cnt">${t.i+1} / ${p.pts.length}</span><button class="g" data-pl="next" aria-label="Next point">Next \u203A</button>`}
@@ -199,7 +206,7 @@ function index(){const p=cur(),t=st(),w=here();
 function view(){const p=cur(),t=st(),pb=FROM?`<button class="g s bgback" data-pl="back">\u2039 Back to ${esc(BIB[FROM[0]][0])} ${FROM[1]}</button>`:'';
  return `<div class="card plp${p.dense?' pl-dense':''}">${pb}<div class="plsw" role="tablist" aria-label="Plans">${PLANS.map(x=>`<button class="${x.id===p.id?'on':''}" role="tab" aria-selected="${x.id===p.id}" data-pl="plan:${x.id}"><span aria-hidden="true">${x.ico}</span><b>${esc(x.t)}</b><small>${esc(x.sub)}</small></button>`).join('')}</div>
 <div class="pl-head"><h2>${esc(p.t)}</h2><p class="pl-intro">${esc(fill(p.intro))}</p>${p.facts.length?`<ul class="pl-facts">${p.facts.map(f=>`<li>${esc(fill(f))}</li>`).join('')}</ul>`:''}</div>
-${p.photo?`<figure class="pl-photo"><img class="pl-ph-img" src="${esc(p.photo.url)}" alt="${esc(p.photo.alt)}" loading="lazy" decoding="async"><figcaption>${esc(p.photo.cap)}</figcaption></figure>`:''}<div class="pl-grid"><div class="pl-stage">${stage(p)}</div><div class="pl-side"><div class="pld" aria-live="polite">${side()}</div><div class="pl-nav">${nav()}</div><p class="pl-foot">${esc(p.foot)}</p></div></div>
+<div class="pl-grid"><div class="pl-stage">${stage(p)}</div><div class="pl-side"><div class="pld" aria-live="polite">${side()}</div><div class="pl-nav">${nav()}</div><p class="pl-foot">${esc(p.foot)}</p></div></div>
 <div class="pl-index" role="list" aria-label="All points">${index()}</div><p class="pl-tip">Tap a number or its name. Arrow keys move between points.</p></div>`}
 
 /* ---------- updates without redrawing (keeps keyboard focus) ---------- */
@@ -226,6 +233,6 @@ document.addEventListener('keydown',e=>{if(typeof tab==='undefined'||tab!=='stud
  const k=e.key;if(k==='ArrowRight'||k==='ArrowDown'){e.preventDefault();pick(st().i+1);const n=r.querySelector(`.plm[data-pt="${st().i}"]`);n&&e.target.closest('.plm')&&n.focus()}
  else if(k==='ArrowLeft'||k==='ArrowUp'){e.preventDefault();pick(st().i-1);const n=r.querySelector(`.plm[data-pt="${st().i}"]`);n&&e.target.closest('.plm')&&n.focus()}});
 
-document.addEventListener('error',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('pl-ph-img')){const f=t.closest('figure');if(f)f.hidden=true}},true);
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('pl-ph-img')){const p=PLANS.find(x=>x.photo);if(p&&!p.photoFailed){p.photoFailed=true;if(typeof tab!=='undefined'&&tab==='study')render()}}},true);
 window.PLN={view,strip,plans:PLANS,forChapter};
 })();
