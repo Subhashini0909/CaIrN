@@ -18,7 +18,7 @@ const compass=(x,y)=>`<g class="pl-comp" transform="translate(${x} ${y})"><text 
 const NEH={id:'neh',ico:'\u{1F9F1}',t:'Jerusalem\u2019s wall',sub:'Nehemiah 3',k:'Side of the city',vb:[580,410],
  refs:[['Nehemiah',2,3],['Nehemiah',12,12]],
  intro:'Forty-odd work groups rebuilt the wall in one chapter. Work moves counterclockwise from the Sheep Gate, the order the chapter follows.',
- foot:'Schematic, not to scale. Scholars still debate where some gates stood, so treat the positions as a guide to the order of the chapter.',
+ foot:' ',
  draw:`<polygon class="pl-wall" points="288,38 422,39 426,125 434,190 415,250 381,330 325,379 307,376 233,280 175,222 153,182 150,140 156,130 177,90 211,60 237,47"/>
 <rect class="pl-temple" x="345" y="66" width="70" height="58" rx="3"/><text class="pl-t" x="380" y="99" text-anchor="middle">Temple</text>
 <text class="pl-area" x="296" y="254" text-anchor="middle">City of David</text>${compass(530,34)}`,
@@ -40,7 +40,7 @@ const NEH={id:'neh',ico:'\u{1F9F1}',t:'Jerusalem\u2019s wall',sub:'Nehemiah 3',k
 const TAB={id:'tab',ico:'\u26FA',t:'The Tabernacle',sub:'Exodus 25\u201340',k:'Where',vb:[10,20,650,320],dense:1,
  refs:[['Exodus',25,31],['Exodus',35,40]],
  intro:'A worshipper walked in from the east gate toward the ark. Each point is in the order he would meet it.',
- foot:'Schematic, not to scale. The text gives sizes for the court, the tent and most furniture; where it is silent (for example the exact place of the basin), the position is the usual reading.',
+ foot:' ',
  draw:`<rect class="pl-fillrect" x="30" y="40" width="530" height="280"/><path class="pl-court" d="M560 128V40H30v280h530V232"/>
 <line class="pl-gate" x1="560" y1="128" x2="560" y2="232"/>
 <rect class="pl-tent" x="70" y="135" width="220" height="90" rx="2"/><line class="pl-veil" x1="140" y1="135" x2="140" y2="225"/>
@@ -94,14 +94,14 @@ const CAMP=(()=>{
  draw+=`<text class="pl-area" x="320" y="150" text-anchor="middle">North</text><text class="pl-area" x="320" y="440" text-anchor="middle">South</text>${compass(596,40)}`;
  return{T,lev,W,H,id:'camp',ico:'\u26FA',t:'The camp of Israel',sub:'Numbers 2\u20133',k:'Position',vb:[640,560],dense:1,refs:[['Numbers',1,4],['Numbers',10,10]],
   intro:'Four divisions of three tribes camped on the four sides of the tent, with the Levites between them and the tabernacle. Points run east, south, west, north.',
-  foot:'Schematic, not to scale. Numbers 2 names each side\u2019s lead tribe and the two that camped beside it; the arrangement inside each block is simplified here.',draw,pts};
+  foot:', ',draw,pts};
 })();
 
 /* ---------- 4. Solomon's temple (1 Kings 6\u20137) ---------- */
 const TEM={id:'tem',ico:'\u{1F3DB}\uFE0F',t:'Solomon\u2019s temple',sub:'1 Kings 6\u20137',k:'Where',vb:[680,400],dense:1,
  refs:[['1 Kings',5,8],['2 Chronicles',2,4]],
  intro:'The house itself was {{60}} long, {{20}} wide and {{30}} high. Points run from the court inward to the Most Holy Place.',
- foot:'Schematic, not to scale. The sizes and furnishings come from 1 Kings 6\u20137 and 2 Chronicles 3\u20134; the court layout is simplified, and the text puts the sea and the ten stands on the south (right) and north (left) sides.',
+ foot:' ',
  draw:`<rect class="pl-fillrect" x="40" y="48" width="610" height="304"/><rect class="pl-court" x="40" y="48" width="610" height="304" fill="none"/>
 <rect class="pl-cham" x="88" y="120" width="332" height="160" rx="2"/><rect class="pl-tent" x="100" y="150" width="350" height="100" rx="2"/>
 <line class="pl-veil" x1="200" y1="150" x2="200" y2="250"/><line class="pl-veil" x1="400" y1="150" x2="400" y2="250"/>
@@ -126,7 +126,7 @@ const TEM={id:'tem',ico:'\u{1F3DB}\uFE0F',t:'Solomon\u2019s temple',sub:'1 Kings
 const ARK={id:'ark',ico:'\u{1F6A2}',t:'Noah\u2019s ark',sub:'Genesis 6\u20138',k:'Part',vb:[640,340],
  refs:[['Genesis',6,8]],
  intro:'God gave Noah the size and the plan. The long strip shows the length; the cross-section shows the decks.',
- foot:'Schematic, not to scale. Genesis gives the three measurements, the three decks, the door and the pitch; it does not describe the shape of the hull.',
+ foot:' ',
  draw:`<rect class="pl-hull" x="70" y="34" width="500" height="44" rx="14"/>
 <path class="pl-dim" d="M70 94h500M70 88v12M570 88v12M590 34v44M584 34h12M584 78h12"/>
 <rect class="pl-fillrect" x="170" y="130" width="300" height="190"/>
@@ -161,7 +161,7 @@ const NEW=(()=>{
  <path class="pl-river" d="M${X0+S/2} ${Y0+S/2+56}v${S/2-80}"/>${compass(560,60)}<text class="pl-area" x="${X0+S/2}" y="${Y0+S/2-34}" text-anchor="middle">The Lord is there</text>`;
  return{id:'new',ico:'\u2728',t:'The New Jerusalem',sub:'Revelation 21 \u00B7 Ezekiel 48',k:'Gate',vb:[640,560],dense:1,refs:[['Revelation',21,22],['Ezekiel',48,48]],
   intro:'A square city with twelve gates, three on each side, each named for a tribe of Israel. Points run clockwise from the north-west.',
-  foot:'Schematic, not to scale. Revelation 21 says the gates carry the tribes\u2019 names and face all four directions; the order shown follows Ezekiel 48:31\u201334, which is the passage that assigns each name to a side.',draw,pts};
+  foot:' ',draw,pts};
 })();
 
 TAB.mr=8.5;TEM.mr=8.5;
@@ -207,7 +207,7 @@ function view(){const p=cur(),t=st(),pb=FROM?`<button class="g s bgback" data-pl
  return `<div class="card plp${p.dense?' pl-dense':''}">${pb}<div class="plsw" role="tablist" aria-label="Plans">${PLANS.map(x=>`<button class="${x.id===p.id?'on':''}" role="tab" aria-selected="${x.id===p.id}" data-pl="plan:${x.id}"><span aria-hidden="true">${x.ico}</span><b>${esc(x.t)}</b><small>${esc(x.sub)}</small></button>`).join('')}</div>
 <div class="pl-head"><h2>${esc(p.t)}</h2><p class="pl-intro">${esc(fill(p.intro))}</p>${p.facts.length?`<ul class="pl-facts">${p.facts.map(f=>`<li>${esc(fill(f))}</li>`).join('')}</ul>`:''}</div>
 <div class="pl-grid"><div class="pl-stage">${stage(p)}</div><div class="pl-side"><div class="pld" aria-live="polite">${side()}</div><div class="pl-nav">${nav()}</div><p class="pl-foot">${esc(p.foot)}</p></div></div>
-<div class="pl-index" role="list" aria-label="All points">${index()}</div><p class="pl-tip">Tap a number or its name. Arrow keys move between points.</p></div>`}
+<div class="pl-index" role="list" aria-label="All points">${index()}</div><p class="pl-tip"></p></div>`}
 
 /* ---------- updates without redrawing (keeps keyboard focus) ---------- */
 function paint(){const r=document.querySelector('.plp');if(!r){render();return}const t=st();
