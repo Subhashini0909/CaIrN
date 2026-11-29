@@ -68,5 +68,5 @@ const R=[
 ];
 const mk=bk=>{const r=R.find(x=>x[0]===bk);if(!r)return null;const nm=BIB[bk][0];
  return{big:r[1],why:'',ppl:r[2].split(';').map(s=>{const p=s.split('|');return[p[0]+'',p[1],nm+' '+p[2]]}).map(a=>[a[0],a[1],a[2]]),vs:r[3].split(';').map(s=>{const p=s.split('|');return[nm+' '+p[0],p[1]]}),look:r[4].split(';'),jesus:r[5],one:r[6],cards:[]}};
-window.BKX&&(window.BKX.mk=mk);
+window.BKG&&(window.BKG.mk=mk);
 })();

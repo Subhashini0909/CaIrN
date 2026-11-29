@@ -54,7 +54,7 @@ const open=(bk,from)=>{
 <dl class="ovmeta"><div><dt>Author</dt><dd>${E(info[0])}</dd></div><div><dt>Written</dt><dd>${E(info[1])}</dd></div><div><dt>Written for</dt><dd>${E(info[3])}</dd></div></dl>
 <section class="ovs"><h3>Structure \u00B7 ${n} ${n===1?'chapter':'chapters'}</h3><div class="ovbar">${bar}</div><ul class="ovleg">${leg}</ul></section>
 <section class="ovt${narrow?' nr':''}"><h3>Key theme</h3>${diagram(info[4],d[1],narrow)}</section>
-<div class="ovft"><div><b>Key verse</b>${kvh}</div><div><b>Points to Christ</b>${E(d[2])}</div></div>${window.BKX?window.BKX.html(bk):''}</div>`;
+<div class="ovft"><div><b>Key verse</b>${kvh}</div><div><b>Points to Christ</b>${E(d[2])}</div></div>${window.BKG?window.BKG.html(bk):''}</div>`;
   BKOV._s={ov:document.body.style.overflow,o:from||document.activeElement};document.body.style.overflow='hidden';document.body.appendChild(el);
   const x=el.querySelector('[data-ovx]');x&&x.focus()};
 document.addEventListener('click',e=>{const sh=document.getElementById('ovsheet');if(!sh)return;if(e.target===sh||e.target.closest('[data-ovx]')){e.preventDefault();close();return}if(e.target.closest('[data-sx]')&&sh.contains(e.target))close()});

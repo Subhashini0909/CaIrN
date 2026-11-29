@@ -53,20 +53,21 @@ const CSS=`.bkx{margin-top:14px;display:grid;gap:10px}.bkx p{margin:0;font-size:
 .bkc .ti div{border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.45;background:var(--pc);border:1px solid #0000000d}.bkc .ti b{display:block;font:italic 600 16px var(--serif,Georgia,serif);color:#1D2757}.bkc .ti span{font-size:11px;letter-spacing:.06em;text-transform:uppercase}.bkc .ti span a{color:#5a5f78}
 .bkc .ky{margin-top:10px;font-size:13.5px;border-radius:12px;padding:10px 14px;background:#FBF1D7}.bkc .ky ul{margin:4px 0 6px;padding-left:18px}`;
 const css=()=>{if(!document.getElementById('bkxcss')){const s=document.createElement('style');s.id='bkxcss';s.textContent=CSS;document.head.appendChild(s)}};
-const html=bk=>{const d=BK[bk]||(BKX.mk&&BKX.mk(bk));if(!d)return '';css();BKX._bk=bk;
+const html=bk=>{const d=BK[bk]||(BKG.mk&&BKG.mk(bk));if(!d)return '';css();BKG._bk=bk;
  const L=a=>a.map(x=>`<li>${x}</li>`).join('');
+ const cs=[...new Set((d.cards||[]).concat((BKG.AT&&BKG.AT[bk])||[]))].filter(c=>CARDS[c]);
  return `<div class="bkx"><section class="k4"><h3>The big picture</h3><p class="big">${E(d.big)}</p>${d.why?`<p style="margin-top:6px"><b>Why it matters:</b> ${E(d.why)}</p>`:''}</section>
 <div class="bkg"><section class="k1"><h3>Key people</h3><ul>${L(d.ppl.map(p=>`${link(p[2])}: <b>${E(p[0])}</b> <small>${E(p[1])}</small>`))}</ul></section>
 <section class="k2"><h3>Key verses</h3><ul>${L(d.vs.map(v=>`${link(v[0])} <small>${E(v[1])}</small>`))}</ul></section></div>
 <div class="bkg"><section class="k3"><h3>Look for this</h3><ul>${L(d.look.map(E))}</ul></section><section class="k5"><h3>Jesus in this book</h3><p>${E(d.jesus)}</p></section></div>
 <section class="k1"><h3>In one sentence</h3><p class="one">${E(d.one)}</p></section>
-${d.cards&&d.cards.length?`<section class="k2"><h3>Study cards</h3><div class="chips">${d.cards.map(c=>`<button class="g s" data-bkxc="${c}">${E(CARDS[c].t)}</button>`).join('')}</div></section>`:''}</div>`};
+${cs.length?`<section class="k2"><h3>Study cards</h3><div class="chips">${cs.map(c=>`<button class="g s" data-bkxc="${c}">${E(CARDS[c].t)}</button>`).join('')}</div></section>`:''}</div>`};
 const card=id=>{const c=CARDS[id],p=document.querySelector('#ovsheet .ovp');if(!c||!p)return;
  p.innerHTML=`<div class="ovh"><div><small>Study card · ${link(c.r)}</small></div><button class="g s" data-ovx aria-label="Close">✕</button></div><div class="bkc"><h2>${E(c.t)}</h2><div class="sb">${E(c.s)}</div>
 <div class="ti">${c.it.map((i,n)=>`<div class="k${n%5+1}"><b>${E(i[0])}</b><span>${link(i[1])}</span><br>${E(i[2])}</div>`).join('')}</div>
 <div class="ky"><h4>Key truths</h4><ul>${c.k.map(x=>`<li>${E(x)}</li>`).join('')}</ul><b>Key verse:</b> ${link(c.v)}</div>
 <div class="chips" style="margin-top:12px"><button class="g s" data-bkxb>‹ Back to book guide</button></div></div>`;p.scrollTop=0};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-bkxc],[data-bkxb]');if(!t||!document.getElementById('ovsheet'))return;e.preventDefault();e.stopPropagation();
- if(t.dataset.bkxc)card(t.dataset.bkxc);else{const b=BKX._bk;window.BKOV.close();window.BKOV.open(b)}},true);
-const BKX=window.BKX={html,card,BK,CARDS};
+ if(t.dataset.bkxc)card(t.dataset.bkxc);else{const b=BKG._bk;window.BKOV.close();window.BKOV.open(b)}},true);
+const BKG=window.BKG={html,card,BK,CARDS};
 })();
