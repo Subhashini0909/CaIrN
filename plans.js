@@ -165,7 +165,7 @@ const NEW=(()=>{
 })();
 
 TAB.mr=8.5;TEM.mr=8.5;
-NEH.photo={url:'https://cdn.gamma.app/gi175i9v47ldswm/design-anything/SHiIwkjQyhMrKsdrlmpnS/IMXW8bEuiEapRUKTeKy9k.jpg',alt:'Artist\u2019s impression of Jerusalem with its rebuilt wall, gate towers and the temple at dawn',cap:'Artist\u2019s impression (AI-generated), not a historical record. Gate positions mark the matching stretch of wall.'};
+NEH.photo={url:'https://cdn.gamma.app/gi175i9v47ldswm/design-anything/SHiIwkjQyhMrKsdrlmpnS/IMXW8bEuiEapRUKTeKy9k.jpg',alt:'Artist\u2019s impression of Jerusalem with its rebuilt wall, gate towers and the temple at dawn',cap:' '};
 // Gate positions on the photo (1000 x 558 canvas = the image). The picture is AI-made and shows no labelled gates, so these mark the matching stretch of wall.
 // To nudge one, edit its numbers: x, y, then label x, label y, label anchor.
 const PH=[[845,98,845,70,'middle'],[622,98,622,72,'middle'],[475,126,475,100,'middle'],[335,190,335,165,'middle'],[222,290,222,265,'middle'],[220,412,220,448,'middle'],[580,355,580,392,'middle'],[756,304,756,342,'middle'],[831,248,831,284,'middle'],[893,189,893,226,'middle'],[915,142,990,118,'end']];
