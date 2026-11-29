@@ -31,9 +31,14 @@ NM.load=cb=>{loadEv();if(cb)waiting.push(cb);if(D||busy)return;busy=1;
   D.forEach((e,i)=>e.rw.forEach((r,ri)=>{let p=0;r.r.forEach(d=>{p+=d;const a=IDX.get(p);a?a.push([i,ri]):IDX.set(p,[[i,ri]])})}));
   busy=0;waiting.splice(0).forEach(f=>f())}).catch(()=>{busy=0;NM.err=1;waiting.splice(0).forEach(f=>f())})};
 let EV=null,VM=null,evBusy=0,BYN=null;
-const loadEv=()=>{if(EV||evBusy)return;evBusy=1;fetch('events.json').then(r=>r.json()).then(j=>{EV=j.e;VM=j.v;evBusy=0;if(NM.cfg.refresh)NM.cfg.refresh();if(typeof sheet!=='undefined'&&sheet&&stack.length)fillLife(stack[stack.length-1])}).catch(()=>{evBusy=0;EV=false;if(typeof sheet!=='undefined'&&sheet&&stack.length)fillLife(stack[stack.length-1])})};
+// Chapters that events.json does not cover get a hand-written entry from happening.js (chapter ranges). Verse lookups fall back to it.
+const HR={};
+const addHp=()=>{const H=window.HAPPEN;if(!H||!EV||EV._hp)return;EV._hp=1;
+ H.forEach(([b,c1,c2,t,y,x])=>{const i=EV.length;EV.push({t,y,c:1,sec:[['What is happening',x],['Read from',`${BIB[b][0]} ${c1}:1`]]});for(let c=c1;c<=c2;c++)HR[b+'.'+c]=i})};
+const vmx=k=>{if(VM&&VM[k])return VM[k];const p=k.split('.'),i=HR[p[0]+'.'+p[1]];return i==null?undefined:[i]};
+const loadEv=()=>{if(EV||evBusy)return;evBusy=1;fetch('events.json').then(r=>r.json()).then(j=>{EV=j.e;VM=j.v;addHp();evBusy=0;if(NM.cfg.refresh)NM.cfg.refresh();if(typeof sheet!=='undefined'&&sheet&&stack.length)fillLife(stack[stack.length-1])}).catch(()=>{evBusy=0;EV=false;if(typeof sheet!=='undefined'&&sheet&&stack.length)fillLife(stack[stack.length-1])})};
 const nameIdx=n=>{if(!D)return null;if(!BYN){BYN=new Map();D.forEach((e,i)=>{const c=BYN.get(e.n);if(c==null||refs(D[c]).length<refs(e).length)BYN.set(e.n,i)})}const i=BYN.get(n);return i==null?null:i};
-NM.ev=(b,c,v)=>{if(!VM)return '';const k=b+'.'+c+'.'+v;return VM[k]?` class="evm" data-ev="${k}" tabindex="0" role="button" title="What is happening in this verse"`:''};
+NM.ev=(b,c,v)=>{if(!VM)return '';const k=b+'.'+c+'.'+v;return vmx(k)?` class="evm" data-ev="${k}" tabindex="0" role="button" title="What is happening in this verse"`:''};
 const loadBg=cb=>{if(BG)return cb();if(bgBusy)return;bgBusy=1;fetch('names-bg.json').then(r=>r.json()).then(j=>{BG=j;bgBusy=0;cb()}).catch(()=>{bgBusy=0;BG=false;cb()})};
 
 // ---------- matching names inside a KJV verse ----------
@@ -90,7 +95,7 @@ const showPop=el=>{if(!D||sheet)return;const ids=parse(el.dataset.nm);hidePop();
  pop.style.left=x+'px';pop.style.top=Math.max(8,y)+'px'};
 document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('.nm');if(!el||!matchMedia('(hover:hover)').matches)return;clearTimeout(hideT);clearTimeout(showT);showT=setTimeout(()=>showPop(el),220)});
 document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('sup.evm');if(!el||!matchMedia('(hover:hover)').matches||sheet||!EV)return;clearTimeout(hideT);clearTimeout(showT);
- showT=setTimeout(()=>{const ix=(VM[el.dataset.ev]||[]).slice(0,3);hidePop();pop=document.createElement('div');pop.className='nmpop';pop.innerHTML=`<div class="nmp-h"><b>What is happening here</b></div>`+ix.map(n=>`<div class="nmp-b">${EV[n].c?'📖':'📌'} ${esc(EV[n].t)}${EV[n].y?` <span class="mute">(${esc(EV[n].c?EV[n].y:'about '+EV[n].y)})</span>`:''}</div>`).join('')+`<div class="nmp-f">click for details</div>`;document.body.appendChild(pop);
+ showT=setTimeout(()=>{const ix=(vmx(el.dataset.ev)||[]).slice(0,3);hidePop();pop=document.createElement('div');pop.className='nmpop';pop.innerHTML=`<div class="nmp-h"><b>What is happening here</b></div>`+ix.map(n=>`<div class="nmp-b">${EV[n].c?'📖':'📌'} ${esc(EV[n].t)}${EV[n].y?` <span class="mute">(${esc(EV[n].c?EV[n].y:'about '+EV[n].y)})</span>`:''}</div>`).join('')+`<div class="nmp-f">click for details</div>`;document.body.appendChild(pop);
   const r=el.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;let x=Math.max(8,Math.min(innerWidth-w-8,r.left)),y=r.bottom+8;if(y+h>innerHeight-8&&r.top>h+16)y=r.top-h-8;pop.style.left=x+'px';pop.style.top=Math.max(8,y)+'px'},250)});
 document.addEventListener('mouseout',e=>{if(e.target.closest&&e.target.closest('sup.evm')){clearTimeout(showT);hideT=setTimeout(hidePop,150)}});
 document.addEventListener('mouseout',e=>{const el=e.target.closest&&e.target.closest('.nm');if(!el)return;clearTimeout(showT);hideT=setTimeout(hidePop,150)});
@@ -291,12 +296,12 @@ const evOne=(e,o,n)=>`<details class="nmev"${o?' open':''}><summary>${e.c?'📖'
  +evRow('When',esc([e.y&&(e.c?e.y:'about '+e.y),e.d].filter(Boolean).join(' · ')))+(e.sec||[]).map(([l,t])=>evRow(esc(l),evLink(t))).join('')
  +(n!=null&&(e.r||(e.at||[]).length)?`<div class="nmevr"><button type="button" class="s nmatl" data-atle="${n}">📍 Passage and map</button></div>`:'')+evRow('Who',(e.who||[]).map(evChip).join(' '))+evRow('Where',(e.at||[]).map(evChip).join(' '))+evRow('Part of',esc((e.po||[]).join(', ')))+evRow('Includes',esc((e.in||[]).join(' · ')))
  +evRow('Happened before',esc((e.pre||[]).join(', ')))+evRow('Happened after',esc((e.nx||[]).join(', ')))+(e.r?evRow('Passage',evRng(e.r)):'')+'</details>';
-const evHtml=k=>{const[b,c,v]=k.split('.').map(Number),ix=(VM&&VM[k]||[]).slice(0,4);
+const evHtml=k=>{const[b,c,v]=k.split('.').map(Number),ix=(vmx(k)||[]).slice(0,4);
  return `<div class="nmhd"><button class="g s" data-nmback ${stack.length>1?'':'hidden'}>‹ Back</button><span class="grow"></span><button class="g s" data-nmx aria-label="Close">✕</button></div>
  <div class="nmbody"><div class="nmtitle"><h2>${esc(BIB[b][0])} ${c}:${v}</h2><span class="nmtag big">What is happening here</span></div>${ix.map((n,j)=>evOne(EV[n],j===0,n)).join('')}
  </div>`};
 let EVK=[];
-NM.openEv=k=>{if(!EV||!VM||!VM[k])return;hidePop();
+NM.openEv=k=>{if(!EV||!VM||!vmx(k))return;hidePop();
  if(!sheet){sheet=document.createElement('div');sheet.className='nmsheet';sheet.innerHTML='<div class="nmscrim" data-nmx></div><div class="nmpanel" role="dialog" aria-modal="true" aria-label="Verse events" tabindex="-1"></div>';document.body.appendChild(sheet);document.body.classList.add('nmlock')}
  stack=[-1];RI=[undefined];EVK=[k];draw();sheet.querySelector('.nmpanel').focus({preventScroll:true})};
 const draw=()=>{if(!sheet)return;const i=stack[stack.length-1];if(i<0){const p=sheet.querySelector('.nmpanel');p.innerHTML=evHtml(EVK[0]);p.scrollTop=0;return}sheet.querySelector('.nmpanel').innerHTML=detail(i,RI[RI.length-1]);sheet.querySelector('.nmpanel').scrollTop=0};
