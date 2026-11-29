@@ -153,7 +153,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#cp
 // ---------- After every render ----------
 function post(){
  hidePop();
- const sec=typeof tab!=='undefined'&&['subs','review','calendar','settings'].includes(tab),mb=document.querySelector('.morebtn');mb&&mb.classList.toggle('on',sec);
+ const sec=typeof tab!=='undefined'&&['review','calendar','settings'].includes(tab),mb=document.querySelector('.morebtn');mb&&mb.classList.toggle('on',sec);
  setRdh();setTimeout(setRdh,350);prog();
  if(L){if(!inReader()||L.key!==lsKey())lsStop();else{lsMark();const b=document.querySelector('[data-up=listen]');b&&(b.textContent='Stop')}}
 }

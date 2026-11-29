@@ -164,3 +164,6 @@
 .pl-cap{margin:0;padding:10px 16px 12px;font:500 12px Inter,sans-serif;color:#C9CDE6;background:#0B1026}
 .pl-ph-img{filter:saturate(1.05)}
 @media(max-width:860px){.pl-ph .pll:not(.on){display:none}.pl-ph .pll{font-size:30px;stroke-width:7px}.pl-ph .plm-n{font-size:22px}}
+/* Study, Deep Study and Bills now live inside Bible / Wallet; their nav buttons stay in the DOM so internal jumps still work */
+nav button.ghost{display:none!important}
+.grpseg{margin:0 0 18px}
