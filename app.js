@@ -214,7 +214,7 @@ function animate(v,on){if(!on||(window.matchMedia&&matchMedia('(prefers-reduced-
  v.querySelectorAll('.card').forEach((e,i)=>e.style.setProperty('--i',Math.min(i,12)));v.querySelectorAll('.chap,.bk,.day').forEach((e,i)=>e.style.setProperty('--i',Math.min(i,40)));
  v.classList.add('enter');clearTimeout(animate.t);animate.t=setTimeout(()=>v.classList.remove('enter'),1500)}
 function render(anim){if(!views[tab])tab='today';try{localStorage.setItem('cairn-tab',tab)}catch(e){}const v=$('#view');v.innerHTML=views[tab]();animate(v,anim);$('#dl').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
- const h=new Date().getHours();$('#gr').textContent=tab==='today'?(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+'!':({bible:'Bible reading',study:'Study',wallet:'Money',subs:'Bills',review:'Review',calendar:'Calendar',settings:'Settings'})[tab]||'';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab))}
+ const h=new Date().getHours();$('#gr').textContent=tab==='today'?(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+'!':({bible:'Bible reading',study:'Study',deep:'Deep Study',wallet:'Money',subs:'Bills',review:'Review',calendar:'Calendar',settings:'Settings'})[tab]||'';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab))}
 const num=id=>Math.max(0,parseFloat($(id).value)||0);
 
 document.addEventListener('click',e=>{document.querySelectorAll('.w-menu[open]').forEach(d=>{if(!d.contains(e.target))d.open=false});const b=e.target.closest('button');if(!b)return;const D=b.dataset,id=b.id;
