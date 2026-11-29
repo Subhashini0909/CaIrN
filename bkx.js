@@ -39,23 +39,32 @@ offerings:{t:'The Offerings in Leviticus',s:'Worship, obedience, atonement, devo
 };
 const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link=r=>{const m=String(r).match(/^(.+?) (\d+)/),b=m?BIB.findIndex(x=>x[0]===m[1]):-1;return b<0?E(r):`<a href="#" data-sx="ref:${b}:${m[2]}">${E(r)}</a>`};
-const CSS=`.bkx{margin-top:12px;display:grid;gap:10px}.bkx h3{margin:0 0 5px;font:600 12px var(--sans,inherit);letter-spacing:.08em;text-transform:uppercase;color:var(--mute,#757A8F)}.bkx p{margin:0;font-size:14px;line-height:1.5}
-.bkx section{background:#fbf7ee;border:1px solid var(--gold2,#e3d3a8);border-radius:14px;padding:10px 14px}.bkx ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5}.bkx li small{color:var(--mute,#757A8F)}
-.bkg{display:grid;gap:8px}@media(min-width:700px){.bkg{grid-template-columns:1fr 1fr}}.bkx .chips,.bkc .chips{display:flex;flex-wrap:wrap;gap:6px}.bkx .chips button{width:auto}
-.bkc h2{margin:0;font:600 24px/1.1 var(--serif,Georgia,serif);color:var(--acc,#1D2757)}.bkc .sb{margin:2px 0 10px;color:var(--mute,#757A8F);font-size:13px}.bkc .ti{display:grid;gap:8px;margin-top:6px}@media(min-width:700px){.bkc .ti{grid-template-columns:1fr 1fr}}
-.bkc .ti div{background:#fbf7ee;border:1px solid var(--gold2,#e3d3a8);border-radius:12px;padding:8px 12px;font-size:13.5px;line-height:1.45}.bkc .ti b{display:block;font-size:14px;color:var(--acc,#1D2757)}.bkc .ti span{font-size:12px}.bkc .ky{margin-top:10px;font-size:13.5px}`;
+const CSS=`.bkx{margin-top:14px;display:grid;gap:10px}.bkx p{margin:0;font-size:13.5px;line-height:1.55;color:#2b2e44}
+.bkx section{border-radius:14px;padding:12px 14px;background:var(--pc,#FBF7EE);border:1px solid #0000000d}
+.bkx h3,.bkc h4{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:6px;background:var(--pr,#f1e4c3);font:600 10.5px var(--sans,inherit);letter-spacing:.12em;text-transform:uppercase;color:#3a3a4f}
+.bkx ul{margin:0;padding:0;list-style:none;font-size:13px;line-height:1.5}.bkx li{padding:4px 0 4px 20px;position:relative;border-top:1px dashed #0000001a}.bkx li:first-child{border-top:0}.bkx li:before{content:"";position:absolute;left:3px;top:11px;width:8px;height:8px;border-radius:50%;background:var(--pr,#d9c48c)}
+.bkx li small{color:#6b6f86}.bkx li a{color:#1D2757;font-weight:600}
+.k1{--pc:#FCEBE7;--pr:#F6CFC6}.k2{--pc:#E4EEF8;--pr:#BFD6EE}.k3{--pc:#E7F1E3;--pr:#C3DDB9}.k4{--pc:#FBF1D7;--pr:#EFD9A2}.k5{--pc:#EEE8F7;--pr:#D5C9EB}
+.bkg{display:grid;gap:10px}@media(min-width:700px){.bkg{grid-template-columns:1fr 1fr}}
+.bkx .chips,.bkc .chips{display:flex;flex-wrap:wrap;gap:6px}.bkx .chips button{width:auto;border-radius:999px;background:#fff}
+.bkx .big{font:italic 500 16px/1.5 var(--serif,Georgia,serif);color:#1D2757}.bkx .one{font:italic 500 15px/1.45 var(--serif,Georgia,serif);text-align:center;color:#1D2757}
+.bkc{--tt:#1D2757}.bkc h2{margin:0;font:italic 600 28px/1.1 var(--serif,Georgia,serif);color:#1D2757}.bkc .sb{margin:4px 0 10px;color:#6b6f86;font-size:13px;letter-spacing:.04em}
+.bkc .ti{display:grid;gap:8px;margin-top:6px}@media(min-width:700px){.bkc .ti{grid-template-columns:1fr 1fr}}
+.bkc .ti div{border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.45;background:var(--pc);border:1px solid #0000000d}.bkc .ti b{display:block;font:italic 600 16px var(--serif,Georgia,serif);color:#1D2757}.bkc .ti span{font-size:11px;letter-spacing:.06em;text-transform:uppercase}.bkc .ti span a{color:#5a5f78}
+.bkc .ky{margin-top:10px;font-size:13.5px;border-radius:12px;padding:10px 14px;background:#FBF1D7}.bkc .ky ul{margin:4px 0 6px;padding-left:18px}`;
 const css=()=>{if(!document.getElementById('bkxcss')){const s=document.createElement('style');s.id='bkxcss';s.textContent=CSS;document.head.appendChild(s)}};
-const html=bk=>{const d=BK[bk];if(!d)return '';css();BKX._bk=bk;
- return `<div class="bkx"><section><h3>The big picture</h3><p>${E(d.big)}</p><p style="margin-top:6px"><b>Why it matters:</b> ${E(d.why)}</p></section>
-<div class="bkg"><section><h3>Key people</h3><ul>${d.ppl.map(p=>`<li>${link(p[2])}: <b>${E(p[0])}</b> <small>${E(p[1])}</small></li>`).join('')}</ul></section>
-<section><h3>Key verses</h3><ul>${d.vs.map(v=>`<li>${link(v[0])} <small>${E(v[1])}</small></li>`).join('')}</ul></section></div>
-<div class="bkg"><section><h3>Look for this</h3><ul>${d.look.map(x=>`<li>${E(x)}</li>`).join('')}</ul></section><section><h3>Jesus in this book</h3><p>${E(d.jesus)}</p></section></div>
-<section><h3>In one sentence</h3><p>${E(d.one)}</p></section>
-${d.cards&&d.cards.length?`<section><h3>Study cards</h3><div class="chips">${d.cards.map(c=>`<button class="g s" data-bkxc="${c}">${E(CARDS[c].t)}</button>`).join('')}</div></section>`:''}</div>`};
+const html=bk=>{const d=BK[bk]||(BKX.mk&&BKX.mk(bk));if(!d)return '';css();BKX._bk=bk;
+ const L=a=>a.map(x=>`<li>${x}</li>`).join('');
+ return `<div class="bkx"><section class="k4"><h3>The big picture</h3><p class="big">${E(d.big)}</p>${d.why?`<p style="margin-top:6px"><b>Why it matters:</b> ${E(d.why)}</p>`:''}</section>
+<div class="bkg"><section class="k1"><h3>Key people</h3><ul>${L(d.ppl.map(p=>`${link(p[2])}: <b>${E(p[0])}</b> <small>${E(p[1])}</small>`))}</ul></section>
+<section class="k2"><h3>Key verses</h3><ul>${L(d.vs.map(v=>`${link(v[0])} <small>${E(v[1])}</small>`))}</ul></section></div>
+<div class="bkg"><section class="k3"><h3>Look for this</h3><ul>${L(d.look.map(E))}</ul></section><section class="k5"><h3>Jesus in this book</h3><p>${E(d.jesus)}</p></section></div>
+<section class="k1"><h3>In one sentence</h3><p class="one">${E(d.one)}</p></section>
+${d.cards&&d.cards.length?`<section class="k2"><h3>Study cards</h3><div class="chips">${d.cards.map(c=>`<button class="g s" data-bkxc="${c}">${E(CARDS[c].t)}</button>`).join('')}</div></section>`:''}</div>`};
 const card=id=>{const c=CARDS[id],p=document.querySelector('#ovsheet .ovp');if(!c||!p)return;
  p.innerHTML=`<div class="ovh"><div><small>Study card · ${link(c.r)}</small></div><button class="g s" data-ovx aria-label="Close">✕</button></div><div class="bkc"><h2>${E(c.t)}</h2><div class="sb">${E(c.s)}</div>
-<div class="ti">${c.it.map(i=>`<div><b>${E(i[0])}</b><span>${link(i[1])}</span><br>${E(i[2])}</div>`).join('')}</div>
-<div class="ky"><b>Key truths</b><ul>${c.k.map(x=>`<li>${E(x)}</li>`).join('')}</ul><b>Key verse:</b> ${link(c.v)}</div>
+<div class="ti">${c.it.map((i,n)=>`<div class="k${n%5+1}"><b>${E(i[0])}</b><span>${link(i[1])}</span><br>${E(i[2])}</div>`).join('')}</div>
+<div class="ky"><h4>Key truths</h4><ul>${c.k.map(x=>`<li>${E(x)}</li>`).join('')}</ul><b>Key verse:</b> ${link(c.v)}</div>
 <div class="chips" style="margin-top:12px"><button class="g s" data-bkxb>‹ Back to book guide</button></div></div>`;p.scrollTop=0};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-bkxc],[data-bkxb]');if(!t||!document.getElementById('ovsheet'))return;e.preventDefault();e.stopPropagation();
  if(t.dataset.bkxc)card(t.dataset.bkxc);else{const b=BKX._bk;window.BKOV.close();window.BKOV.open(b)}},true);
