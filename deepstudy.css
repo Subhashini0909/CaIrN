@@ -1,0 +1,17 @@
+.dp-row{display:flex;gap:8px;margin:0 0 8px;flex-wrap:wrap}.dp-row select{flex:1 1 90px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.dp-row button{flex:1 1 120px}.dp-pick{padding-bottom:10px}
+.dp-v{border-left:4px solid var(--gold,#B8913F)}.dp-ref{font:600 20px var(--serif,Georgia,serif);margin-bottom:8px;color:var(--acc)}
+.dp-cur{font:400 19px/1.6 var(--serif,Georgia,serif);margin:6px 0}.dp-dim{color:var(--mute);font-size:14px;margin:4px 0}.dp-cur sup,.dp-dim sup{color:var(--gold,#B8913F);font-weight:600}
+.dp-sections{padding:6px 14px}.dp-s{border-bottom:1px solid var(--line)}.dp-s:last-child{border:0}
+.dp-s summary{cursor:pointer;padding:14px 2px;font-weight:600;list-style:none;display:flex;justify-content:space-between}
+.dp-s summary::-webkit-details-marker{display:none}.dp-s summary::after{content:"+";color:var(--mute);font-size:20px}.dp-s[open] summary::after{content:"\2013"}
+.dp-b{padding:0 2px 14px;line-height:1.55}.dp-b p{margin:0 0 10px}.dp-b .g{margin:0 8px 8px 0}
+.dp-big{font:600 18px var(--serif,Georgia,serif)}.dp-m{color:var(--mute);font-size:13px}
+.dp-chip{display:inline-block;background:var(--tint);color:var(--acc);border-radius:999px;padding:4px 10px;margin:0 6px 6px 0;font-size:13px}
+.dp-x{display:block;width:100%;text-align:left;background:var(--track);border:0;border-radius:12px;padding:10px 12px;margin-bottom:8px;color:var(--ink);cursor:pointer;font:inherit}
+.dp-x b{display:block;color:var(--acc);font-size:14px}.dp-x span{font-size:14px;color:var(--ink)}.dp-more{background:none;border:0;color:var(--acc);font-weight:600;padding:6px 0;cursor:pointer}
+.dp-tl{list-style:none;margin:0 0 8px 6px;padding:0 0 0 20px;border-left:2px solid var(--line)}.dp-tl li{position:relative;padding:0 0 14px 6px}
+.dp-tl li::before{content:"";position:absolute;left:-28px;top:5px;width:12px;height:12px;border-radius:6px;background:var(--line);border:2px solid var(--card)}
+.dp-tl li.on::before{background:var(--gold,#B8913F);box-shadow:0 0 0 3px var(--tint)}.dp-tl li.on{font-weight:600}.dp-tl em{display:block;font-style:normal;font-weight:400;color:var(--mute);font-size:13px}
+.dp-l{background:none;border:0;padding:0;color:var(--acc);font:inherit;text-decoration:underline;cursor:pointer;text-align:left}
+#dpnote{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
