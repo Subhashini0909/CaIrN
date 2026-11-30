@@ -202,5 +202,6 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  else if(a.startsWith('vs:')){const v=+a.slice(3);ST.vo=ST.vo&&ST.v===v?0:1;ST.v=v;ST.xall=0;save();render();ST.vo&&toVerse()}
  else if(a.startsWith('tov:')){ST.v=+a.slice(4);ST.vo=1;ST.t='verses';ST.xall=0;save();render();toVerse()}
  else if(a.startsWith('go:')){const o=tok(a.slice(3));ST.b=o.b;ST.c=o.c;ST.v=o.v;ST.vo=1;ST.t='verses';ST.xall=0;save();render();toVerse()}});
-window.addEventListener('mmgo',e=>{const[b,c,v]=e.detail;ST.b=b;ST.c=c;ST.v=v;ST.vo=1;ST.t='verses';ST.xall=0;save();if(typeof tab!=='undefined'&&tab!=='deep'){const t=document.querySelector('[data-tab=deep]');t&&t.click()}else render()});
+window.addEventListener('mmgo',e=>{const[b,c,v]=e.detail;ST.b=b;ST.c=c;ST.v=v;ST.vo=1;ST.t='verses';ST.xall=0;save();if(typeof tab!=='undefined'&&tab!=='deep')tab='deep';render(true)});
+window.DEEPX={get ST(){return ST},save};
 })();

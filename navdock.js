@@ -3,27 +3,53 @@
    (or Deep Study's tabs and chapter arrows) into one sticky bar, and adds a "Guide" button to the reading tools
    that opens "How to read this chapter" and "People and places" without scrolling to the bottom. */
 (()=>{
+if(typeof GRP!=='undefined')GRP.bible=[['bible','Plan'],['study','Study']];   // Study and Deep Study are one tab now
 const $=(s,r=document)=>r.querySelector(s),root=document.documentElement;
 let min=false,lastY=scrollY,tick=0,ro=null,trig=null,cgTab='guide';
 
 /* The tab row (sub-tabs, or Deep Study's tabs) always stays on screen; only the row above it tucks away. */
 function dockH(){const d=$('#view>.sdock');if(!d){root.style.setProperty('--dockh','0px');return}
- const tr=d.querySelector('.seg.main,.dsx-tabs'),shift=tr?tr.offsetTop:d.offsetHeight+4;
+ const tr=d.querySelector('.hubtabs'),shift=tr?tr.offsetTop:d.offsetHeight+4;
  d.style.setProperty('--dkshift',shift+'px');root.style.setProperty('--dockh',(min?d.offsetHeight-shift:d.offsetHeight)+'px')}
+
+/* ---- one Study tab: reading, chapter study and the library share one row ---- */
+const MAIN=[['s:read','Read'],['d:over','Overview'],['d:verses','Verse by verse'],['d:people','People'],['d:places','Places'],['d:mind','Mind map'],['d:links','Connections'],['d:time','Timeline']],
+ MORE=[['s:tv','Treasured verses'],['s:cmp','Compare'],['s:search','Search'],['s:notes','Study notes'],['d:notes','Chapter notes'],['s:bg','Background'],['s:plans','Plans'],['s:tl','Bible timeline'],['d:book','About the book']];
+const inTab=()=>typeof tab!=='undefined'&&(tab==='study'||tab==='deep');
+const cur=()=>{const X=window.STUDYX,D=window.DEEPX;return tab==='deep'?'d:'+(D?D.ST.t:'over'):'s:'+(X?X.U.sub:'read')};
+function hubRow(){const c=cur(),mo=MORE.find(x=>x[0]===c),r=document.createElement('div');r.className='hubtabs';r.setAttribute('role','tablist');
+ r.innerHTML=MAIN.map(([k,l])=>`<button role="tab" class="${k===c?'on':''}" aria-selected="${k===c}" data-hub="${k}">${l}</button>`).join('')
+  +`<button class="hubmoreb${mo?' on':''}" data-hub="more" aria-haspopup="menu" aria-expanded="false">${mo?mo[1]:'More'} <span aria-hidden="true">\u25BE</span></button>`;return r}
+function closeMenu(){const m=$('.hubmenu');if(m)m.remove();const b=$('.hubmoreb[aria-expanded="true"]');if(b)b.setAttribute('aria-expanded','false')}
+function openMenu(btn){if($('.hubmenu')){closeMenu();return}const c=cur(),m=document.createElement('div');m.className='hubmenu';m.setAttribute('role','menu');
+ m.innerHTML=MORE.map(([k,l])=>`<button role="menuitem" class="${k===c?'on':''}" data-hub="${k}">${l}</button>`).join('');document.body.appendChild(m);
+ const r=btn.getBoundingClientRect(),w=m.offsetWidth;m.style.top=r.bottom+6+'px';m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';btn.setAttribute('aria-expanded','true');const f=m.querySelector('button');f&&f.focus()}
+function openHub(id){const X=window.STUDYX,D=window.DEEPX;if(!X||!D)return;const side=id[0],key=id.slice(2),from=cur()[0];
+ if(X.U.edit&&!confirm('Discard this unsaved note?'))return;
+ if(side!==from){if(from==='s'){D.ST.b=X.ST.bk;D.ST.c=X.ST.ch;D.ST.v=1;D.ST.vo=0;D.ST.xall=0}else{X.ST.bk=D.ST.b;X.ST.ch=D.ST.c}}   // the chapter follows you between the two halves
+ if(side==='s'){tab='study';const U=X.U;U.sub=key;U.edit=null;U.nid=null;U.from=0}else{tab='deep';D.ST.t=key}
+ D.save();save();render(true);scrollTo({top:0})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hub]');
+ if(!b){if(!e.target.closest('.hubmenu'))closeMenu();return}
+ const a=b.dataset.hub;if(a==='more')return openMenu(b);closeMenu();openHub(a)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+addEventListener('scroll',closeMenu,{passive:true});addEventListener('resize',closeMenu);
 
 function build(v){
  if(v.querySelector(':scope>.sdock'))return;
  const g=v.querySelector(':scope>.grpseg');
- if(!g||!g.querySelector('[data-tab="bible"]'))return;           // only the Bible group: Plan / Study / Deep Study
+ if(!g||!g.querySelector('[data-tab="bible"]'))return;           // only the Bible group: Plan / Study
  const dock=document.createElement('div');dock.className='sdock';v.insertBefore(dock,g);dock.appendChild(g);
- const main=v.querySelector(':scope>.seg.main');if(main)dock.appendChild(main);
+ if(tab==='deep'){const s=g.querySelector('[data-tab="study"]');if(s){s.classList.add('on');s.setAttribute('aria-selected','true')}}   // Deep Study is part of the Study tab now
+ const main=v.querySelector(':scope>.seg.main');if(main)main.remove();
  const ver=[...v.children].find(e=>e.classList&&e.classList.contains('seg')&&!e.classList.contains('main')&&!e.classList.contains('grpseg'));
  if(ver){if(matchMedia('(max-width:860px)').matches)v.insertBefore(ver,dock.nextSibling);else dock.appendChild(ver)}   // phones: version switch scrolls with the page, keeping the dock slim
  const tabs=v.querySelector('.dsx-tabs');
  if(tabs){const t=v.querySelector('.dsx-t'),pc=v.querySelector('.dsx-nav [data-dp="pc"]'),nc=v.querySelector('.dsx-nav [data-dp="nc"]');
   if(t&&pc&&nc){const n=document.createElement('div');n.className='dk-ch';
    n.innerHTML=`<button data-dp="pc" aria-label="Previous chapter"${pc.disabled?' disabled':''}>\u2039</button><b>${t.textContent.replace(/\s+/g,' ').trim()}</b><button data-dp="nc" aria-label="Next chapter"${nc.disabled?' disabled':''}>\u203A</button>`;dock.appendChild(n)}
-  dock.appendChild(tabs)}
+  tabs.remove()}
+ if(inTab())dock.appendChild(hubRow());
  if(ro)ro.disconnect();if('ResizeObserver' in window){ro=new ResizeObserver(dockH);ro.observe(dock)}
  min=false;v.classList.remove('dock-min');dockH();
 }
