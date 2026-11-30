@@ -88,3 +88,15 @@
 /* The NLT feed repeats the passage title ("Nehemiah 10:1-39, NLT") and the chapter name above the text; the page already shows the chapter title. */
 .scr.nlt h1:first-child,.scr.nlt>section>h1:first-child,.scr.nlt .bk_ch_vs_header{display:none}
 .scr.nlt>section:first-of-type>h2:first-child{display:none}
+
+/* ---------- "About this book": rows adapt to the width of the card, not the screen ---------- */
+.bkabout{container-type:inline-size}
+.bkabout dl{grid-template-columns:1fr!important;gap:8px}
+.bkabout dl div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 12px;align-items:baseline}
+.bkabout dt,.bkabout dd{min-width:0;overflow-wrap:anywhere}
+.bkabout dt{flex:none}
+@container (min-width:560px){.bkabout dl{grid-template-columns:1fr 1fr!important;column-gap:28px}}
+.bkabout .bkx{display:flex;flex-wrap:wrap;gap:8px}.bkabout .bkx button{flex:1 1 130px}
+
+/* "How to read this chapter" and "People and places" now live in the Guide panel, so they are no longer repeated at the bottom of the chapter. */
+.rd .rguide,.rd .nmlist{display:none!important}
