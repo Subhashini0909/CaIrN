@@ -1,0 +1,75 @@
+/* ---------- Study navigation dock: Plan/Study/Deep Study + sub-tabs stay in reach ----------
+   One sticky bar holds the section switch, the sub-tabs and the version switch (or, in Deep Study,
+   the chapter arrows). It tucks away when you scroll down and slides back the moment you scroll up. */
+:root{--dtop:0px;--dockh:0px}
+@media(min-width:861px){:root{--dtop:var(--hdr,76px)}}
+
+#view>.sdock{position:sticky;top:var(--dtop);z-index:15;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;
+ margin:-8px calc(-1*clamp(24px,3.2vw,56px)) 14px;padding:10px clamp(24px,3.2vw,56px) 0;background:#FAF7F0fa;
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);
+ transition:transform .22s ease,box-shadow .22s ease}
+#view>.sdock.stuck{box-shadow:0 8px 22px #14172b14}
+#view.dock-min>.sdock{transform:translateY(calc(-1*var(--dkshift,100%)));box-shadow:none}
+#view>.sdock .grpseg,#view>.sdock .seg{margin:0}
+#view>.sdock .grpseg{flex:0 0 auto}
+#view>.sdock .grpseg button{padding:7px 16px;font-size:13.5px}
+#view>.sdock .seg:not(.main):not(.grpseg){margin-left:auto;padding:3px}
+#view>.sdock .seg:not(.main):not(.grpseg) button{min-width:0;padding:6px 14px;font-size:13px}
+#view>.sdock .seg.main{flex:1 0 100%;order:5;gap:26px;border-bottom:0;overflow-x:auto;scrollbar-width:none;margin:0}
+#view>.sdock .seg.main::-webkit-scrollbar{display:none}
+#view>.sdock .seg.main button{padding:9px 2px 10px;font-size:14px;margin-bottom:0}
+
+/* Deep Study: chapter arrows sit in the dock, the tab row follows */
+#view>.sdock .dk-ch{margin-left:auto;display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px}
+#view>.sdock .dk-ch b{font:600 15px var(--serif,Georgia,serif);padding:0 10px;white-space:nowrap;color:var(--ink)}
+#view>.sdock .dk-ch button{width:32px;height:32px;padding:0;border-radius:50%;background:#F4EFE2;color:var(--ink);box-shadow:none;font-size:18px;line-height:1}
+#view>.sdock .dk-ch button:disabled{opacity:.35}
+#view>.sdock .dsx-tabs{flex:1 0 100%;order:5;margin:0;border-bottom:0;gap:18px}
+#view>.sdock .dsx-tabs button{padding:10px 2px 11px}
+
+/* Reader: chapter row and tools sit directly under the dock, and follow it when it tucks away */
+.rd .rtools{top:calc(var(--dtop) + var(--dockh));transition:top .22s ease}
+@media(min-width:861px){
+ .rd .rdh{top:calc(var(--dtop) + var(--dockh));transition:top .22s ease}
+ .rd .rtools{top:calc(var(--dtop) + var(--dockh) + var(--rdh,64px))}
+}
+
+/* Compact reading tools: one slim row, no captions */
+.rd .rtools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px 10px;gap:0;row-gap:0;align-items:center;margin-top:0}
+.rd .rtools::-webkit-scrollbar{display:none}
+.rd .rtools .rtgl,.rd .rtools .rtcur,.rd .rtools .rhint{display:none}
+.rd .rtools .rtg{flex:none;display:flex;align-items:center;padding:0 12px;border-left:1px solid var(--line)}
+.rd .rtools .rtg:first-child{border-left:0;padding-left:2px}
+.rd .rtools .rtb{display:flex;align-items:center;gap:6px}
+.rd .rtools .rtb button{height:30px;font-size:12.5px;white-space:nowrap}
+.rd .rtools .rtg-hl .rtb{gap:4px}
+.rd .rtools .rtg-hl .rtb button{width:26px;height:26px}
+.rd .rtools .rtg-hl .rtb button .sw{width:16px;height:16px}
+
+/* Chapter guide button + panel (How to read, People and places) */
+.rd .tools .cgbtn{background:var(--lx-night,#0F1533);color:#F3E3B0;display:inline-flex;align-items:center;gap:7px}
+.rd .tools .cgbtn i{font-style:normal;background:#ffffff1f;border-radius:99px;padding:0 7px;font-size:11.5px;color:#fff}
+.cgscrim{position:fixed;inset:0;z-index:89;background:#0f153366;opacity:0;transition:opacity .2s;pointer-events:none}
+.cgscrim.on{opacity:1;pointer-events:auto}
+.cgpanel{position:fixed;z-index:90;top:0;right:0;bottom:0;width:min(440px,100vw);background:#FCFAF5;box-shadow:-14px 0 44px #14172b33;
+ display:flex;flex-direction:column;transform:translateX(104%);transition:transform .26s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.cgpanel.on{transform:none;visibility:visible}
+.cgpanel header{position:static;flex:none;display:flex;align-items:center;gap:10px;min-height:0;margin:0;padding:14px 16px 0;background:none;border:0;backdrop-filter:none}
+.cgpanel header h2{margin:0;flex:1;font:600 22px var(--serif,Georgia,serif);color:var(--ink)}
+.cgpanel header button{width:36px;height:36px;padding:0;border-radius:50%;background:#F1ECDD;color:var(--ink);box-shadow:none;font-size:18px}
+.cgtabs{flex:none;display:flex;gap:20px;padding:6px 16px 0;border-bottom:1px solid var(--line)}
+.cgtabs button{background:none;box-shadow:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 0;margin-bottom:-1px;color:var(--mute);font:500 14px Inter,sans-serif}
+.cgtabs button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--gold)}
+.cgbody{flex:1;overflow:auto;padding:16px;overscroll-behavior:contain}
+.cgbody details{border:0;margin:0}.cgbody summary{display:none}
+@media(max-width:860px){
+ .rd .tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rd .tools::-webkit-scrollbar{display:none}.rd .tools button{flex:none}
+ .cgpanel{top:auto;width:100%;height:82dvh;border-radius:22px 22px 0 0;transform:translateY(104%)}
+ #view>.sdock{margin-inline:-14px;padding-inline:14px}
+ #view>.sdock .grpseg{flex:1 0 100%}
+ #view>.sdock .grpseg button{flex:1}
+ #view>.seg:not(.main):not(.grpseg){width:100%;margin-top:0}
+ #view>.seg:not(.main):not(.grpseg) button{flex:1;min-width:0}
+ #view>.sdock .dk-ch{margin-left:0;flex:1 0 100%;justify-content:space-between}
+}
+@media(prefers-reduced-motion:reduce){#view>.sdock,.rd .rdh,.rd .rtools,.cgpanel,.cgscrim{transition:none}}
