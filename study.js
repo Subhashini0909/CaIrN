@@ -188,7 +188,7 @@ const chapIntro=()=>{const bk=ST.bk,d=(window.CHAPINFO||{})[bk],again=()=>{if(U.
  const bi=(window.BOOKINFO||[])[bk];if(!T)y=c&&typeof c[2]==='string'&&c[2]?c[2]:((window.CHAPWHY||{})[bk]||{})[ST.ch]?window.CHAPWHY[bk][ST.ch]:bi&&bi[4]?`It builds the book’s main theme — ${bi[4]}.`:'';
  const row=(l,v)=>v?link(`<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`):'',ds=T?ta:c;
  const card=`<section class="exp"${lg} aria-label="${L[0]}"><h3>${L[0]}</h3><dl>${row(L[1],a)}${row(L[2],w)}${row(L[3],y)}</dl></section>`;
- return card+(ds?`<details class="chintro"${lg} ${U.chopen?'open':''}><summary>${L[4]}</summary>${link(`<p class="chs">${esc(ds[0])}</p>`)}<h3>${L[5]}</h3>${(T?ta[3]:c[1]).map(x=>`<div class="chc"><b>${esc(x[0])}</b><p>${esc(x[1])}</p></div>`).join('')}</details>`:'')};
+ return card+(!T&&window.JRN?JRN.html(bk,ST.ch):'')+(ds?`<details class="chintro"${lg} ${U.chopen?'open':''}><summary>${L[4]}</summary>${link(`<p class="chs">${esc(ds[0])}</p>`)}<h3>${L[5]}</h3>${(T?ta[3]:c[1]).map(x=>`<div class="chc"><b>${esc(x[0])}</b><p>${esc(x[1])}</p></div>`).join('')}</details>`:'')};
 document.addEventListener('toggle',e=>{const c=e.target.classList;if(!c)return;if(c.contains('chintro'))U.chopen=e.target.open;if(c.contains('bkabout'))U.abt={k:ST.bk+':'+ST.ch,o:e.target.open}},true);
 const bkExtras=()=>{const X=window.BKX;if(!X)return{h:'',on:0};X.warm(()=>{typeof rr==='function'&&rr()});
  const mp=X.maps(ST.bk),tc=X.tlCount(ST.bk),k=U.bkx&&U.bkx.bk===ST.bk?U.bkx.k:null,btn=(a,ic,l)=>`<button class="g s ${k===a?'on':''}" data-sx="bkx:${a}" aria-pressed="${k===a}">${ic} ${l}</button>`;
