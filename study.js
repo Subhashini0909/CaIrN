@@ -16,8 +16,8 @@ NM.cfg.go=(b,c,v)=>{ST.bk=b;ST.ch=c;U.sub='read';U.nid=null;U.edit=null;U.flash=
 document.addEventListener('toggle',e=>{const c=e.target.classList;if(c&&c.contains('nmlist'))U.nmopen=e.target.open;if(c&&c.contains('bkp'))U.bk=e.target.open},true);
 // ---- reading tools: Highlight (h), Underline (u), Important (i), Clear (x) ----
 // Highlight colours: h yellow, g green, p pink, v purple, i red, b grey, o orange (to do), c teal (caution), e blue (person), l lime (place). Only one colour per piece of text; underline (u) can be added on top.
-const TL=[['h','Holy Spirit'],['g','Blessing'],['p','Promise'],['v','God and Christ'],['i','Warning'],['b','Bad'],['o','To do'],['c','Caution'],['e','Person'],['l','Place'],['u','Underline'],['t','Treasure'],['n','Note'],['r','Related'],['x','Clear']];
-const COL='hgpvibcel',VC={e:' hpe',l:' hpl',h:' hl',u:' ul',i:' imp',g:' hg',p:' hp',v:' hv',b:' hb',o:' ho',c:' hc'};
+const TL=[['h','Holy Spirit'],['g','Blessing'],['p','Promise'],['v','God and Christ'],['i','Warning'],['b','Bad'],['o','To do'],['c','Caution'],['a','Prayer'],['d','Command'],['f','Faith'],['m','Love'],['y','Prophecy'],['k','Hope'],['j','Grace'],['q','Wisdom'],['w','Worship'],['z','Repentance'],['e','Person'],['l','Place'],['u','Underline'],['t','Treasure'],['n','Note'],['r','Related'],['x','Clear']];
+const COL='hgpvibceladfmykjqwz',VC={k:' hhp',j:' hgr',q:' hwi',w:' hwo',z:' hrp',a:' hpr',d:' hcm',f:' hfa',m:' hlv',y:' hpf',e:' hpe',l:' hpl',h:' hl',u:' ul',i:' imp',g:' hg',p:' hp',v:' hv',b:' hb',o:' ho',c:' hc'};
 const canon=f=>[...new Set(f)].sort().join('');
 const ad=(f,t)=>canon((COL.includes(t)?[...f].filter(c=>!COL.includes(c)).join(''):f)+t);
 const tog=(f,t)=>{f=f||'';return f.includes(t)?f.replace(t,''):ad(f,t)};
@@ -28,7 +28,7 @@ const hlMig=()=>{Object.keys(ST.hl).forEach(k=>{if(!/^\d+:\d+:\d+$/.test(k))retu
 hlMig();
 const hash=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return h};
 const secTxt=x=>{const d=document.createElement('div');d.innerHTML=(x.hd?`<h1>${esc(x.t)}</h1>`:'')+x.h;return d.textContent};
-const TLG=[['Highlight','hgpvibocel'],['Mark','ux'],['Study','tnr']],HLK='hgpvibocel';
+const TLG=[['Highlight','hgpviboceladfmykjqwz'],['Mark','ux'],['Study','tnr']],HLK='hgpviboceladfmykjqwz';
 const tools=(nmb,tv)=>{const lab=Object.fromEntries(TL),hl=HLK.includes(ST.tool),
  sw=k=>k==='x'?'\u2715':k==='t'?'\u2665':k==='n'?'\u270E':k==='r'?'\u21C4':k==='u'?'U':'Aa',
  cls=k=>k==='x'?'':k==='t'?'tvsw':k==='n'?'tvsw vnsw':k==='r'?'tvsw':'a-'+k,

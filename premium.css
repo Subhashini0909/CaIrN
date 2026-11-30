@@ -59,6 +59,17 @@ mark{background:linear-gradient(transparent 50%,#E3C77A99 50%);color:inherit;pad
 .a-c,.scr .vs.hc{background:linear-gradient(transparent 45%,#8FD9E3D9 45%)}
 .a-e,.scr .vs.hpe{background:linear-gradient(transparent 45%,#9DC3F7D9 45%)}
 .a-l,.scr .vs.hpl{background:linear-gradient(transparent 45%,#CFE77FD9 45%)}
+/* More highlight colours: prayer indigo, command tan, faith lemon, love coral, prophecy orchid */
+.a-a,.scr .vs.hpr{background:linear-gradient(transparent 45%,#A9B4F5D9 45%)}
+.a-d,.scr .vs.hcm{background:linear-gradient(transparent 45%,#DCC29DD9 45%)}
+.a-f,.scr .vs.hfa{background:linear-gradient(transparent 45%,#FFE680D9 45%)}
+.a-m,.scr .vs.hlv{background:linear-gradient(transparent 45%,#FF9F9AD9 45%)}
+.a-y,.scr .vs.hpf{background:linear-gradient(transparent 45%,#E39BEAD9 45%)}
+.a-k,.scr .vs.hhp{background:linear-gradient(transparent 45%,#98E6CFD9 45%)}
+.a-j,.scr .vs.hgr{background:linear-gradient(transparent 45%,#F0C6E8D9 45%)}
+.a-q,.scr .vs.hwi{background:linear-gradient(transparent 45%,#CBC27AD9 45%)}
+.a-w,.scr .vs.hwo{background:linear-gradient(transparent 45%,#F5CFA8D9 45%)}
+.a-z,.scr .vs.hrp{background:linear-gradient(transparent 45%,#C9A7BED9 45%)}
 .a-u,.scr .vs.ul,.nb u,.rte u{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:var(--acc)}
 .a-i,.imp,.scr .vs.imp{background:#FBE1E1;color:#7A1D28;font-weight:600;border-radius:3px;padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .scr .vs.imp sup:before{content:'★ ';color:var(--rose)}
@@ -302,6 +313,16 @@ h3.sh{display:flex;align-items:center;gap:8px;margin:20px 0 4px;font-size:17px;c
 .scr .vhs.vh-c{background:linear-gradient(transparent 45%,#8FD9E3D9 45%)}
 .scr .vhs.vh-e{background:linear-gradient(transparent 45%,#9DC3F7D9 45%)}
 .scr .vhs.vh-l{background:linear-gradient(transparent 45%,#CFE77FD9 45%)}
+.scr .vhs.vh-a{background:linear-gradient(transparent 45%,#A9B4F5D9 45%)}
+.scr .vhs.vh-d{background:linear-gradient(transparent 45%,#DCC29DD9 45%)}
+.scr .vhs.vh-f{background:linear-gradient(transparent 45%,#FFE680D9 45%)}
+.scr .vhs.vh-m{background:linear-gradient(transparent 45%,#FF9F9AD9 45%)}
+.scr .vhs.vh-y{background:linear-gradient(transparent 45%,#E39BEAD9 45%)}
+.scr .vhs.vh-k{background:linear-gradient(transparent 45%,#98E6CFD9 45%)}
+.scr .vhs.vh-j{background:linear-gradient(transparent 45%,#F0C6E8D9 45%)}
+.scr .vhs.vh-q{background:linear-gradient(transparent 45%,#CBC27AD9 45%)}
+.scr .vhs.vh-w{background:linear-gradient(transparent 45%,#F5CFA8D9 45%)}
+.scr .vhs.vh-z{background:linear-gradient(transparent 45%,#C9A7BED9 45%)}
 .scr .vhs.vh-u{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:var(--acc)}
 .scr .vhs.vh-i{background:#FBE1E1;color:#7A1D28;font-weight:600;padding:0 2px}
 /* Background pages */
