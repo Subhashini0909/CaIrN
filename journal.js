@@ -84,7 +84,6 @@ function html(bk,ch){
  const nm=BIB[bk][0],why=(c[2]&&typeof c[2]==='string')?c[2]:(((window.CHAPWHY||{})[bk]||{})[ch]||''),ppl=(c[1]||[]).slice(0,2);
  const own=(CH[bk]||{})[ch],tip=own||BK[bk]||'';
  return `<section class="jrn" aria-label="Journal note"><h4>✎ My journal · ${esc(nm)} ${ch}</h4>
-<p>I read ${esc(nm)} ${ch} and did not understand it deeply. Here is what I should have noticed.</p>
 <p><b>In ${esc(nm)} ${ch}, read:</b> ${esc(cut(c[0],230))}</p>
 ${ppl.length?`<p><b>Watch:</b> ${ppl.map(x=>`${esc(nameOf(x[0]))} — ${esc(cut(x[1],110))}`).join(' · ')}</p>`:''}
 ${why?`<p><b>Why it matters:</b> ${esc(cut(why,200))}</p>`:''}
