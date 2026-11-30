@@ -7,7 +7,7 @@ let XR=null,xb=0;const cw=[],ci={};
 const loadX=cb=>{if(XR)return;cw.push(cb);if(xb)return;xb=1;const done=j=>{XR=j||{};cw.splice(0).forEach(f=>f())};fetch('xref.json').then(r=>r.json()).then(done).catch(()=>done({}))};
 const loadC=(b,cb)=>{if((window.CHAPINFO||{})[b]||ci[b]===2)return;if(Array.isArray(ci[b])){ci[b].push(cb);return}ci[b]=[cb];const s=document.createElement('script');s.src='ch-'+String(b).padStart(2,'0')+'.js';const fin=()=>{const f=ci[b];ci[b]=2;f.forEach(x=>x())};s.onload=fin;s.onerror=fin;document.head.appendChild(s)};
 const cut=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1).trim()+'\u2026':s};
-const html=(b,c,v)=>{
+const html=(b,c,v,alt)=>{
  const bk=BIB[b][0],text=(NM.cfg.text&&NM.cfg.text(b,c,v))||'',nv=(NM.cfg.vc&&NM.cfg.vc(b,c))||v;
  let h=`<div class="nmp-h"><b>What is happening here</b> <span class="mute">${esc(bk)} ${c}:${v}</span></div>`;
  const evs=NM.evFor?NM.evFor(b,c,v):[];
@@ -17,7 +17,7 @@ const html=(b,c,v)=>{
   [...NM.mark(b,c,v,text).matchAll(/data-nm="([^"]+)"/g)].forEach(m=>String(m[1]).split(/[,\s]+/).forEach(x=>{const e=NM.names(+x);if(e&&!seen.has(e.n)){seen.add(e.n);rows.push(e)}}));
   if(rows.length)h+=`<div class="nmp-b"><b>In this verse</b><br>${rows.slice(0,4).map(e=>{const mo=e.t==='l'&&window.modernName?modernName(e.n):'',br=e.br||e.bf||e.d||'';return `${esc(e.n)}${mo?` \u2192 ${esc(mo)}`:''}${br?` <span class="mute">${esc(cut(br,60))}</span>`:''}`}).join('<br>')}${rows.length>4?`<br><span class="mute">+${rows.length-4} more</span>`:''}</div>`}
  const ci0=((window.CHAPINFO||{})[b]||[])[c-1];
- if(ci0){const low=text.toLowerCase(),tm=(ci0[1]||[]).filter(t=>{const k=String(t[0]).toLowerCase().replace(/\(.*?\)/g,'').trim();return k.length>2&&low.includes(k.split(/[ ,\/]/)[0])}).slice(0,2);
+ if(ci0){const low=(alt||text).toLowerCase(),tm=(ci0[1]||[]).filter(t=>{const k=String(t[0]).toLowerCase().replace(/\(.*?\)/g,'').trim();return k.length>2&&low.includes(k.split(/[ ,\/]/)[0])}).slice(0,2);
   if(tm.length)h+=`<div class="nmp-b"><b>Key words</b><br>${tm.map(t=>`${esc(t[0])}: <span class="mute">${esc(cut(t[1],90))}</span>`).join('<br>')}</div>`;
   const ss=String(ci0[0]).split(/(?<=[.!?])\s+/).filter(Boolean);
   if(ss.length){const i=Math.min(ss.length-1,Math.floor((v-1)/Math.max(1,nv)*ss.length));h+=`<div class="nmp-b"><b>In the chapter</b> <span class="mute">(part ${i+1} of ${ss.length})</span><br>${esc(cut(ss[i],150))}</div>`}}
