@@ -1,0 +1,7 @@
+/* Commentary for Nehemiah (hand-written, verse by verse). Add more verses in the same shape: window.VCOM[book][chapter][verse]. */
+(window.VCOM=window.VCOM||{})[15]={9:{
+1:'This is just after the joyful Feast of Booths in chapter 8. Joy at hearing God’s word now turns to sober repentance: fasting, rough sackcloth and dust on the head were the ordinary signs of grief over sin.',
+2:'Separating from foreigners here is about faithfulness to the covenant, not hatred of other peoples. Intermarriage and idolatry were the problem Ezra confronted (Ezra 9–10). Confessing “the iniquities of their fathers” alongside their own echoes Leviticus 26:40 and Daniel 9:5–8: guilt is shared and ongoing, so repentance is shared too.',
+3:'A fourth of the day is spent reading the law and another fourth confessing and worshipping. The order matters: God’s word shows sin, confession follows, and worship follows forgiveness.',
+4:'Eight Levites, named here, lead from the raised stairs. Levites taught the law in chapter 8 (Jeshua, Bani and Sherebiah appear there too), so they now guide the people from hearing the word into prayer. The long prayer that follows (verses 5–37) retells Israel’s story from creation to the present.',
+5:'The prayer opens with praise before any confession. The Levites call the people to stand and bless the LORD, whose name is higher than all blessing and praise, which sets the tone for everything that follows.'}};

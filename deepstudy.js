@@ -3,7 +3,7 @@
    CHAPINFO / CHAPWHY / BOOKINFO (chapter and book background) and the Atlas (map) from atlas.js. */
 (()=>{
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-let KJ=null,EV=null,XR=null,busy=0,TI=null,CEI=null;
+let KJ=null,EV=null,XR=null,WB=null,busy=0,TI=null,CEI=null;
 let ST={};try{ST=JSON.parse(localStorage.getItem('cairn-deep'))||{}}catch(e){}
 ST=Object.assign({b:0,c:1,v:1,vo:0,t:'over',xall:0},ST);
 const save=()=>{try{localStorage.setItem('cairn-deep',JSON.stringify(ST))}catch(e){}};
@@ -13,8 +13,8 @@ const get=u=>fetch(u).then(r=>r.json());
 const TABS=[['over','Overview'],['verses','Verse by verse'],['people','People'],['places','Places'],['links','Connections'],['time','Timeline'],['book','The book'],['notes','Notes']];
 const PIN='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 const load=()=>{if(busy)return;busy=1;
- Promise.all([get('kjv.json'),get('events.json').catch(()=>null),get('xref.json').catch(()=>null)])
- .then(([k,e,x])=>{KJ=k;EV=e;XR=x;
+ Promise.all([get('kjv.json'),get('events.json').catch(()=>null),get('xref.json').catch(()=>null),get('web.json').catch(()=>null)])
+ .then(([k,e,x,w])=>{KJ=k;EV=e;XR=x;WB=w;
   if(e){TI=new Map();e.e.forEach((o,i)=>{if(!TI.has(o.t))TI.set(o.t,i)});
    CEI=new Map();for(const key in e.v){const p=key.split('.'),ck=p[0]+'.'+p[1],i=e.v[key][0];let m=CEI.get(ck);if(!m){m=new Map();CEI.set(ck,m)}if(!m.has(i)||m.get(i)>+p[2])m.set(i,+p[2])}}
   redraw()})
@@ -36,7 +36,7 @@ const loadingP=cc=>cc===2?'<p class="dp-m">Nothing is recorded for this chapter 
 const refsHtml=(b,c,v)=>{const key=b+'.'+c+'.'+v,L=XR&&XR[key]?XR[key].split(' ').map(tok):[];
  if(!L.length)return '<p class="dp-m">No connected verses are recorded for this verse.</p>';
  const shown=ST.xall?L:L.slice(0,6);
- return shown.map(o=>`<button class="dp-x" data-dp="go:${o.k}"><b>${esc(nm(o.b,o.c,o.v,o.v2))}</b><span>${esc(tx(o))}</span></button>`).join('')+(L.length>6?`<button class="dp-more" data-dp="xall">${ST.xall?'Show fewer':'Show all '+L.length+' connected verses'}</button>`:'')};
+ return shown.map(o=>`<button class="dp-x" data-dp="go:${o.k}"><b>${esc(nm(o.b,o.c,o.v,o.v2))}</b>${window.VDX?VDX.why(b,c,v,o,{vt,EV}):''}<span>${esc(tx(o))}</span></button>`).join('')+(L.length>6?`<button class="dp-more" data-dp="xall">${ST.xall?'Show fewer':'Show all '+L.length+' connected verses'}</button>`:'')};
 
 const near=(b,c)=>{let pv=null,nx=null;
  for(let k=c-1;k>=1&&!pv;k--){const e=chapEvents(b,k);if(e.length)pv={x:e[e.length-1],c:k}}
@@ -68,14 +68,17 @@ function tVerses(b,c,nv,evs){
 
 function vDetail(b,c,v,nv,ev,ek){
  const nt=notes()[b+'.'+c+'.'+v]||'';
+ const X=window.VDX&&KJ?VDX.html({b,c,v,nv,vt,ev,ek,EV,KJ,WB,evs:chapEvents(b,c),cc:((window.CHAPINFO||{})[b]||[])[c-1],bi:(window.BOOKINFO||[])[b],redraw}):null,XL=XR&&XR[b+'.'+c+'.'+v]?XR[b+'.'+c+'.'+v].split(' ').map(tok):[];
  const what=ev?`<p class="dsx-big"><b>${esc(ev.t)}</b></p><p class="dp-m">${when(ev)}</p>${ev.who&&ev.who.length?`<div class="dsx-row"><small>Who</small>${chips(ev.who)}</div>`:''}${ev.at&&ev.at.length?`<div class="dsx-row"><small>Where</small>${chips(ev.at,1)}</div>`:''}
   <p class="dp-m">This event runs from ${esc(nm(ev.r[0][0],ev.r[0][1],ev.r[0][2],0))} to ${esc(nm(ev.r[1][0],ev.r[1][1],ev.r[1][2],0))}.</p>${ev.at&&ev.at.length?`<button class="dsx-lk" data-atle="${ek[0]}">${PIN} Show this event on the map</button>`:''}`
-  :'<p>No single event is recorded for this verse. It is likely teaching, poetry, law, prayer or a reflection inside a bigger story.</p>';
+  :'<p>No single event is recorded for this verse.</p>';
+ const what2=(ev?what:'')+(X?X.what:(ev?'':what));
  return `<div class="dsx-vd"><div class="dsx-vh"><h4>${esc(nm(b,c,v))}</h4></div>
- <div class="dsx-blk"><h5>What is happening</h5>${what}</div>
- <div class="dsx-blk"><h5>Connected verses</h5>${refsHtml(b,c,v)}</div>
+ <div class="dsx-blk"><h5>What is happening</h5>${what2}</div>
+ ${X&&X.stand?`<div class="dsx-blk"><h5>What stands out in this verse</h5>${X.stand}</div>`:''}${X&&X.flow?`<div class="dsx-blk"><h5>How it fits with the verses around it</h5>${X.flow}</div>`:''}${X&&X.words?`<div class="dsx-blk"><h5>Words and ideas explained</h5>${X.words}</div>`:''}
+ <div class="dsx-blk"><h5>${X?'Connect the dots':'Connected verses'}</h5>${X?VDX.web(b,c,v,XL):''}${refsHtml(b,c,v)}</div>${X?`<div class="dsx-blk"><h5>Think about it</h5>${X.ask.map(q=>`<p class="vdx-ask">${esc(q)}</p>`).join('')}</div>`:''}
  <div class="dsx-blk"><h5>My note on this verse</h5><textarea id="dpnote" data-nk="${b}.${c}.${v}" rows="3" placeholder="What stood out? What will you do about it?">${esc(nt)}</textarea></div>
- <div class="dsx-acts"><button class="dsx-lk" data-dp="vp"${v<=1?' disabled':''}>\u2039 Previous verse</button><button class="dsx-lk" data-dp="vn"${v>=nv?' disabled':''}>Next verse \u203A</button><button class="dsx-lk" data-dp="read">Open in Bible reader</button></div></div>`}
+ <div class="dsx-acts"><button class="dsx-lk" data-dp="vp"${v<=1?' disabled':''}>\u2039 Previous verse</button><button class="dsx-lk" data-dp="vn"${v>=nv?' disabled':''}>Next verse \u203A</button><button class="dsx-lk" data-dp="read">Open in Bible reader</button>${X?`<button class="dsx-lk" data-ov="${b}">Book overview</button>`:''}</div></div>`}
 
 function tPeople(cc,evs,state){
  const chars=cc&&cc[1]||[],who=new Set();evs.forEach(x=>(x.o.who||[]).forEach(w=>who.add(w)));
