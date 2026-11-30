@@ -506,3 +506,7 @@ button.bp-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color
 #toast button{background:#ffffff1f;color:var(--gold2);box-shadow:none;padding:7px 14px;min-height:36px}
 @media(max-width:900px){#toast{bottom:92px;width:calc(100% - 32px);justify-content:space-between}}
 .rd .scr{margin-top:16px}
+/* passage headings: drawn from data-t so they add no text to the verse container (highlights and notes keep their positions) */
+.scr .phd{margin:1.25em 0 .4em;font:600 12px/1.35 Inter,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);user-select:none;-webkit-user-select:none}
+.scr .phd::before{content:attr(data-t)}
+.scr .phd:first-child{margin-top:.3em}
