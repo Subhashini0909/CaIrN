@@ -100,7 +100,11 @@ function floatBtn(v){let f=$('.cgfab');const rd=v.querySelector('.card.rd'),ok=r
  if(!ok){if(f)f.remove();return}
  if(!f){f=document.createElement('button');f.className='cgfab';f.dataset.cg='open';f.setAttribute('aria-haspopup','dialog');f.setAttribute('aria-label','Open chapter guide');f.innerHTML='<span aria-hidden="true">\u2630</span> Guide';document.body.appendChild(f)}}
 
+/* ---- "Chapter overview" button under "Explain this passage" ---- */
+function covBtn(v){const x=v.querySelector('.rd .exp');if(!x||x.querySelector('.cvbtn'))return;
+ const b=document.createElement('button');b.type='button';b.className='g s cvbtn';b.dataset.cov='1';b.setAttribute('aria-haspopup','dialog');b.innerHTML='\u{1F4CA} Chapter overview';x.appendChild(b)}
+
 /* ---- follow every render ---- */
-function run(){const v=$('#view');if(!v)return;build(v);addGuide(v);sideRail(v);floatBtn(v);if($('.cgpanel.on'))fill();lastY=scrollY}
+function run(){const v=$('#view');if(!v)return;build(v);addGuide(v);sideRail(v);covBtn(v);floatBtn(v);if($('.cgpanel.on'))fill();lastY=scrollY}
 const v=$('#view');if(v){new MutationObserver(run).observe(v,{childList:true});run()}
 })();
