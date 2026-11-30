@@ -19,6 +19,14 @@ const atIdx=()=>{if(AT)return AT;AT=new Map();if(EVJ)EVJ.e.forEach((e,k)=>(e.at|
 const P=i=>{const e=NM.names(i),q=NM.ll(e);return q?{i,n:e.n,lat:q[0],lon:q[1],e}:null};
 const byName=n=>{const i=NM.idx(n);return i==null?null:P(i)};
 const chapterPlaces=(b,c)=>{const n=NM.cfg.vc?NM.cfg.vc(b,c):0;const G=NM.chapter(b,c,n);return G?G.l.map(P).filter(Boolean):[]};
+const mod=n=>(window.modernName?modernName(n):'');
+const nearPl=(b,c)=>{const out=[],seen=new Set(),N=BIB[b][1];for(let d=1;d<=N&&out.length<8;d++)[c-d,c+d].forEach(x=>{if(x>=1&&x<=N)chapterPlaces(b,x).forEach(p=>{if(!seen.has(p.i)&&out.length<8){seen.add(p.i);out.push(p)}})});return out};
+const cl2={};const needCh=b=>{const d=(window.CHAPINFO||{})[b];if(d||cl2[b])return d;cl2[b]=1;const s=document.createElement('script');s.src='ch-'+String(b).padStart(2,'0')+'.js';s.onload=()=>{if(S&&S.mode==='chapter')paint(0)};document.head.appendChild(s);return null};
+function glance(b,c){const ci=needCh(b),cc=ci&&ci[c-1],bi=(window.BOOKINFO||[])[b];
+ if(!cc)return '<div class="atlvis"><h4>Chapter at a glance</h4><p class="mute small">Preparing the visual\u2026</p></div>';
+ const st=String(cc[0]).split(/(?<=[.!?])\s+/).filter(Boolean).slice(0,5),terms=(cc[1]||[]).slice(0,6),why=typeof cc[2]==='string'?cc[2]:'';
+ return `<div class="atlvis"><h4>Chapter at a glance</h4>${bi?`<p class="vset">\uD83D\uDD70 ${esc(bi[1])} \u00B7 ${esc(bi[3])}</p>`:''}<ol class="vflow">${st.map((t,i)=>`<li><span class="vn">${i+1}</span><span>${esc(t)}</span></li>`).join('')}</ol>${terms.length?`<div class="vterms">${terms.map(t=>`<span class="vt"><b>${esc(t[0])}</b>${esc(t[1])}</span>`).join('')}</div>`:''}${why?`<p class="vwhy"><b>Why it matters:</b> ${esc(why)}</p>`:''}</div>`}
+const thenNow=pl=>{const r=pl.filter(p=>mod(p.n)||p.e.ob);return r.length?`<h4>Then and now</h4><div class="atlnow">${r.map(p=>`<p><b>${esc(p.n)}</b>${p.e.ob?` <span class="mute">(also ${esc(p.e.ob)})</span>`:''}${mod(p.n)?` \u2192 <span class="vtoday">${esc(mod(p.n))}</span>`:''}</p>`).join('')}</div>`:''};
 const chapterEvents=(b,c)=>{if(!EVJ)return[];const n=NM.cfg.vc?NM.cfg.vc(b,c):0,seen=new Set(),out=[];for(let v=1;v<=n;v++)(EVJ.v[b+'.'+c+'.'+v]||[]).forEach(k=>{if(!seen.has(k)&&EVJ.e[k]&&!/^Lifetime of /.test(EVJ.e[k].t)){seen.add(k);out.push([k,v])}});return out};
 const evPlaces=k=>{const e=EVJ&&EVJ.e[k];return e?(e.at||[]).map(byName).filter(Boolean):[]};
 const refText=r=>{const a=r[0],z=r[1];return `${BIB[a[0]][0]} ${a[1]}:${a[2]}`+(a[0]===z[0]&&a[1]===z[1]&&a[2]===z[2]?'':a[0]!==z[0]?'':'\u2013'+(a[1]===z[1]?'':z[1]+':')+z[2])};
@@ -75,7 +83,8 @@ const mkPts=s=>{const f=new Set(s.focus),out=[],seen=new Set();
  s.focus.forEach(i=>{const p=P(i);if(p&&!seen.has(i)){seen.add(i);out.push(Object.assign({f:1},p))}});
  const oth=[];if(s.mode==='place'&&s.ctx)chapterPlaces(s.ctx[0],s.ctx[1]).forEach(p=>oth.push(p));
  (s.extra||[]).forEach(i=>{const p=P(i);if(p)oth.push(p)});
- oth.slice(0,60).forEach(p=>{if(!seen.has(p.i)){seen.add(p.i);out.push(Object.assign({f:0},p))}});return out};
+ oth.slice(0,60).forEach(p=>{if(!seen.has(p.i)){seen.add(p.i);out.push(Object.assign({f:0},p))}});
+ if(!out.length&&s.mode==='chapter'&&s.ctx){nearPl(s.ctx[0],s.ctx[1]).forEach(p=>out.push(Object.assign({f:0},p)))}return out};
 const g=(b,c,v)=>`${b}:${c}:${v}`;
 const verseBtn=(b,c,v,t,withName)=>`<button type="button" class="nmvl" data-atlgo="${g(b,c,v)}"><b>${withName?esc(BIB[b][0])+' ':''}${c}:${v}</b>${t?`<span>${esc(t)}</span>`:''}</button>`;
 const evRows=list=>list.slice(0,14).map(k=>{const e=EVJ.e[k];return `<button type="button" class="atlev${S&&S.ev===k?' on':''}" data-atle="${k}"><span class="yr">${esc(e.y||'')}</span><b>${esc(e.t)}</b></button>`}).join('')+(list.length>14?`<p class="mute small">Showing 14 of ${list.length}.</p>`:'');
@@ -86,7 +95,7 @@ function placeCard(s){const p=P(s.sel);if(!p)return '';const e=p.e,a=atIdx().get
  if(!vs.length)vs=rf.slice(0,5).map(k=>verseBtn(vkb(k),vkc(k),vkv(k),NM.cfg.text(vkb(k),vkc(k),vkv(k)),1));
  const brief=e.br||e.bf||e.d||'';
  return `<div class="atlcard"><div class="atlch"><b>${esc(e.n)}</b><span class="nmtag">Place</span></div>
- ${e.ar?`<p class="nmsub">Region: ${esc(e.ar)}</p>`:''}${brief?`<p class="atlbr">${esc(brief)}</p>`:''}
+ ${e.ar?`<p class="nmsub">Region: ${esc(e.ar)}</p>`:''}${mod(e.n)||e.ob?`<p class="atlnow2">${e.ob?`Also called <b>${esc(e.ob)}</b>. `:''}${mod(e.n)?`Today: <b>${esc(mod(e.n))}</b>`:''}</p>`:''}${brief?`<p class="atlbr">${esc(brief)}</p>`:''}
  <div class="atlbtns"><button type="button" class="g s" data-atld="${p.i}">Full details</button><a class="g s btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}">Open in Maps \u2197</a></div>
  <p class="mute small">${p.lat.toFixed(3)}\u00B0, ${p.lon.toFixed(3)}\u00B0 \u00B7 approximate position</p>
  ${vs.length?`<h4>${ctx&&rf.some(k=>vkb(k)===ctx[0]&&vkc(k)===ctx[1])?'Where it appears in this chapter':'Where it appears'}</h4>${vs.join('')}`:''}
@@ -95,7 +104,7 @@ function placeCard(s){const p=P(s.sel);if(!p)return '';const e=p.e,a=atIdx().get
 function eventCard(s){const e=EVJ&&EVJ.e[s.ev];if(!e)return '';
  const when=[e.y&&(e.c?e.y:'about '+e.y),e.d].filter(Boolean).join(' \u00B7 '),
   who=(e.who||[]).slice(0,10).map(n=>{const i=NM.idx(n);return i!=null?NM.chip(i):esc(n)}).join(' '),
-  where=(e.at||[]).map(n=>{const p=byName(n);return p?`<button type="button" class="nmc n-l${s.sel===p.i?' on':''}" data-atlpick="${p.i}">\uD83D\uDCCD ${esc(n)}</button>`:`<span class="mute">${esc(n)}</span> `}).join(' ');
+  where=(e.at||[]).map(n=>{const p=byName(n);return p?`<button type="button" class="nmc n-l${s.sel===p.i?' on':''}" data-atlpick="${p.i}">\uD83D\uDCCD ${esc(n)}</button>`:`<span class="mute">${esc(n)}${mod(n)?' \u2192 '+esc(mod(n)):''}</span> `}).join(' ');
  let ps='';
  if(e.r){const rows=passage(e.r,30),a=e.r[0];
   ps=`<h4>Passage \u00B7 ${esc(refText(e.r))}</h4>`+(rows.length?`<div class="atlpass">${rows.map(([b,c,v,t])=>`<p><button type="button" class="atlvn" data-atlgo="${g(b,c,v)}" aria-label="Read ${esc(BIB[b][0])} ${c}:${v} in the Bible">${c===a[1]&&b===a[0]?'':c+':'}${v}</button> ${NM.ready()?NM.mark(b,c,v,t):esc(t)}</p>`).join('')}</div>`:'<p class="mute small">The text of this passage is not loaded yet. Open the Study tab once, then try again.</p>')
@@ -109,7 +118,7 @@ function eventCard(s){const e=EVJ&&EVJ.e[s.ev];if(!e)return '';
 
 function chapterCard(s){const[b,c]=s.ctx,pl=chapterPlaces(b,c),ev=chapterEvents(b,c);
  return `<div class="atlcard"><div class="atlch"><b>${esc(BIB[b][0])} ${c}</b><span class="nmtag">Chapter</span></div>
- ${pl.length?`<h4>Places (${pl.length})</h4><div class="nmcs">${pl.map(p=>`<button type="button" class="nmc n-l${s.sel===p.i?' on':''}" data-atlpick="${p.i}">\uD83D\uDCCD ${esc(p.n)}</button>`).join('')}</div>`:'<p class="mute">No places with a known position appear in this chapter.</p>'}
+ ${pl.length?`<h4>Places (${pl.length})</h4><div class="nmcs">${pl.map(p=>`<button type="button" class="nmc n-l${s.sel===p.i?' on':''}" data-atlpick="${p.i}">\uD83D\uDCCD ${esc(p.n)}</button>`).join('')}</div>${thenNow(pl)}`:(()=>{const np=nearPl(b,c);return `<p class="mute">No place with a known position is named in this chapter.${np.length?' The map shows the nearest places mentioned elsewhere in '+esc(BIB[b][0])+'.':''}</p>${np.length?`<div class="nmcs">${np.map(p=>`<button type="button" class="nmc n-l" data-atlpick="${p.i}">\uD83D\uDCCD ${esc(p.n)}</button>`).join('')}</div>${thenNow(np)}`:''}${glance(b,c)}`})()}
  ${ev.length?`<h4>Events in this chapter</h4>${ev.slice(0,14).map(([k,v])=>`<button type="button" class="atlev" data-atle="${k}"><span class="yr">v. ${v}</span><b>${esc(EVJ.e[k].t)}</b></button>`).join('')}`:''}</div>`}
 
 function title(s){
@@ -121,7 +130,7 @@ function paint(refit){const s=S;if(!el)return;const[h,sub]=title(s),pts=mkPts(s)
  el.querySelector('.atlh').textContent=h;el.querySelector('.atls').textContent=sub;
  el.querySelector('[data-atlb]').hidden=!HIST.length;
  const mapEl=el.querySelector('.atlmap');
- if(!pts.length){mapEl.innerHTML='<p class="atlnone">No map position is recorded for this '+(s.mode==='event'?'event':'chapter')+'. Its passage is shown below.</p>';mv=null}
+ if(!pts.length){mapEl.innerHTML='<p class="atlnone">No map position is recorded for this '+(s.mode==='event'?'event':'chapter')+'. A visual summary is shown below.</p>';mv=null}
  else{const fresh=!mv||!mapEl.querySelector('.atlv,.atlfb');if(fresh)mv=MapV(mapEl,i=>pick(i,0));mv.set(pts,s.sel,refit||fresh)}
  el.querySelector('.atlbody').innerHTML=(s.mode==='chapter'?chapterCard(s):s.mode==='event'?eventCard(s):'')+(s.sel!=null?placeCard(s):'');
  const pn=el.querySelector('.nmpanel');if(refit)pn.scrollTop=0}

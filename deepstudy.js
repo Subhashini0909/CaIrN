@@ -25,7 +25,7 @@ const vt=(b,c,v)=>{const ch=KJ[b]&&KJ[b].chapters[c-1];return ch&&ch[v-1]||''};
 const nm=(b,c,v,v2)=>`${BIB[b][0]} ${c}:${v}${v2&&v2!==v?'\u2013'+v2:''}`;
 const tok=t=>{const p=t.split('.'),b=+p[0],c=+p[1],r=String(p[2]).split('-'),v=+r[0],v2=r[1]?+r[1]:0;return{b,c,v,v2,k:t}};
 const tx=o=>{let s=[];for(let i=o.v;i<=(o.v2||o.v)&&i<o.v+3;i++)s.push(vt(o.b,o.c,i));return s.join(' ')};
-const chips=(a,pin)=>a&&a.length?a.map(x=>`<span class="dp-chip${pin?' pl':''}">${pin?PIN+' ':''}${esc(x)}</span>`).join(''):'';
+const chips=(a,pin)=>a&&a.length?a.map(x=>{const m=pin&&window.modernName?modernName(x):'';return `<span class="dp-chip${pin?' pl':''}">${pin?PIN+' ':''}${esc(x)}${m?` \u2192 <b>${esc(m)}</b>`:''}</span>`}).join(''):'';
 const chapEvents=(b,c)=>{const m=CEI&&CEI.get(b+'.'+c);if(!m)return[];return[...m].sort((a,z)=>a[1]-z[1]||a[0]-z[0]).map(([i,v])=>({i,v,o:EV.e[i]}))};
 const same=(a,b)=>{a=a.toLowerCase();b=b.toLowerCase();return a===b||(a.length>2&&b.includes(a))||(b.length>2&&a.includes(b))};
 const span=(o,b,c,nv)=>{const s=o.r[0][0]===b&&o.r[0][1]===c?o.r[0][2]:1,e=o.r[1][0]===b&&o.r[1][1]===c?o.r[1][2]:nv,
