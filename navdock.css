@@ -73,3 +73,18 @@
  #view>.sdock .dk-ch{margin-left:0;flex:1 0 100%;justify-content:space-between}
 }
 @media(prefers-reduced-motion:reduce){#view>.sdock,.rd .rdh,.rd .rtools,.cgpanel,.cgscrim{transition:none}}
+
+/* ---------- Reader: no dead space between the chapter title and the text ---------- */
+/* Wide screens: the side column (Background, Explain, About) starts one row lower, so the title row is only as tall as the title. */
+@media(min-width:1180px){
+ .card.rd>.bgstrip,.card.rd>.bgwrap{grid-row:4;margin-top:0}
+ .card.rd>.exp{grid-row:5}
+ .card.rd>.chintro{grid-row:6}
+ .card.rd>.bkabout{grid-row:7}
+ .card.rd>.scr{grid-row:4/9}
+ .card.rd>.rdf{grid-row:9}.card.rd>p.mute{grid-row:10}
+ .card.rd{grid-template-rows:auto auto auto auto auto auto 1fr auto auto auto}
+}
+/* The NLT feed repeats the passage title ("Nehemiah 10:1-39, NLT") and the chapter name above the text; the page already shows the chapter title. */
+.scr.nlt h1:first-child,.scr.nlt>section>h1:first-child,.scr.nlt .bk_ch_vs_header{display:none}
+.scr.nlt>section:first-of-type>h2:first-child{display:none}

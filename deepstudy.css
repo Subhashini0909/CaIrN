@@ -66,7 +66,7 @@
 @media(max-width:600px){.dsx-hero{padding:20px 16px 16px;border-radius:18px}.dsx-t{font-size:31px}.dsx-c{padding:16px 14px}.dsx-vd{padding-left:14px}.dsx-kv{flex-direction:column;gap:2px}.dsx-kv small{width:auto}.dsx-lead{font-size:18px}.dsx-vt{font-size:17.5px}.dsx-lb{padding-left:4px}}.atlvis{margin-top:14px}.vset{background:var(--tint);color:var(--acc);border-radius:10px;padding:8px 12px;font-size:13px;margin:0 0 10px}
 .vflow{list-style:none;margin:0 0 12px;padding:0}.vflow li{position:relative;display:flex;gap:10px;align-items:flex-start;background:var(--track);border-radius:12px;padding:10px 12px;margin:0 0 14px;line-height:1.45}
 .vflow li:not(:last-child)::after{content:"";position:absolute;left:24px;bottom:-14px;height:14px;width:2px;background:var(--gold,#B8913F)}
-.vn{flex:none;width:26px;height:26px;border-radius:13px;background:var(--acc);color:var(--card);display:grid;place-items:center;font:600 13px system-ui}
+.dsx .vn{flex:none;width:26px;height:26px;border-radius:13px;background:var(--acc);color:var(--card);display:grid;place-items:center;font:600 13px system-ui}
 .vterms{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.vt{background:var(--tint);border-radius:10px;padding:6px 10px;font-size:13px;line-height:1.35}.vt b{display:block;color:var(--acc)}
 .vwhy{font-size:14px;margin:0}.atlnow p{margin:0 0 6px;font-size:14px}.vtoday,.atlnow2 b{color:var(--acc);font-weight:600}.atlnow2{font-size:14px;margin:0 0 8px}
 
