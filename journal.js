@@ -88,6 +88,6 @@ function html(bk,ch){
 ${ppl.length?`<p><b>Watch:</b> ${ppl.map(x=>`${esc(nameOf(x[0]))} — ${esc(cut(x[1],110))}`).join(' · ')}</p>`:''}
 ${why?`<p><b>Why it matters:</b> ${esc(cut(why,200))}</p>`:''}
 ${tip?`<p class="jrh"><b>Hint:</b> ${esc(tip)}</p>`:''}
-<p class="jrs">Read it again slowly, then write one line of your own below.</p></section>`}
+<p class="jrs"> </p></section>`}
 window.JRN={html};
 })();
