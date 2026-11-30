@@ -72,3 +72,5 @@
 
 .scr sup,.vs sup{cursor:help}.nmpop{max-width:340px}.nmpop .nmp-b{line-height:1.45}
 .scr .vn,.scr.nlt .vn{cursor:help}
+
+.mm{overflow-x:auto;margin:6px 0 10px}.mm svg{display:block;min-width:440px;width:100%;height:auto}.mm [data-mm]{cursor:pointer}.mm [data-mm]:hover rect{stroke-width:2.2}.mm [data-mm]:focus-visible{outline:2px solid var(--acc,#1D2757);outline-offset:2px}

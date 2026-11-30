@@ -97,7 +97,7 @@ document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.cl
 const SUPSEL='.scr sup,.vs sup,sup.evm,.scr .vn';
 const supCtx=el=>{let n;if(el.classList.contains('vn')){const ve=el.closest('verse_export'),at=el.getAttribute('vn')||(ve&&ve.getAttribute('vn'));n=at&&/^\d+$/.test(at)?+at:parseInt(el.textContent,10);if(!(n>0))return null}else{const t=el.textContent.trim();if(!/^\d{1,3}$/.test(t))return null;if(el.dataset.ev)return el.dataset.ev.split('.').map(Number);n=+t}const w=NM.cfg.where&&NM.cfg.where();return w?[w[0],w[1],n]:null};
 const shownTxt=el=>{const ve=el.classList.contains('vn')&&el.closest('verse_export');return ve?ve.textContent.replace(/^\s*\d+\s*/,'').trim():''};
-NM.evFor=(b,c,v)=>{const ix=EV?(vmx(b+'.'+c+'.'+v)||[]):[];return ix.slice(0,2).map(n=>EV[n]).filter(Boolean)};
+NM.evFor=(b,c,v)=>{const ix=EV?(vmx(b+'.'+c+'.'+v)||[]):[];return ix.slice(0,3).map(n=>EV[n]&&Object.assign({_i:n},EV[n])).filter(Boolean)};
 document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest(SUPSEL);if(!el||!matchMedia('(hover:hover)').matches||sheet)return;const x=supCtx(el);if(!x||!window.VINFO)return;clearTimeout(hideT);clearTimeout(showT);loadEv();
  showT=setTimeout(()=>{const key=x.join('.'),place=()=>{const r=el.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;let px=Math.max(8,Math.min(innerWidth-w-8,r.left)),py=r.bottom+8;if(py+h>innerHeight-8&&r.top>h+16)py=r.top-h-8;pop.style.left=px+'px';pop.style.top=Math.max(8,py)+'px'};
   const alt=shownTxt(el),draw=()=>VINFO.html(x[0],x[1],x[2],alt)+(el.classList.contains('evm')?'<div class="nmp-f">click for details</div>':'');

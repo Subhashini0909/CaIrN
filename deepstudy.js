@@ -10,7 +10,7 @@ const save=()=>{try{localStorage.setItem('cairn-deep',JSON.stringify(ST))}catch(
 const notes=()=>{try{return JSON.parse(localStorage.getItem('cairn-deepnotes'))||{}}catch(e){return {}}};
 const redraw=()=>{if(typeof tab!=='undefined'&&tab==='deep')render()};
 const get=u=>fetch(u).then(r=>r.json());
-const TABS=[['over','Overview'],['verses','Verse by verse'],['people','People'],['places','Places'],['links','Connections'],['time','Timeline'],['book','The book'],['notes','Notes']];
+const TABS=[['over','Overview'],['mind','Mind map'],['verses','Verse by verse'],['people','People'],['places','Places'],['links','Connections'],['time','Timeline'],['book','The book'],['notes','Notes']];
 const PIN='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 const load=()=>{if(busy)return;busy=1;
  Promise.all([get('kjv.json'),get('events.json').catch(()=>null),get('xref.json').catch(()=>null),get('web.json').catch(()=>null)])
@@ -118,6 +118,35 @@ function tNotes(b,c){
  return `<section class="card dsx-c"><h3 class="dsx-h"><i>\u25CF</i>My notes on ${esc(BIB[b][0])} ${c}</h3><textarea id="dpnote" data-nk="${ck}" rows="5" placeholder="What is this chapter about, in your own words? What will you do about it?">${esc(N[ck]||'')}</textarea></section>
  <section class="card dsx-c"><h3 class="dsx-h"><i>\u25CF</i>Notes on single verses</h3>${vn.length?vn.map(k=>{const v=+k.split('.')[2];return `<button class="dp-x" data-dp="tov:${v}"><b>${esc(nm(b,c,v))}</b><span>${esc(N[k])}</span></button>`}).join(''):'<p class="dp-m">You have not written a verse note in this chapter yet. Open a verse in Verse by verse to add one.</p>'}</section>`}
 
+
+function tMind(b,c,nv,cc,evs,bi){
+ if(!window.MM)return '<section class="card dsx-c"><p class="dp-m">Mind maps are not available.</p></section>';
+ const mo=n=>window.modernName?modernName(n):'',v=ST.v,key=b+'.'+c+'.'+v,txt=vt(b,c,v),low=txt.toLowerCase();
+ const sc=MM.sents(cc&&cc[0]),brs=[],ev=new Set(),who=new Set(),at=new Set();
+ evs.forEach(x=>{(x.o.who||[]).forEach(w=>who.add(w));(x.o.at||[]).forEach(a=>at.add(a))});
+ const chapMap=MM.render(BIB[b][0]+' '+c,[
+  {t:'Story',l:sc.slice(0,4).map(t=>({t}))},
+  {t:'Events',l:evs.slice(0,5).map(x=>({t:x.o.t+(x.o.y?' ('+(x.o.c?x.o.y:'about '+x.o.y)+')':''),a:'atle:'+x.i}))},
+  {t:'People',l:((cc&&cc[1])||[]).slice(0,3).map(t=>({t:t[0]+': '+t[1]})).concat([...who].filter(w=>!((cc&&cc[1])||[]).some(ch=>same(ch[0],w))).slice(0,2).map(t=>({t})))},
+  {t:'Places',l:[...at].slice(0,4).map(n=>{const m=mo(n);return{t:n+(m?' \u2192 '+m:''),a:'atlpn:'+n}})},
+  {t:'Connects to',l:(()=>{const out=[],seen=new Set();for(let i=1;i<=nv&&out.length<4;i++){const L=XR&&XR[b+'.'+c+'.'+i];if(!L)continue;const o=tok(L.split(' ')[0]);if(seen.has(o.b))continue;seen.add(o.b);out.push({t:nm(o.b,o.c,o.v,o.v2)+' (from v. '+i+')',a:'mmgo:'+o.k})}return out})()}]);
+ const vevs=((EV&&EV.v[key])||[]).filter((x,i,a)=>a.indexOf(x)===i).slice(0,2).map(i=>({i,o:EV.e[i]})).filter(x=>x.o);
+ const vwho=new Set(),vat=new Set();vevs.forEach(x=>{(x.o.who||[]).slice(0,3).forEach(w=>vwho.add(w));(x.o.at||[]).forEach(a=>vat.add(a))});
+ const terms=((cc&&cc[1])||[]).filter(t=>{const k=String(t[0]).toLowerCase().replace(/\(.*?\)/g,'').trim();return k.length>2&&low.includes(k.split(/[ ,\/]/)[0])}).slice(0,3);
+ const xs=XR&&XR[key]?XR[key].split(' ').map(tok).slice(0,4):[];
+ const verseMap=MM.render(nm(b,c,v),[
+  {t:'Event',l:vevs.map(x=>({t:x.o.t+(x.o.y?' ('+(x.o.c?x.o.y:'about '+x.o.y)+')':''),a:'atle:'+x.i}))},
+  {t:'People',l:[...vwho].slice(0,3).map(t=>({t}))},
+  {t:'Places',l:[...vat].slice(0,3).map(n=>{const m=mo(n);return{t:n+(m?' \u2192 '+m:''),a:'atlpn:'+n}})},
+  {t:'Key words',l:terms.map(t=>({t:t[0]+': '+t[1]}))},
+  {t:'In the chapter',l:sc.length?[{t:sc[Math.min(sc.length-1,Math.floor((v-1)/Math.max(1,nv)*sc.length))]}]:[]},
+  {t:'Connected',l:xs.map(o=>({t:nm(o.b,o.c,o.v,o.v2)+': '+tx(o).slice(0,40),a:'mmgo:'+o.k}))}]);
+ const bookMap=bi?MM.render(BIB[b][0],[{t:'Author',l:[{t:bi[0]}]},{t:'Written',l:[{t:bi[1]}]},{t:'Type',l:[{t:bi[2]}]},{t:'Setting',l:[{t:bi[3]}]},{t:'Big idea',l:[{t:bi[4]}]},{t:'Key verse',l:[{t:bi[5]}]}]):'';
+ const h=(t)=>`<h3 class="dsx-h"><i>\u25CF</i>${t}</h3>`;
+ return `<section class="card dsx-c">${h('Mind map of '+esc(BIB[b][0])+' '+c)}${chapMap}<p class="dp-m">Tap an event, place or connected verse to open it.</p></section>
+ <section class="card dsx-c">${h('Mind map of one verse')}<div class="dp-row"><select data-mmv aria-label="Verse">${Array.from({length:nv},(_,i)=>`<option value="${i+1}"${i+1===v?' selected':''}>Verse ${i+1}</option>`).join('')}</select></div><p class="dp-m" style="margin-top:0">${esc(txt)}</p>${verseMap}</section>
+ ${bookMap?`<section class="card dsx-c">${h('Mind map of '+esc(BIB[b][0]))}${bookMap}</section>`:''}`}
+
 /* ---------- main view ---------- */
 views.deep=()=>{
  load();
@@ -141,6 +170,7 @@ views.deep=()=>{
   <div class="dsx-tabs" role="tablist">${TABS.map(([k,l])=>`<button role="tab" class="${k===ST.t?'on':''}" aria-selected="${k===ST.t}" data-dp="tab:${k}">${l}</button>`).join('')}</div>`;
  let body='';
  switch(ST.t){
+  case 'mind':body=tMind(b,c,nv,cc,evs,bi);break;
   case 'verses':body=tVerses(b,c,nv,evs);break;
   case 'people':body=tPeople(cc,evs,state);break;
   case 'places':body=tPlaces(b,c,evs);break;
@@ -152,7 +182,8 @@ views.deep=()=>{
  return `<div class="dsx">${hero}${body}</div>`};
 
 /* ---------- events ---------- */
-document.addEventListener('change',e=>{const t=e.target.closest&&e.target.closest('select[data-dp]');if(!t)return;const a=t.dataset.dp,n=+t.value;
+document.addEventListener('change',e=>{const mv=e.target.closest&&e.target.closest('select[data-mmv]');if(mv){ST.v=+mv.value;save();render();return}
+const t=e.target.closest&&e.target.closest('select[data-dp]');if(!t)return;const a=t.dataset.dp,n=+t.value;
  if(a==='b'){ST.b=n;ST.c=1}else ST.c=n;ST.v=1;ST.vo=0;ST.xall=0;save();render()});
 document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='dpnote'||!t.dataset.nk)return;const n=notes(),k=t.dataset.nk;n[k]=t.value;if(!t.value)delete n[k];try{localStorage.setItem('cairn-deepnotes',JSON.stringify(n))}catch(x){}});
 const toTabs=()=>{const el=document.querySelector('.dsx-tabs');el&&el.scrollIntoView&&el.scrollIntoView({block:'start'})};
@@ -171,4 +202,5 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  else if(a.startsWith('vs:')){const v=+a.slice(3);ST.vo=ST.vo&&ST.v===v?0:1;ST.v=v;ST.xall=0;save();render();ST.vo&&toVerse()}
  else if(a.startsWith('tov:')){ST.v=+a.slice(4);ST.vo=1;ST.t='verses';ST.xall=0;save();render();toVerse()}
  else if(a.startsWith('go:')){const o=tok(a.slice(3));ST.b=o.b;ST.c=o.c;ST.v=o.v;ST.vo=1;ST.t='verses';ST.xall=0;save();render();toVerse()}});
+window.addEventListener('mmgo',e=>{const[b,c,v]=e.detail;ST.b=b;ST.c=c;ST.v=v;ST.vo=1;ST.t='verses';ST.xall=0;save();if(typeof tab!=='undefined'&&tab!=='deep'){const t=document.querySelector('[data-tab=deep]');t&&t.click()}else render()});
 })();
