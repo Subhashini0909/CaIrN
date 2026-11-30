@@ -125,22 +125,22 @@ function tMind(b,c,nv,cc,evs,bi){
  const sc=MM.sents(cc&&cc[0]),brs=[],ev=new Set(),who=new Set(),at=new Set();
  evs.forEach(x=>{(x.o.who||[]).forEach(w=>who.add(w));(x.o.at||[]).forEach(a=>at.add(a))});
  const chapMap=MM.render(BIB[b][0]+' '+c,[
-  {t:'Story',l:sc.slice(0,4).map(t=>({t}))},
-  {t:'Events',l:evs.slice(0,5).map(x=>({t:x.o.t+(x.o.y?' ('+(x.o.c?x.o.y:'about '+x.o.y)+')':''),a:'atle:'+x.i}))},
-  {t:'People',l:((cc&&cc[1])||[]).slice(0,3).map(t=>({t:t[0]+': '+t[1]})).concat([...who].filter(w=>!((cc&&cc[1])||[]).some(ch=>same(ch[0],w))).slice(0,2).map(t=>({t})))},
-  {t:'Places',l:[...at].slice(0,4).map(n=>{const m=mo(n);return{t:n+(m?' \u2192 '+m:''),a:'atlpn:'+n}})},
-  {t:'Connects to',l:(()=>{const out=[],seen=new Set();for(let i=1;i<=nv&&out.length<4;i++){const L=XR&&XR[b+'.'+c+'.'+i];if(!L)continue;const o=tok(L.split(' ')[0]);if(seen.has(o.b))continue;seen.add(o.b);out.push({t:nm(o.b,o.c,o.v,o.v2)+' (from v. '+i+')',a:'mmgo:'+o.k})}return out})()}]);
- const vevs=((EV&&EV.v[key])||[]).filter((x,i,a)=>a.indexOf(x)===i).slice(0,2).map(i=>({i,o:EV.e[i]})).filter(x=>x.o);
- const vwho=new Set(),vat=new Set();vevs.forEach(x=>{(x.o.who||[]).slice(0,3).forEach(w=>vwho.add(w));(x.o.at||[]).forEach(a=>vat.add(a))});
- const terms=((cc&&cc[1])||[]).filter(t=>{const k=String(t[0]).toLowerCase().replace(/\(.*?\)/g,'').trim();return k.length>2&&low.includes(k.split(/[ ,\/]/)[0])}).slice(0,3);
- const xs=XR&&XR[key]?XR[key].split(' ').map(tok).slice(0,4):[];
+  {t:'Story',l:sc.slice(0,10).map(t=>({t}))},
+  {t:'Events',l:evs.slice(0,8).map(x=>({t:x.o.t+(x.o.y?' ('+(x.o.c?x.o.y:'about '+x.o.y)+')':''),a:'atle:'+x.i}))},
+  {t:'People',l:((cc&&cc[1])||[]).slice(0,6).map(t=>({t:t[0]+': '+t[1]})).concat([...who].filter(w=>!((cc&&cc[1])||[]).some(ch=>same(ch[0],w))).slice(0,4).map(t=>({t})))},
+  {t:'Places',l:[...at].slice(0,8).map(n=>{const m=mo(n);return{t:n+(m?' \u2192 '+m:''),a:'atlpn:'+n}})},
+  {t:'Connects to',l:(()=>{const out=[],seen=new Set();for(let i=1;i<=nv&&out.length<8;i++){const L=XR&&XR[b+'.'+c+'.'+i];if(!L)continue;const o=tok(L.split(' ')[0]);if(seen.has(o.b))continue;seen.add(o.b);out.push({t:nm(o.b,o.c,o.v,o.v2)+' (from v. '+i+')',a:'mmgo:'+o.k})}return out})()}]);
+ const vevs=((EV&&EV.v[key])||[]).filter((x,i,a)=>a.indexOf(x)===i).slice(0,4).map(i=>({i,o:EV.e[i]})).filter(x=>x.o);
+ const vwho=new Set(),vat=new Set();vevs.forEach(x=>{(x.o.who||[]).forEach(w=>vwho.add(w));(x.o.at||[]).forEach(a=>vat.add(a))});
+ const terms=((cc&&cc[1])||[]).filter(t=>{const k=String(t[0]).toLowerCase().replace(/\(.*?\)/g,'').trim();return k.length>2&&low.includes(k.split(/[ ,\/]/)[0])});
+ const xs=XR&&XR[key]?XR[key].split(' ').map(tok).slice(0,8):[];
  const verseMap=MM.render(nm(b,c,v),[
   {t:'Event',l:vevs.map(x=>({t:x.o.t+(x.o.y?' ('+(x.o.c?x.o.y:'about '+x.o.y)+')':''),a:'atle:'+x.i}))},
-  {t:'People',l:[...vwho].slice(0,3).map(t=>({t}))},
-  {t:'Places',l:[...vat].slice(0,3).map(n=>{const m=mo(n);return{t:n+(m?' \u2192 '+m:''),a:'atlpn:'+n}})},
+  {t:'People',l:[...vwho].map(t=>({t}))},
+  {t:'Places',l:[...vat].map(n=>{const m=mo(n);return{t:n+(m?' \u2192 '+m:''),a:'atlpn:'+n}})},
   {t:'Key words',l:terms.map(t=>({t:t[0]+': '+t[1]}))},
   {t:'In the chapter',l:sc.length?[{t:sc[Math.min(sc.length-1,Math.floor((v-1)/Math.max(1,nv)*sc.length))]}]:[]},
-  {t:'Connected',l:xs.map(o=>({t:nm(o.b,o.c,o.v,o.v2)+': '+tx(o).slice(0,40),a:'mmgo:'+o.k}))}]);
+  {t:'Connected',l:xs.map(o=>({t:nm(o.b,o.c,o.v,o.v2)+': '+tx(o),a:'mmgo:'+o.k}))}]);
  const bookMap=bi?MM.render(BIB[b][0],[{t:'Author',l:[{t:bi[0]}]},{t:'Written',l:[{t:bi[1]}]},{t:'Type',l:[{t:bi[2]}]},{t:'Setting',l:[{t:bi[3]}]},{t:'Big idea',l:[{t:bi[4]}]},{t:'Key verse',l:[{t:bi[5]}]}]):'';
  const h=(t)=>`<h3 class="dsx-h"><i>\u25CF</i>${t}</h3>`;
  return `<section class="card dsx-c">${h('Mind map of '+esc(BIB[b][0])+' '+c)}${chapMap}<p class="dp-m">Tap an event, place or connected verse to open it.</p></section>

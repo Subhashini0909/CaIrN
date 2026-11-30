@@ -15,14 +15,14 @@ const html=(b,c,v,alt)=>{
   h+=`<div class="nmp-b">${e.c?'\uD83D\uDCD6':'\uD83D\uDCCC'} <b>${esc(e.t)}</b>${e.y?` <span class="mute">(${esc(e.c?e.y:'about '+e.y)}${pos})</span>`:pos?`<span class="mute">(${pos.slice(3)})</span>`:''}</div>`});
  if(text&&NM.ready&&NM.ready()){const seen=new Set(),rows=[];
   [...NM.mark(b,c,v,text).matchAll(/data-nm="([^"]+)"/g)].forEach(m=>String(m[1]).split(/[,\s]+/).forEach(x=>{const e=NM.names(+x);if(e&&!seen.has(e.n)){seen.add(e.n);rows.push(e)}}));
-  if(rows.length)h+=`<div class="nmp-b"><b>In this verse</b><br>${rows.slice(0,4).map(e=>{const mo=e.t==='l'&&window.modernName?modernName(e.n):'',br=e.br||e.bf||e.d||'';return `${esc(e.n)}${mo?` \u2192 ${esc(mo)}`:''}${br?` <span class="mute">${esc(cut(br,60))}</span>`:''}`}).join('<br>')}${rows.length>4?`<br><span class="mute">+${rows.length-4} more</span>`:''}</div>`}
+  if(rows.length)h+=`<div class="nmp-b"><b>In this verse</b><br>${rows.map(e=>{const mo=e.t==='l'&&window.modernName?modernName(e.n):'',br=e.br||e.bf||e.d||'';return `${esc(e.n)}${mo?` \u2192 ${esc(mo)}`:''}${br?` <span class="mute">${esc(br)}</span>`:''}`}).join('<br>')}</div>`}
  const ci0=((window.CHAPINFO||{})[b]||[])[c-1];
- if(ci0){const low=(alt||text).toLowerCase(),tm=(ci0[1]||[]).filter(t=>{const k=String(t[0]).toLowerCase().replace(/\(.*?\)/g,'').trim();return k.length>2&&low.includes(k.split(/[ ,\/]/)[0])}).slice(0,2);
-  if(tm.length)h+=`<div class="nmp-b"><b>Key words</b><br>${tm.map(t=>`${esc(t[0])}: <span class="mute">${esc(cut(t[1],90))}</span>`).join('<br>')}</div>`;
+ if(ci0){const low=(alt||text).toLowerCase(),tm=(ci0[1]||[]).filter(t=>{const k=String(t[0]).toLowerCase().replace(/\(.*?\)/g,'').trim();return k.length>2&&low.includes(k.split(/[ ,\/]/)[0])});
+  if(tm.length)h+=`<div class="nmp-b"><b>Key words</b><br>${tm.map(t=>`${esc(t[0])}: <span class="mute">${esc(t[1])}</span>`).join('<br>')}</div>`;
   const ss=String(ci0[0]).split(/(?<=[.!?])\s+/).filter(Boolean);
-  if(ss.length){const i=Math.min(ss.length-1,Math.floor((v-1)/Math.max(1,nv)*ss.length));h+=`<div class="nmp-b"><b>In the chapter</b> <span class="mute">(part ${i+1} of ${ss.length})</span><br>${esc(cut(ss[i],150))}</div>`}}
+  if(ss.length){const i=Math.min(ss.length-1,Math.floor((v-1)/Math.max(1,nv)*ss.length));h+=`<div class="nmp-b"><b>In the chapter</b> <span class="mute">(part ${i+1} of ${ss.length})</span><br>${esc(ss[i])}</div>`}}
  const xs=XR&&XR[b+'.'+c+'.'+v];
- if(xs){const L=xs.split(' '),f=L.slice(0,3).map(t=>{const p=t.split('.'),r=String(p[2]).split('-');return `${BIB[+p[0]][0]} ${p[1]}:${r[0]}${r[1]?'\u2013'+r[1]:''}`});h+=`<div class="nmp-b"><b>Connected</b> <span class="mute">${esc(f.join(', '))}${L.length>3?` +${L.length-3} more`:''}</span></div>`}
+ if(xs){const L=xs.split(' '),f=L.map(t=>{const p=t.split('.'),r=String(p[2]).split('-');return `${BIB[+p[0]][0]} ${p[1]}:${r[0]}${r[1]?'\u2013'+r[1]:''}`});h+=`<div class="nmp-b"><b>Connected</b> <span class="mute">${esc(f.join(', '))}</span></div>`}
  return h};
 window.VINFO={html,need:(b,cb)=>{loadX(cb);loadC(b,cb)}};
 })();
