@@ -87,7 +87,7 @@ function vDetail(b,c,v,nv,ev,ek){
  ${mhBlock(b,c,v)}
  ${X&&X.stand?`<div class="dsx-blk"><h5>What stands out in this verse</h5>${X.stand}</div>`:''}${X&&X.flow?`<div class="dsx-blk"><h5>How it fits with the verses around it</h5>${X.flow}</div>`:''}${X&&X.words?`<div class="dsx-blk"><h5>Words and ideas explained</h5>${X.words}</div>`:''}
  <div class="dsx-blk"><h5>${X?'Connect the dots':'Connected verses'}</h5>${X?VDX.web(b,c,v,XL):''}${refsHtml(b,c,v)}</div>${X?`<div class="dsx-blk"><h5>Think about it</h5>${X.ask.map(q=>`<p class="vdx-ask">${esc(q)}</p>`).join('')}</div>`:''}
- ${X&&X.comm?`<details class="dsx-blk vdx-cmd"><summary><h5 style="display:inline">More commentaries online</h5></summary>${X.comm}</details>`:''}
+ ${X&&X.comm?`<details class="dsx-blk vdx-cmd"><summary><h5 style="display:inline">Commentaries and concordances online</h5></summary>${X.comm}</details>`:''}
  <div class="dsx-blk"><h5>My note on this verse</h5><textarea id="dpnote" data-nk="${b}.${c}.${v}" rows="3" placeholder="What stood out? What will you do about it?">${esc(nt)}</textarea></div>
  <div class="dsx-acts"><button class="dsx-lk" data-dp="vp"${v<=1?' disabled':''}>\u2039 Previous verse</button><button class="dsx-lk" data-dp="vn"${v>=nv?' disabled':''}>Next verse \u203A</button><button class="dsx-lk" data-dp="read">Open in Bible reader</button>${X?`<button class="dsx-lk" data-ov="${b}">Book overview</button>`:''}</div></div>`}
 
