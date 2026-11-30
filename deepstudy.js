@@ -66,6 +66,15 @@ function tVerses(b,c,nv,evs){
   h+=`<div class="dsx-vr${sel?' on':''}"><button class="dsx-vb" data-dp="vs:${v}" aria-expanded="${sel?'true':'false'}"><span class="dsx-vn">${v}</span><span class="dsx-vt">${esc(vt(b,c,v))}</span></button>${sel?vDetail(b,c,v,nv,ev,ek):''}</div>`}
  return `<section class="card dsx-c dsx-read"><p class="dp-m dsx-tip">Tap any verse to see what is happening, who and where, and the verses it connects to.</p>${h}</section>`}
 
+const mhl={};
+const mhc=(b,c,v)=>{const M=window.MHC&&window.MHC[b];if(!M){if(mhl[b]===undefined){mhl[b]=1;const e=document.createElement('script');e.src='mh-'+String(b).padStart(2,'0')+'.js';e.onload=()=>{mhl[b]=3;redraw()};e.onerror=()=>{mhl[b]=2;redraw()};document.head.appendChild(e)}return mhl[b]===2?0:null}
+ const L=M[c]||[];return L.find(x=>v>=x[0]&&v<=x[1])||0};
+const mhBlock=(b,c,v)=>{const r=mhc(b,c,v);
+ if(r===null)return '<div class="dsx-blk"><h5>Commentary</h5><p class="dp-m">Loading commentary\u2026</p></div>';
+ if(!r)return '<div class="dsx-blk"><h5>Commentary</h5><p class="dp-m">No written commentary is available for this verse offline. Open the commentaries list below to read more online.</p></div>';
+ const rng=r[1]>=999||r[0]===r[1]?'':' on verses '+r[0]+'\u2013'+r[1];
+ const ps=r[2].split(/(?<=[.!?]["\u201D)]?) (?=[A-Z\u201C"])/);const paras=[];let cur='';ps.forEach(x=>{cur+=(cur?' ':'')+x;if(cur.length>420){paras.push(cur);cur=''}});if(cur)paras.push(cur);
+ return `<div class="dsx-blk dsx-mhc"><h5>Commentary \u00B7 Matthew Henry${rng}</h5>${paras.map(p=>`<p>${esc(p)}</p>`).join('')}<small>Matthew Henry\u2019s Concise Commentary (public domain). It explains the whole passage, so the note may cover the verses around this one.</small></div>`};
 function vDetail(b,c,v,nv,ev,ek){
  const nt=notes()[b+'.'+c+'.'+v]||'';
  const X=window.VDX&&KJ?VDX.html({b,c,v,nv,vt,ev,ek,EV,KJ,WB,evs:chapEvents(b,c),cc:((window.CHAPINFO||{})[b]||[])[c-1],bi:(window.BOOKINFO||[])[b],redraw}):null,XL=XR&&XR[b+'.'+c+'.'+v]?XR[b+'.'+c+'.'+v].split(' ').map(tok):[];
@@ -75,9 +84,10 @@ function vDetail(b,c,v,nv,ev,ek){
  const what2=(ev?what:'')+(X?X.what:(ev?'':what));
  return `<div class="dsx-vd"><div class="dsx-vh"><h4>${esc(nm(b,c,v))}</h4></div>
  <div class="dsx-blk"><h5>What is happening</h5>${what2}</div>
+ ${mhBlock(b,c,v)}
  ${X&&X.stand?`<div class="dsx-blk"><h5>What stands out in this verse</h5>${X.stand}</div>`:''}${X&&X.flow?`<div class="dsx-blk"><h5>How it fits with the verses around it</h5>${X.flow}</div>`:''}${X&&X.words?`<div class="dsx-blk"><h5>Words and ideas explained</h5>${X.words}</div>`:''}
  <div class="dsx-blk"><h5>${X?'Connect the dots':'Connected verses'}</h5>${X?VDX.web(b,c,v,XL):''}${refsHtml(b,c,v)}</div>${X?`<div class="dsx-blk"><h5>Think about it</h5>${X.ask.map(q=>`<p class="vdx-ask">${esc(q)}</p>`).join('')}</div>`:''}
- ${X&&X.comm?`<details class="dsx-blk vdx-cmd"><summary><h5 style="display:inline">Trusted commentaries</h5></summary>${X.comm}</details>`:''}
+ ${X&&X.comm?`<details class="dsx-blk vdx-cmd"><summary><h5 style="display:inline">More commentaries online</h5></summary>${X.comm}</details>`:''}
  <div class="dsx-blk"><h5>My note on this verse</h5><textarea id="dpnote" data-nk="${b}.${c}.${v}" rows="3" placeholder="What stood out? What will you do about it?">${esc(nt)}</textarea></div>
  <div class="dsx-acts"><button class="dsx-lk" data-dp="vp"${v<=1?' disabled':''}>\u2039 Previous verse</button><button class="dsx-lk" data-dp="vn"${v>=nv?' disabled':''}>Next verse \u203A</button><button class="dsx-lk" data-dp="read">Open in Bible reader</button>${X?`<button class="dsx-lk" data-ov="${b}">Book overview</button>`:''}</div></div>`}
 

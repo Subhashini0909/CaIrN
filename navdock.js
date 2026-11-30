@@ -92,7 +92,7 @@ addEventListener('resize',dockH);
 /* ---- side column: on wide screens it stays beside the text while you read; on narrow screens a floating Guide button opens it ---- */
 const WIDE=matchMedia('(min-width:1180px)');
 function sideRail(v){const rd=v.querySelector('.card.rd');if(!rd||rd.querySelector(':scope>.rdside')||!WIDE.matches)return;
- const items=['.bgwrap','.exp','.chintro','.bkabout'].map(s=>rd.querySelector(':scope>'+s)).filter(Boolean),scr=rd.querySelector(':scope>.scr');
+ const items=['.bgwrap','.exp','.jrn','.chintro','.bkabout'].map(s=>rd.querySelector(':scope>'+s)).filter(Boolean),scr=rd.querySelector(':scope>.scr');
  if(!items.length||!scr)return;const a=document.createElement('div');a.className='rdside';a.setAttribute('role','complementary');a.setAttribute('aria-label','Chapter context');
  rd.insertBefore(a,scr);items.forEach(e=>a.appendChild(e))}
 (WIDE.addEventListener?WIDE.addEventListener.bind(WIDE,'change'):WIDE.addListener.bind(WIDE))(()=>{if(typeof tab!=='undefined'&&(tab==='study'||tab==='deep'))render()});

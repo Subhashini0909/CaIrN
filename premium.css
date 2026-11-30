@@ -510,3 +510,4 @@ button.bp-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color
 .scr .phd{margin:1.25em 0 .4em;font:600 12px/1.35 Inter,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);user-select:none;-webkit-user-select:none}
 .scr .phd::before{content:attr(data-t)}
 .scr .phd:first-child{margin-top:.3em}
+.card.rd>.jrn{order:3}

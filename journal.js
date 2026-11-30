@@ -73,21 +73,26 @@ const BK=[
 // optional hand-written hints for single chapters: CH[book][chapter]
 const CH={16:{1:'Notice how the king’s power looks huge here, and how a queen’s “no” changes everything. The question to carry into chapter 2 is who will take her place, and why that matters for God’s people.'}};
 const css=()=>{if(document.getElementById('jrncss'))return;const s=document.createElement('style');s.id='jrncss';s.textContent=`
-.jrn{position:relative;margin:12px 0;padding:14px 16px 14px 22px;border-radius:6px 14px 14px 6px;background:#FFF8E1 repeating-linear-gradient(transparent,transparent 27px,#e9dcc0 28px);border:1px solid #0000000f;border-left:5px solid #C9A24B;box-shadow:0 1px 3px #0000000f;font-family:'Caveat','Segoe Script','Bradley Hand',cursive;font-size:19px;line-height:28px;color:#3b3226}
-.jrn h4{margin:0 0 2px;font:700 22px/28px 'Caveat','Segoe Script','Bradley Hand',cursive;color:#7b5a12}
-.jrn p{margin:0 0 8px}.jrn b{color:#8a3b2a}.jrn .jrh{display:block;margin-top:2px;padding:6px 10px;border-radius:8px;background:#fff5;border:1px dashed #C9A24B}
-.jrn .jrs{font-size:15px;opacity:.7}`;document.head.appendChild(s)};
+.jrn{margin:0 0 14px;background:#fff;border:1px solid #d6dcf0;border-left:4px solid #5B6FB8;border-radius:14px;padding:0;font:400 14.5px/1.55 Inter,system-ui,sans-serif;color:#2B2A33}
+.jrn>summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:600;font-size:15px;color:#2B3A6B}.jrn>summary::-webkit-details-marker{display:none}.jrn>summary:after{content:'\\25BE';float:right;opacity:.6}.jrn[open]>summary:after{content:'\\25B4'}
+.jrn .jrb{padding:0 16px 14px}.jrn p{margin:0 0 8px}.jrn b{color:#2B3A6B}
+.jrn .jrh{padding:8px 10px;border-radius:8px;background:#EEF2FB}
+.jrn textarea{width:100%;box-sizing:border-box;min-height:90px;padding:10px;border:1px solid #c9d1ea;border-radius:10px;font:inherit;background:#fff;color:inherit;resize:vertical}
+.jrn .jrs{font-size:12px;opacity:.6;margin:4px 0 0}
+@media(prefers-color-scheme:dark){.jrn{background:#1d2030;border-color:#343a5a;color:#e6e8f2}.jrn>summary,.jrn b{color:#b8c4ff}.jrn .jrh{background:#262a40}.jrn textarea{background:#15182a;border-color:#343a5a}}`;document.head.appendChild(s);
+if(!window.__jrnSave){window.__jrnSave=1;document.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('jrt')){try{localStorage.setItem('jrn:'+t.dataset.k,t.value)}catch(x){}}});document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('jrn')){try{localStorage.setItem('jrn:open',t.open?'1':'0')}catch(x){}}},true)}};
 const cut=(t,m)=>{t=String(t||'').replace(/\s+/g,' ').trim();const s=t.match(/[^.!?]+[.!?]+/g)||[t];let o='';for(const x of s){if(o&&(o+x).length>m)break;o+=x}return o.trim()};
 const nameOf=n=>String(n).replace(/\s*\([^)]*\)/g,'').trim();
 function html(bk,ch){
  const c=((window.CHAPINFO||{})[bk]||[])[ch-1];if(!c||typeof BIB==='undefined'||!BIB[bk])return '';css();
  const nm=BIB[bk][0],why=(c[2]&&typeof c[2]==='string')?c[2]:(((window.CHAPWHY||{})[bk]||{})[ch]||''),ppl=(c[1]||[]).slice(0,2);
  const own=(CH[bk]||{})[ch],tip=own||BK[bk]||'';
- return `<section class="jrn" aria-label="Journal note"><h4>✎ My journal · ${esc(nm)} ${ch}</h4>
-<p><b>In ${esc(nm)} ${ch}, read:</b> ${esc(cut(c[0],230))}</p>
-${ppl.length?`<p><b>Watch:</b> ${ppl.map(x=>`${esc(nameOf(x[0]))} — ${esc(cut(x[1],110))}`).join(' · ')}</p>`:''}
-${why?`<p><b>Why it matters:</b> ${esc(cut(why,200))}</p>`:''}
-${tip?`<p class="jrh"><b>Hint:</b> ${esc(tip)}</p>`:''}
-<p class="jrs"> </p></section>`}
+ let sv='',op='';try{sv=localStorage.getItem('jrn:'+bk+'.'+ch)||'';op=localStorage.getItem('jrn:open')==='1'?' open':''}catch(x){}
+ return `<details class="jrn"${op} aria-label="Journal note"><summary>\u270E My journal \u00B7 ${esc(nm)} ${ch}</summary><div class="jrb">`
++`<p><b>In ${esc(nm)} ${ch}, read:</b> ${esc(cut(c[0],230))}</p>`
++`${ppl.length?`<p><b>Watch:</b> ${ppl.map(x=>`${esc(nameOf(x[0]))} \u2014 ${esc(cut(x[1],110))}`).join(' \u00B7 ')}</p>`:''}`
++`${why?`<p><b>Why it matters:</b> ${esc(cut(why,200))}</p>`:''}`
++`${tip?`<p class="jrh"><b>Hint:</b> ${esc(tip)}</p>`:''}`
++`<textarea class="jrt" data-k="${bk}.${ch}" placeholder="Write what you noticed and what you will do about it">${esc(sv)}</textarea><p class="jrs">Saved on this device as you type.</p></div></details>`}
 window.JRN={html};
 })();
