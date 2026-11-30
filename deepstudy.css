@@ -69,3 +69,5 @@
 .vn{flex:none;width:26px;height:26px;border-radius:13px;background:var(--acc);color:var(--card);display:grid;place-items:center;font:600 13px system-ui}
 .vterms{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.vt{background:var(--tint);border-radius:10px;padding:6px 10px;font-size:13px;line-height:1.35}.vt b{display:block;color:var(--acc)}
 .vwhy{font-size:14px;margin:0}.atlnow p{margin:0 0 6px;font-size:14px}.vtoday,.atlnow2 b{color:var(--acc);font-weight:600}.atlnow2{font-size:14px;margin:0 0 8px}
+
+.scr sup,.vs sup{cursor:help}.nmpop{max-width:340px}.nmpop .nmp-b{line-height:1.45}
