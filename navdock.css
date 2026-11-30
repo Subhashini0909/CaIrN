@@ -114,3 +114,16 @@
 /* keep "More" reachable when the row scrolls on phones */
 #view>.sdock .hubtabs .hubmoreb{position:sticky;right:0;background:#FAF7F0;padding-left:14px;box-shadow:-12px 0 10px -4px #FAF7F0}
 #view>.sdock .hubtabs .hubmoreb{z-index:2}
+
+/* Wide screens: the side column (background, explain, chapter summary, about) follows you down the page */
+@media(min-width:1180px){
+ .card.rd>.rdside{grid-column:2;grid-row:3/8;align-self:start;position:sticky;margin-top:30px;
+  top:calc(var(--dtop) + var(--dockh) + var(--rdh,64px) + 58px);max-height:calc(100vh - var(--dtop) - var(--dockh) - var(--rdh,64px) - 78px);
+  overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding-right:4px;scrollbar-width:thin;transition:top .22s ease,max-height .22s ease}
+ .card.rd>.rdside>*{margin:0!important;grid-column:auto!important;grid-row:auto!important}
+}
+/* Narrower screens: a floating button keeps the guide one tap away */
+.cgfab{position:fixed;right:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:30;display:inline-flex;align-items:center;gap:7px;
+ background:var(--lx-night,#0F1533);color:#F3E3B0;border:1px solid #ffffff22;border-radius:99px;padding:11px 18px;font:600 13.5px Inter,sans-serif;box-shadow:0 10px 26px #0f153355;cursor:pointer}
+@media(min-width:861px){.cgfab{bottom:24px}}
+.cgpanel.on~.cgfab,body:has(.cgpanel.on) .cgfab{display:none}

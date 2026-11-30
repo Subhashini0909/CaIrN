@@ -62,7 +62,8 @@ function addGuide(v){
 }
 
 /* ---- panel ---- */
-function parts(){const v=$('#view'),o=[],g=v&&v.querySelector('.rd .rguide'),p=v&&v.querySelector('.rd .nmlist');
+function parts(){const v=$('#view'),o=[],q=s=>v&&v.querySelector('.rd '+s),g=q('.rguide'),p=q('.nmlist');
+ [['explain','Explain','.exp'],['chap','Chapter','.chintro'],['abook','About the book','.bkabout']].forEach(([k,l,s])=>{const e=q(s);if(e)o.push([k,l,e])});
  if(g)o.push(['guide','How to read',g]);if(p){const n=p.querySelector('.nmtag');o.push(['people','People and places'+(n?' ('+n.textContent+')':''),p])}return o}
 function ensurePanel(){let s=$('.cgscrim');if(s)return;
  s=document.createElement('div');s.className='cgscrim';s.dataset.cg='close';
@@ -88,7 +89,18 @@ function onScroll(){tick=0;const v=$('#view'),d=v&&$('#view>.sdock');if(!d)retur
 addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(onScroll)},{passive:true});
 addEventListener('resize',dockH);
 
+/* ---- side column: on wide screens it stays beside the text while you read; on narrow screens a floating Guide button opens it ---- */
+const WIDE=matchMedia('(min-width:1180px)');
+function sideRail(v){const rd=v.querySelector('.card.rd');if(!rd||rd.querySelector(':scope>.rdside')||!WIDE.matches)return;
+ const items=['.bgwrap','.exp','.chintro','.bkabout'].map(s=>rd.querySelector(':scope>'+s)).filter(Boolean),scr=rd.querySelector(':scope>.scr');
+ if(!items.length||!scr)return;const a=document.createElement('div');a.className='rdside';a.setAttribute('role','complementary');a.setAttribute('aria-label','Chapter context');
+ rd.insertBefore(a,scr);items.forEach(e=>a.appendChild(e))}
+(WIDE.addEventListener?WIDE.addEventListener.bind(WIDE,'change'):WIDE.addListener.bind(WIDE))(()=>{if(typeof tab!=='undefined'&&(tab==='study'||tab==='deep'))render()});
+function floatBtn(v){let f=$('.cgfab');const rd=v.querySelector('.card.rd'),ok=rd&&!WIDE.matches&&parts().length;
+ if(!ok){if(f)f.remove();return}
+ if(!f){f=document.createElement('button');f.className='cgfab';f.dataset.cg='open';f.setAttribute('aria-haspopup','dialog');f.setAttribute('aria-label','Open chapter guide');f.innerHTML='<span aria-hidden="true">\u2630</span> Guide';document.body.appendChild(f)}}
+
 /* ---- follow every render ---- */
-function run(){const v=$('#view');if(!v)return;build(v);addGuide(v);if($('.cgpanel.on'))fill();lastY=scrollY}
+function run(){const v=$('#view');if(!v)return;build(v);addGuide(v);sideRail(v);floatBtn(v);if($('.cgpanel.on'))fill();lastY=scrollY}
 const v=$('#view');if(v){new MutationObserver(run).observe(v,{childList:true});run()}
 })();
