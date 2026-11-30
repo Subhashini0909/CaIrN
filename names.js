@@ -44,11 +44,18 @@ const loadBg=cb=>{if(BG)return cb();if(bgBusy)return;bgBusy=1;fetch('names-bg.js
 // ---------- matching names inside a KJV verse ----------
 const L='A-Za-z\\u00C0-\\u024F',RC=new Map();
 const rx=(f,ci)=>{const k=(ci?'i:':'s:')+f;let r=RC.get(k);if(!r){r=new RegExp(`(^|[^${L}])(${f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})(s|es)?(?:['\u2019]s?)?(?![${L}])`,ci?'gi':'g');RC.set(k,r)}r.lastIndex=0;return r};
+// Modern renderings that the NLT/NIV use for names the KJV spells differently (record name -> other spellings). Keyed by type:name.
+const ALIAS={'p:Ahasuerus':['Xerxes'],'l:Cush':['Ethiopia','Nubia'],'l:Syria':['Aram'],'l:Chaldea':['Babylonia'],'l:Shinar':['Babylonia'],'l:Mizraim':['Egypt'],'l:Zoar':['Bela'],'l:Sion':['Zion'],'l:Hellas':['Greece'],'l:Javan':['Greece'],'l:Kittim':['Cyprus'],'l:Elam':['Persia'],'p:Huram':['Hiram'],'p:Oshea':['Joshua'],'p:Salathiel':['Shealtiel'],'p:Jimnah':['Imnah']};
+const alias=e=>ALIAS[e.t+':'+e.n]||[];
 const skel=w=>w.toLowerCase().replace(/ph/g,'f').replace(/ch|ck|k|q/g,'c').replace(/th/g,'t').replace(/sh/g,'s').replace(/h/g,'').replace(/[yj]/g,'i').replace(/(.)\1+/g,'$1');
+let KNOWN=null,CHI=null;
+const NOFB=/^(Jesus|Christ|Lord|God|Mark)$/;
+const known=()=>{if(KNOWN)return KNOWN;KNOWN=new Map();D.forEach((e,i)=>{if(e.t==='o')return;e.rw.forEach((r,ri)=>{new Set([e.n,...(r.k||[]),...alias(e)]).forEach(f=>{if(f.length<4||/\s/.test(f)||!/^[A-Z]/.test(f)||NOFB.test(f))return;const a=KNOWN.get(f)||KNOWN.set(f,[]).get(f);if(!a.some(z=>z[0]===i))a.push([i,ri])})})});return KNOWN};
+const chapSet=(b,c)=>{if(!CHI){CHI=new Map();IDX.forEach((arr,k)=>{const ck=Math.floor(k/1000);let st=CHI.get(ck);if(!st)CHI.set(ck,st=new Set());arr.forEach(([i])=>st.add(i))})}return CHI.get(b*1000+c)};
 function spans(b,c,v,text){const key=vk(b,c,v),pr=IDX.get(key);if(!pr)return[];const raw=[];
  pr.forEach(([i,ri])=>{const e=D[i],r=e.rw[ri];let hit=0;
   // the record's own (modern) spelling is tried too, because the KJV spelling is not always the one in the NLT (Shechaniah / Shecaniah, Abiah / Abijah)
-  const fs=e.t==='o'||r.k.some(k=>k.toLowerCase()===e.n.toLowerCase())?r.k:r.k.concat(e.n);
+  const fs0=e.t==='o'||r.k.some(k=>k.toLowerCase()===e.n.toLowerCase())?r.k:r.k.concat(e.n),fs=alias(e).length&&e.t!=='o'?fs0.concat(alias(e).filter(x=>!fs0.includes(x))):fs0;
   for(let pass=0;pass<2&&!hit;pass++)for(let fi=0;fi<fs.length;fi++){const f=fs[fi];if(f.length<2||(pass&&(f.length<5||fi>=r.k.length)&&e.t!=='o'))continue;const re=rx(f,pass);let m;
    while((m=re.exec(text))){const s=m.index+m[1].length,en=s+m[2].length+(m[3]||'').length;raw.push({s,e:en,i,ri});hit=1;if(m[0]===''){re.lastIndex++}}}
   // still nothing: a capitalised word that is spelled differently but sounds the same (Zechariah / Zachariah is NOT matched; Shechaniah / Shecaniah is)
@@ -57,16 +64,27 @@ function spans(b,c,v,text){const key=vk(b,c,v),pr=IDX.get(key);if(!pr)return[];c
  const g=new Map();raw.forEach(x=>{const k=x.s+':'+x.e,o=g.get(k);if(o){if(!o.ids.some(z=>z.i===x.i))o.ids.push({i:x.i,ri:x.ri})}else g.set(k,{s:x.s,e:x.e,ids:[{i:x.i,ri:x.ri}]})});
  const all=[...g.values()].sort((a,b)=>a.s-b.s||(b.e-b.s)-(a.e-a.s)),out=[];let end=-1;
  all.forEach(x=>{if(x.s>=end){out.push(x);end=x.e}});
- out.forEach(x=>x.ids.sort((a,b)=>refs(D[b.i]).length-refs(D[a.i]).length));return out}
+ out.forEach(x=>x.ids.sort((a,b)=>refs(D[b.i]).length-refs(D[a.i]).length));
+ // the data skips some verses of a name that is recorded in the chapter (Abraham in Gen 21:33, Zibeon in Gen 36:24): match the plain word
+ const cs=chapSet(b,c)||new Set();{const KN=known(),re=/[A-Z\u00C0-\u00DE][A-Za-z\u00C0-\u024F]{3,}/g;let m;
+  while((m=re.exec(text))){const s0=m.index,e0=s0+m[0].length;if(s0<1||/[.?!:;(]\s*$/.test(text.slice(Math.max(0,s0-3),s0)))continue;
+   if(out.some(x=>s0<x.e&&e0>x.s))continue;let w=m[0].replace(/['\u2019]s$/,''),c2=(KN.get(w)||[]).filter(([i])=>cs.has(i));if(!c2.length)c2=(KN.get(w)||[]).filter(([i])=>D[i].n===w&&refs(D[i]).length>=10);if(!c2.length)continue;
+   c2.sort((a,b)=>refs(D[b[0]]).length-refs(D[a[0]]).length);out.push({s:s0,e:e0,ids:[{i:c2[0][0],ri:c2[0][1]}]})}
+  out.sort((a,b)=>a.s-b.s)}
+ return out}
 NM.mark=(b,c,v,text)=>{if(!D)return esc(text);const key=vk(b,c,v)+':'+text;let h=VC.get(key);if(h!=null)return h;
  const sp=spans(b,c,v,text);if(!sp.length){VC.set(key,esc(text));return esc(text)}
  h='';let p=0;sp.forEach(x=>{h+=esc(text.slice(p,x.s))+`<span class="nm n-${demo(text.slice(x.s,x.e),D[x.ids[0].i])?'p':D[x.ids[0].i].t}" data-nm="${x.ids.map(z=>z.i+'.'+z.ri).join(',')}" tabindex="0" role="button">${esc(text.slice(x.s,x.e))}</span>`;p=x.e});
  h+=esc(text.slice(p));VC.set(key,h);return h};
 
 // ---------- people and places in a chapter ----------
-NM.chapter=(b,c,n)=>{if(!D)return null;const seen=new Map();
- for(let v=1;v<=n;v++)(IDX.get(vk(b,c,v))||[]).forEach(([i])=>{if(!seen.has(i))seen.set(i,v)});
- const G={p:[],l:[],o:[]};[...seen.entries()].sort((a,b)=>a[1]-b[1]).forEach(([i])=>G[D[i].t].push(i));return G};
+// text(v) returns the verse text that is on screen; modern=true adds the NLT/NIV spellings, so the list says "Cush · Ethiopia", "Ahasuerus · Xerxes"
+NM.chapter=(b,c,n,text,modern)=>{if(!D)return null;const seen=new Map(),alt={};
+ const add=(i,f)=>{const e=D[i],k=f.replace(/['\u2019]s$/,'');if(!k||k.toLowerCase()===e.n.toLowerCase())return;const a=alt[i]||(alt[i]=[]);if(!a.some(x=>x.toLowerCase()===k.toLowerCase()))a.push(k)};
+ for(let v=1;v<=n;v++){(IDX.get(vk(b,c,v))||[]).forEach(([i])=>{if(!seen.has(i))seen.set(i,v)});
+  const t=text&&text(v);if(t)spans(b,c,v,t).forEach(x=>{const f=t.slice(x.s,x.e);x.ids.forEach(z=>{if(!seen.has(z.i))seen.set(z.i,v);add(z.i,f)})})}
+ if(modern)seen.forEach((_,i)=>alias(D[i]).forEach(f=>add(i,f)));
+ const G={p:[],l:[],o:[],alt};[...seen.entries()].sort((a,b)=>a[1]-b[1]).forEach(([i])=>G[D[i].t].push(i));return G};
 
 // ---------- hover card ----------
 let pop=null,hideT=0,showT=0;
@@ -333,5 +351,5 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(sheet)NM.close()
 // verse lists inside a collapsed book are filled the first time it is opened
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('nmb')||!d.open||d.dataset.done)return;d.dataset.done=1;
  const i=stack[stack.length-1],ks=(byBook(D[i]).get(+d.dataset.b)||[]);d.querySelector('.nmvs').innerHTML=vlist(ks)},true);
-NM.names=i=>D&&D[i];NM.chip=i=>D?chip(i):'';NM.idx=nameIdx;NM.ll=ll;NM.refs=i=>D&&D[i]?refs(D[i]):[];
+NM.names=i=>D&&D[i];NM.chip=(i,x)=>D?chip(i,x):'';NM.idx=nameIdx;NM.ll=ll;NM.refs=i=>D&&D[i]?refs(D[i]):[];
 })();
