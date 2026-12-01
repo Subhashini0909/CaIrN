@@ -13,10 +13,10 @@ function dockH(){const d=$('#view>.sdock');if(!d){root.style.setProperty('--dock
  d.style.setProperty('--dkshift',shift+'px');root.style.setProperty('--dockh',(min?d.offsetHeight-shift:d.offsetHeight)+'px')}
 
 /* ---- one Study tab: reading, chapter study and the library share one row ---- */
-const MAIN=[['s:read','Read'],['d:over','Overview'],['d:verses','Verse by verse'],['d:people','People'],['d:places','Places'],['d:mind','Mind map'],['d:links','Connections'],['d:time','Timeline']],
+const MAIN=[['s:read','Read'],['d:verses','Verse by verse'],['d:mind','Mind map'],['d:links','Connections'],['d:time','Timeline']],
  MORE=[['s:tv','Treasured verses'],['s:q','My questions'],['s:cmp','Compare'],['s:search','Search'],['s:notes','Study notes'],['d:notes','Chapter notes'],['s:bg','Background'],['s:plans','Plans'],['s:tl','Bible timeline'],['d:book','About the book']];
 const inTab=()=>typeof tab!=='undefined'&&(tab==='study'||tab==='deep');
-const cur=()=>{const X=window.STUDYX,D=window.DEEPX;return tab==='deep'?'d:'+(D?D.ST.t:'over'):'s:'+(X?X.U.sub:'read')};
+const cur=()=>{const X=window.STUDYX,D=window.DEEPX;return tab==='deep'?'d:'+(D?D.ST.t:'verses'):'s:'+(X?X.U.sub:'read')};
 function hubRow(){const c=cur(),mo=MORE.find(x=>x[0]===c),r=document.createElement('div');r.className='hubtabs';r.setAttribute('role','tablist');
  r.innerHTML=MAIN.map(([k,l])=>`<button role="tab" class="${k===c?'on':''}" aria-selected="${k===c}" data-hub="${k}">${l}</button>`).join('')
   +`<button class="hubmoreb${mo?' on':''}" data-hub="more" aria-haspopup="menu" aria-expanded="false">${mo?mo[1]:'More'} <span aria-hidden="true">\u25BE</span></button>`;return r}
@@ -58,7 +58,7 @@ function addGuide(v){
  const bar=v.querySelector('.rd .rdh .tools');if(!bar||bar.querySelector('.cgbtn'))return;
  const g=v.querySelector('.rd .rguide'),p=v.querySelector('.rd .nmlist');if(!g&&!p)return;
  const n=p&&p.querySelector('.nmtag'),b=document.createElement('button');b.className='g s cgbtn';b.dataset.cg='open';b.setAttribute('aria-haspopup','dialog');
- b.innerHTML='Guide'+(n?`<i>${n.textContent}</i>`:'');b.title='How to read this chapter, people and places';bar.appendChild(b);
+ b.innerHTML='Guide'+(n?`<i>${n.textContent}</i>`:'');b.title='Explain this passage, chapter summary, about the book, how to read, people and places';bar.appendChild(b);
 }
 
 /* ---- panel ---- */
@@ -92,7 +92,7 @@ addEventListener('resize',dockH);
 /* ---- side column: on wide screens it stays beside the text while you read; on narrow screens a floating Guide button opens it ---- */
 const WIDE=matchMedia('(min-width:1180px)');
 function sideRail(v){const rd=v.querySelector('.card.rd');if(!rd||rd.querySelector(':scope>.rdside')||!WIDE.matches)return;
- const items=['.bgwrap','.exp','.jrn','.chintro','.bkabout'].map(s=>rd.querySelector(':scope>'+s)).filter(Boolean),scr=rd.querySelector(':scope>.scr');
+ const items=['.bgwrap','.jrn'].map(s=>rd.querySelector(':scope>'+s)).filter(Boolean),scr=rd.querySelector(':scope>.scr');
  if(!items.length||!scr)return;const a=document.createElement('div');a.className='rdside';a.setAttribute('role','complementary');a.setAttribute('aria-label','Chapter context');
  rd.insertBefore(a,scr);items.forEach(e=>a.appendChild(e))}
 (WIDE.addEventListener?WIDE.addEventListener.bind(WIDE,'change'):WIDE.addListener.bind(WIDE))(()=>{if(typeof tab!=='undefined'&&(tab==='study'||tab==='deep'))render()});

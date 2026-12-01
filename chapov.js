@@ -81,7 +81,7 @@ function build(bk,ch){
  ${sec('Where it sits',`<div class="cvnb">${pv?`<a href="#" data-sx="ref:${pv.b}:${pv.c}"><small>\u2039 Previous \u00B7 ${esc(BIB[pv.b][0])} ${pv.c}</small>${esc(pv.t)}</a>`:'<span></span>'}${nx?`<a href="#" data-sx="ref:${nx.b}:${nx.c}"><small>Next \u00B7 ${esc(BIB[nx.b][0])} ${nx.c} \u203A</small>${esc(nx.t)}</a>`:'<span></span>'}</div>`)}
  ${sec('Connected chapters',cc.length?`<div class="cvchips">${cc.map(([b,c])=>`<a class="cvchip c" href="#" data-sx="ref:${b}:${c}">${esc(BIB[b][0])} ${c}</a>`).join('')}</div>`:'')}
  <section class="cvhint"><h3>Hints for reading deeply</h3>${hints.map(([t,a],i)=>`<div class="cvhs h${i%4}"><h4>${i+1} \u00B7 ${t}</h4><ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</section>
- <div class="cvact"><button class="g s" data-cvgo="d:verses">Verse by verse</button><button class="g s" data-cvgo="d:people">People</button><button class="g s" data-cvgo="d:places">Places</button><button class="g s" data-cvgo="d:mind">Mind map</button><button class="g s" data-sx="note">\uff0b Write a reflection</button></div></div>`}
+ <div class="cvact"><button class="g s" data-cvgo="d:verses">Verse by verse</button><button class="g s" data-cvgo="d:mind">Mind map</button><button class="g s" data-sx="note">\uff0b Write a reflection</button></div></div>`}
 
 const CSS=`.cvsheet{position:fixed;inset:0;z-index:80;background:#0f153399;display:flex;align-items:flex-end;justify-content:center;overflow:auto;-webkit-overflow-scrolling:touch}
 .cvp{background:#FBF8F1;color:var(--ink,#14172b);width:min(720px,100%);max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px 20px 28px;box-shadow:0 -12px 50px #0f153366}

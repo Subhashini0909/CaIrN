@@ -5,12 +5,12 @@
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 let KJ=null,EV=null,XR=null,WB=null,busy=0,TI=null,CEI=null;
 let ST={};try{ST=JSON.parse(localStorage.getItem('cairn-deep'))||{}}catch(e){}
-ST=Object.assign({b:0,c:1,v:1,vo:0,t:'over',xall:0},ST);
+ST=Object.assign({b:0,c:1,v:1,vo:0,t:'verses',xall:0},ST);
 const save=()=>{try{localStorage.setItem('cairn-deep',JSON.stringify(ST))}catch(e){}};
 const notes=()=>{try{return JSON.parse(localStorage.getItem('cairn-deepnotes'))||{}}catch(e){return {}}};
 const redraw=()=>{if(typeof tab!=='undefined'&&tab==='deep')render()};
 const get=u=>fetch(u).then(r=>r.json());
-const TABS=[['over','Overview'],['mind','Mind map'],['verses','Verse by verse'],['people','People'],['places','Places'],['links','Connections'],['time','Timeline'],['book','The book'],['notes','Notes']];
+const TABS=[['mind','Mind map'],['verses','Verse by verse'],['links','Connections'],['time','Timeline'],['book','The book'],['notes','Notes']];
 const PIN='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 const load=()=>{if(busy)return;busy=1;
  Promise.all([get('kjv.json'),get('events.json').catch(()=>null),get('xref.json').catch(()=>null),get('web.json').catch(()=>null)])
@@ -166,7 +166,7 @@ views.deep=()=>{
  if(!KJ)return `<div class="card"><p class="dp-m">Loading the Bible and study data\u2026</p></div>`;
  ST.b=Math.min(Math.max(0,ST.b|0),BIB.length-1);const nc=BIB[ST.b][1];ST.c=Math.min(Math.max(1,ST.c|0),nc);
  const nv=(KJ[ST.b].chapters[ST.c-1]||[]).length||1;ST.v=Math.min(Math.max(1,ST.v|0),nv);
- if(!TABS.some(t=>t[0]===ST.t))ST.t='over';
+ if(!TABS.some(t=>t[0]===ST.t))ST.t='verses';
  const{b,c}=ST,ci=chap(b),cc=ci&&ci[c-1],bi=(window.BOOKINFO||[])[b],state=cl[b],
   why=cc&&typeof cc[2]==='string'&&cc[2]?cc[2]:(((window.CHAPWHY||{})[b]||{})[c]||''),evs=chapEvents(b,c);
  const chars=cc&&cc[1]||[],who=new Set(),at=new Set();evs.forEach(x=>{(x.o.who||[]).forEach(w=>who.add(w));(x.o.at||[]).forEach(a=>at.add(a))});
@@ -210,7 +210,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  else if(a==='cmap'){window.ATL&&ATL.chapter(ST.b,ST.c)}
  else if(a==='read'){window.NM&&NM.cfg&&NM.cfg.go&&NM.cfg.go(ST.b,ST.c,ST.v)}
  else if(a.startsWith('tab:')){ST.t=a.slice(4);save();render();toTabs()}
- else if(a.startsWith('ch:')){ST.c=+a.slice(3);ST.v=1;ST.vo=0;ST.t='over';ST.xall=0;save();render();scrollTo&&scrollTo({top:0})}
+ else if(a.startsWith('ch:')){ST.c=+a.slice(3);ST.v=1;ST.vo=0;ST.t='verses';ST.xall=0;save();render();scrollTo&&scrollTo({top:0})}
  else if(a.startsWith('vs:')){const v=+a.slice(3);ST.vo=ST.vo&&ST.v===v?0:1;ST.v=v;ST.xall=0;save();render();ST.vo&&toVerse()}
  else if(a.startsWith('tov:')){ST.v=+a.slice(4);ST.vo=1;ST.t='verses';ST.xall=0;save();render();toVerse()}
  else if(a.startsWith('go:')){const o=tok(a.slice(3));ST.b=o.b;ST.c=o.c;ST.v=o.v;ST.vo=1;ST.t='verses';ST.xall=0;save();render();toVerse()}});

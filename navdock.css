@@ -129,3 +129,5 @@
  background:var(--lx-night,#0F1533);color:#F3E3B0;border:1px solid #ffffff22;border-radius:99px;padding:11px 18px;font:600 13.5px Inter,sans-serif;box-shadow:0 10px 26px #0f153355;cursor:pointer}
 @media(min-width:861px){.cgfab{bottom:24px}}
 .cgpanel.on~.cgfab,body:has(.cgpanel.on) .cgfab{display:none}
+/* Explain / chapter summary / About the book / People and places now live only in the Guide panel */
+#view .card.rd .exp,#view .card.rd .chintro,#view .card.rd .bkabout,#view .card.rd .nmlist{display:none!important}
