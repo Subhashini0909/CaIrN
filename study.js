@@ -1,7 +1,7 @@
 // Study: Bible reader (KJV and Tamil offline, NLT live, NIV via link) + notes library (your own notes live here too)
 (()=>{
 const ST=S.st=Object.assign({ver:'KJV',bk:10,ch:1,fs:21,hl:{},my:[],ov:{},nm:true},S.st),U={sub:'read',nid:null,edit:null,q:'',tq:'',msg:'',sel:null,selId:null};
-ST.ov=ST.ov||{};ST.an=ST.an||{};ST.hm=ST.hm||{};ST.del=ST.del||{};ST.tool=ST.tool||'h';ST.tv=Array.isArray(ST.tv)?ST.tv.map(tvClean).filter(Boolean):[];ST.tvth=ST.tvth|0;ST.vn=vnClean(ST.vn);ST.bm=bmClean(ST.bm);Object.keys(ST.hl).forEach(k=>{if(ST.hl[k]===1||ST.hl[k]===true)ST.hl[k]='h'});ST.my=ST.my.map(m=>m.secs?m:{id:m.id,title:m.title||'Untitled',sum:[m.passage,m.tag].filter(Boolean).join(' · '),ico:'📝',secs:[{t:'Notes',h:'<p>'+esc(m.body||'').replace(/\n/g,'<br>')+'</p>',hd:1}],ts:m.ts});
+ST.ov=ST.ov||{};ST.an=ST.an||{};ST.hm=ST.hm||{};ST.del=ST.del||{};ST.tool=ST.tool||'h';ST.tv=Array.isArray(ST.tv)?ST.tv.map(tvClean).filter(Boolean):[];ST.tvth=ST.tvth|0;ST.vn=vnClean(ST.vn);ST.bms=bmsClean(ST.bms);{const m0=bmClean(ST.bm);if(m0&&!ST.bms.some(x=>x.b===m0.b&&x.c===m0.c))ST.bms.push(m0)}ST.bm=null;Object.keys(ST.hl).forEach(k=>{if(ST.hl[k]===1||ST.hl[k]===true)ST.hl[k]='h'});ST.my=ST.my.map(m=>m.secs?m:{id:m.id,title:m.title||'Untitled',sum:[m.passage,m.tag].filter(Boolean).join(' · '),ico:'📝',secs:[{t:'Notes',h:'<p>'+esc(m.body||'').replace(/\n/g,'<br>')+'</p>',hd:1}],ts:m.ts});
 let KJV=null,ld=0;const NC={};
 const flash=()=>{const v=U.flash;if(!v)return;const el=document.querySelector(`.scr .vs[data-sx="vs:${v}"]`);if(!el)return;U.flash=0;el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2600)};
 const rr=()=>{if(tab==='study'){render();flash()}};
@@ -249,6 +249,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.getEleme
 // ---- Verse notes: a short note on one verse, shown as a small marker beside the verse number ----
 function vnClean(o){const r={};if(!o||typeof o!=='object'||Array.isArray(o))return r;Object.keys(o).forEach(k=>{const e=o[k];if(!/^\d+:\d+:\d+$/.test(k)||!e||typeof e!=='object')return;const t=String(e.t||'').trim().slice(0,1000),q=e.q===1||e.q===2?e.q:0;if(t||q){r[k]={t,ts:+e.ts||Date.now()};if(q)r[k].q=q}});return r}
 // ---- Bookmark: one saved reading place {b,c,v,ver,ts} (v=0 means the start of the chapter) ----
+function bmsClean(a){const o=[],seen={};(Array.isArray(a)?a:[]).forEach(x=>{const m=bmClean(x);if(!m)return;const k=m.b+':'+m.c;if(seen[k])return;seen[k]=1;o.push(m)});return o.slice(0,50)}
 function bmClean(o){if(!o||typeof o!=='object'||Array.isArray(o))return null;const b=+o.b,c=+o.c,v=+o.v||0;if(!Number.isInteger(b)||!Number.isInteger(c)||b<0||b>65||!BIB[b]||c<1||c>BIB[b][1])return null;return{b,c,v:Math.max(0,Math.min(200,v|0)),ver:o.ver==='TAM'||o.ver==='NLT'?o.ver:'KJV',ts:+o.ts||Date.now()}}
 const vnm=v=>{const n=ST.vn[`${ST.bk}:${ST.ch}:${v}`];return n?`<span class="vnm${n.q===1?' vq':n.q===2?' vd':''}" data-sx="vnote:${v}" role="button" tabindex="0" title="${esc((n.q===1?'Open question. ':'')+n.t.slice(0,200))}" aria-label="${n.q===1?'Open question':'Verse note'}: ${esc(n.t.slice(0,120))}"></span>`:''};
 const vnNLT=(h,b,c)=>{if(!Object.keys(ST.vn).some(k=>k.startsWith(b+':'+c+':')))return h;const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.vn').forEach(n=>{const v=nltNum(n),t=v&&ST.vn[`${b}:${c}:${v}`];if(!t)return;const m=document.createElement('span');m.className='vnm'+(t.q===1?' vq':t.q===2?' vd':'');m.dataset.sx='vnote:'+v;m.setAttribute('role','button');m.tabIndex=0;m.title=t.t.slice(0,200);n.after(m)});return d.innerHTML};
@@ -278,11 +279,11 @@ const qRow=(x,y,z)=>{const k=`${+x}:${+y}:${+z}`;return ST.vn[k]?k:null};
 // ---- Bookmark: where you stopped reading ----
 const bmRef=m=>`${BIB[m.b][0]} ${m.c}${m.v?':'+m.v:''}`;
 const bmTopVerse=()=>{if(scrollY<160)return 0;const top=Math.max(80,(document.querySelector('#view>.sdock')||{offsetHeight:0}).offsetHeight+8);let best=0;if(ST.ver==='NLT'){document.querySelectorAll('.scr .vn').forEach(n=>{if(best)return;const r=n.getBoundingClientRect();if(r.bottom>top){const v=nltNum(n);if(v)best=v}})}else document.querySelectorAll('.scr .vs').forEach(el=>{if(best)return;const m=/^vs:(\d+)$/.exec(el.dataset.sx||'');if(m&&el.getBoundingClientRect().bottom>top)best=+m[1]});return best};
-const bmStrip=()=>{const m=ST.bm;if(!m)return '';const here=m.b===ST.bk&&m.c===ST.ch;if(here&&!m.v)return '';return `<div class="card bmstrip" role="region" aria-label="Your bookmark"><span>\u{1F516} Your place: <b>${esc(bmRef(m))}</b></span><span class="bmact"><button class="s" data-sx="bm:go">${here?'Jump to verse':'Continue'}</button><button class="g s" data-sx="bm:clr" aria-label="Remove bookmark">\u2715</button></span></div>`};
-const bmBtn=()=>{const m=ST.bm,here=m&&m.b===ST.bk&&m.c===ST.ch;return `<button class="g s${here?' on':''}" data-sx="bm:set" aria-label="Bookmark my place" title="${here?'Bookmarked at '+esc(bmRef(m))+'. Tap to move it here.':'Bookmark my place'}">\u{1F516}</button>`};
+const bmStrip=()=>{const L=ST.bms||[];if(!L.length)return '';if(L.length===1&&L[0].b===ST.bk&&L[0].c===ST.ch&&!L[0].v)return '';return `<div class="card bmstrip" role="region" aria-label="Your bookmarks"><span class="bmlbl">\u{1F516} Bookmarks <b>${L.length}</b></span><span class="bmchips">${L.map((m,i)=>{const here=m.b===ST.bk&&m.c===ST.ch;return `<span class="bmchip${here?' on':''}"><button class="bmgo" data-sx="bm:go:${i}" title="${here&&m.v?'Jump to verse':'Open'}">${esc(bmRef(m))}</button><button class="bmx" data-sx="bm:clr:${i}" aria-label="Remove bookmark ${esc(bmRef(m))}">\u2715</button></span>`}).join('')}</span></div>`};
+const bmBtn=()=>{const m=(ST.bms||[]).find(x=>x.b===ST.bk&&x.c===ST.ch),here=!!m;return `<button class="g s${here?' on':''}" data-sx="bm:set" aria-label="Bookmark this chapter" title="${here?'Bookmarked at '+esc(bmRef(m))+'. Tap to move it here.':'Bookmark this chapter'}">\u{1F516}</button>`};
 (()=>{if(document.getElementById('qbmcss'))return;const c=document.createElement('style');c.id='qbmcss';c.textContent=`.vnm.vq{background:#F6D9A8;color:#7a4a00}.vnm.vq:before{content:'?';font-weight:700}.vnm.vd{background:#D9EBD5;color:#2c5a2a}.vnm.vd:before{content:'\\2713'}
 .vnqrow{display:flex;gap:10px;align-items:center;margin:12px 0 6px;font-size:14px;line-height:1.4;cursor:pointer}.vnqrow input[type=checkbox]{flex:none;width:20px;height:20px;min-height:0;margin:0;padding:0;border:0;background:transparent;box-shadow:none;accent-color:#1d2757}.vnqd{margin:4px 0 0;font-size:13px;color:#2c5a2a}
-.bmstrip{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0;padding:10px 14px}.bmstrip .bmact{display:flex;gap:6px}.bmstrip button{width:auto}
+.bmstrip{display:flex;align-items:center;gap:10px 14px;margin:10px 0;padding:10px 14px}.bmstrip .bmlbl{flex:none;font-weight:600;white-space:nowrap}.bmstrip .bmlbl b{background:#F4EFE2;border-radius:99px;padding:1px 8px;font-size:12px;margin-left:4px}.bmchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.bmchips::-webkit-scrollbar{display:none}.bmchip{flex:none;display:inline-flex;align-items:center;border:1px solid var(--line,#EBE5D8);border-radius:99px;background:#fff;overflow:hidden}.bmchip.on{border-color:var(--gold,#B8913F);background:#FBF7EA}.bmstrip .bmchip button{width:auto;background:none;border:0;box-shadow:none;border-radius:0;padding:6px 10px;font:500 13px Inter,sans-serif;color:var(--ink,#14172B);cursor:pointer}.bmstrip .bmchip .bmx{padding:6px 9px 6px 2px;color:var(--mute,#757A8F);font-size:11px}.bmstrip .bmchip .bmx:hover{color:#B3261E}
 .rdh .tools button.on{background:var(--gold,#c9a24a);color:#fff}`;document.head.appendChild(c)})();
 // ---- Treasured verses: save verses to a list, then copy them or share one as a styled image ----
 function tvClean(e){if(!e||typeof e!=='object'||Array.isArray(e))return null;const ver=String(e.ver),b=+e.b,c=+e.c,v=+e.v,en=+(e.e||e.v);
@@ -438,7 +439,7 @@ const slug=t=>String(t||'note').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace
 const isO=o=>o&&typeof o==='object'&&!Array.isArray(o),badKey=k=>k==='__proto__'||k==='constructor'||k==='prototype';
 const noteMd=n=>{const out=['# '+((n.ico?n.ico+' ':'')+n.title).trim()];if(n.sum)out.push('',n.sum);n.secs.forEach(x=>{const d=document.createElement('div');d.innerHTML=String(x.h||'').replace(/<figure[\s\S]*?<\/figure>/g,'').replace(/<li[^>]*>/gi,'<br>- ').replace(/<\/(p|h[1-6]|tr|ul|ol|div)>/gi,'</$1><br>').replace(/<\/t[dh]>/gi,' | ');d.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));out.push('','## '+(x.t||'Notes'),d.textContent.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim())});return out.join('\n')};
 const noteJson=n=>JSON.stringify({app:'daylog-note',v:1,exported:new Date().toISOString(),note:{title:n.title,sum:n.sum||'',ico:n.ico||'\uD83D\uDCDD',secs:n.secs.map(x=>({t:x.t,h:x.h}))}},null,1);
-const bkData=()=>({app:'daylog-study',v:1,exported:new Date().toISOString(),st:{hl:ST.hl,my:ST.my,ov:ST.ov,an:ST.an,del:ST.del,tv:ST.tv,vn:ST.vn,bm:ST.bm||null},rc:S.rc||{}});
+const bkData=()=>({app:'daylog-study',v:1,exported:new Date().toISOString(),st:{hl:ST.hl,my:ST.my,ov:ST.ov,an:ST.an,del:ST.del,tv:ST.tv,vn:ST.vn,bm:(ST.bms&&ST.bms[0])||null,bms:ST.bms||[]},rc:S.rc||{}});
 const bkCounts=()=>{const m=new Set(Object.keys(ST.hl).map(k=>k.replace(/^[A-Z]+:/,''))).size,a=Object.keys(ST.an).length,my=ST.my.length,ed=Object.keys(ST.ov).length,pl=(n,w)=>n+' '+w+(n===1?'':'s');return `${pl(my,'own note')}, ${pl(ed,'edited note')}, ${pl(m,'marked verse')}, ${pl(a,'note')} with highlights, ${pl(ST.tv.length,'treasured verse')}`};
 const bkPanel=()=>`<details class="bkp" ${U.bk?'open':''}><summary>Import and export</summary><div class="bkrow"><button class="s" data-sx="impick:doc" title="PDF, Word, Excel or image files">\u2B06 Import</button><button class="g s" data-sx="expzip:docx" title="All notes, one Word file each, in a zip">\u2B07 Export all as Word (.zip)</button><button class="g s" data-sx="expzip:pdf" title="All notes, one PDF each, in a zip">\u2B07 Export all as PDF (.zip)</button></div></details>`;
 const cleanNote=n=>{if(!isO(n)||!Array.isArray(n.secs))return null;const secs=n.secs.filter(isO).slice(0,80).map(x=>({t:String(x.t||'Notes').slice(0,200),h:clean(String(x.h||''),1),hd:1,...(typeof x.img==='string'&&x.img.length<3e6&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img)?{img:x.img}:{})}));if(!secs.length)return null;return{title:String(n.title||'Untitled').slice(0,200),sum:String(n.sum||'').slice(0,500),ico:String(n.ico||'\uD83D\uDCDD').slice(0,8),secs}};
@@ -454,15 +455,15 @@ const doImport=(txt,mode)=>{let d;try{d=JSON.parse(txt)}catch{return alert('That
  Object.keys(A).forEach(k=>{if(badKey(k)||!isO(A[k]))return;const c=cleanAn(A[k]);if(Object.keys(c).length)an[k]=c});
  Object.keys(D).forEach(k=>{if(!badKey(k)&&D[k])del[k]=1});
  Object.keys(R).forEach(k=>{if(!badKey(k)&&Array.isArray(R[k])&&R[k].length<=200)rc[k]=R[k].map(x=>Math.max(0,Math.min(99,+x||0)))});
- const tvIn=Array.isArray(s.tv)?s.tv.map(tvClean).filter(Boolean).slice(0,2000):null;const vnIn=isO(s.vn)?vnClean(s.vn):null,bmIn=isO(s.bm)?bmClean(s.bm):null;let nH=0,nM=0,nO=0,nA=0,nT=0,nN=0;
- if(mode==='replace'){ST.hl=hl;ST.my=my;ST.ov=ov;ST.an=an;ST.del=del;S.rc=rc;if(tvIn)ST.tv=tvIn;if(vnIn)ST.vn=vnIn;ST.bm=bmIn||ST.bm||null}
+ const tvIn=Array.isArray(s.tv)?s.tv.map(tvClean).filter(Boolean).slice(0,2000):null;const vnIn=isO(s.vn)?vnClean(s.vn):null,bmsIn=bmsClean((Array.isArray(s.bms)?s.bms:[]).concat(isO(s.bm)?[s.bm]:[]));let nH=0,nM=0,nO=0,nA=0,nT=0,nN=0;
+ if(mode==='replace'){ST.hl=hl;ST.my=my;ST.ov=ov;ST.an=an;ST.del=del;S.rc=rc;if(tvIn)ST.tv=tvIn;if(vnIn)ST.vn=vnIn;if(bmsIn.length)ST.bms=bmsIn}
  else{Object.keys(hl).forEach(k=>{const m=canon((ST.hl[k]||'')+hl[k]);if(m!==ST.hl[k]){ST.hl[k]=m;nH++}});
   my.forEach(m=>{const i=ST.my.findIndex(x=>x.id===m.id);if(i<0){ST.my.push(m);nM++}else if((m.ts||0)>(ST.my[i].ts||0)){ST.my[i]=m;nM++}});
   Object.keys(ov).forEach(k=>{if(!ST.ov[k]){ST.ov[k]=ov[k];nO++}});
   Object.keys(an).forEach(k=>{const X=ST.an[k]||(ST.an[k]={});Object.keys(an[k]).forEach(i=>{if(!X[i]){X[i]=an[k][i];nA++}})});
   Object.keys(del).forEach(k=>{if(!ST.del[k]&&!ST.ov[k])ST.del[k]=1});
   if(vnIn)Object.keys(vnIn).forEach(k=>{if(!ST.vn[k]){ST.vn[k]=vnIn[k];nN++}});
-  if(bmIn&&!ST.bm)ST.bm=bmIn;
+  bmsIn.forEach(m=>{if(ST.bms.length<50&&!ST.bms.some(x=>x.b===m.b&&x.c===m.c))ST.bms.push(m)});
   if(tvIn)tvIn.forEach(t=>{if(!ST.tv.some(x=>x.k===t.k)){ST.tv.push(t);nT++}});
   Object.keys(rc).forEach(b=>{const a=S.rc[b]||(S.rc[b]=[]);rc[b].forEach((v,i)=>{if((a[i]||0)<v)a[i]=v})})}
  hlMig();U.nid=null;U.edit=null;U.bk=1;save();go();
@@ -690,9 +691,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-sx]');if(!
  else if(a==='qf'){U.qf=x==='done'?'done':'open'}else if(a==='qs'){U.qs=x==='new'?'new':'bible'}
  else if(a==='qedit'){if(qRow(x,y,z))vnOpen(+z,+x,+y);return}
  else if(a==='qres'||a==='qreo'){const k=qRow(x,y,z);if(!k)return;ST.vn[k]={...ST.vn[k],q:a==='qres'?2:1,ts:Date.now()};toast(a==='qres'?'Marked as understood.':'Back in your open questions.')}
- else if(a==='bm'){if(x==='set'){const old=ST.bm,v=bmTopVerse();ST.bm={b:ST.bk,c:ST.ch,v,ver:ST.ver,ts:Date.now()};toast('Bookmarked '+bmRef(ST.bm)+'.',()=>{ST.bm=old||null;save();go()})}
-  else if(x==='clr'){const old=ST.bm;ST.bm=null;toast('Bookmark removed.',()=>{ST.bm=old;save();go()})}
-  else if(x==='go'&&ST.bm){const m=ST.bm;ST.bk=m.b;ST.ch=m.c;ST.ver=m.ver==='TAM'||m.ver==='NLT'?m.ver:'KJV';U.sub='read';U.nid=null;U.edit=null;U.flash=ST.ver==='NLT'?0:m.v;if(!U.flash)top=1}}
+ else if(a==='bm'){const L=ST.bms||(ST.bms=[]),undo=()=>{const old=L.map(m=>({...m}));return()=>{ST.bms=old;save();go()}};
+  if(x==='set'){const here=L.findIndex(m=>m.b===ST.bk&&m.c===ST.ch);if(here<0&&L.length>=50){toast('You can keep up to 50 bookmarks. Remove one first.');return}
+   const u=undo(),m={b:ST.bk,c:ST.ch,v:bmTopVerse(),ver:ST.ver,ts:Date.now()};if(here>=0)L.splice(here,1);L.unshift(m);toast((here>=0?'Bookmark moved to ':'Bookmarked ')+bmRef(m)+'.',u)}
+  else if(x==='clr'){const i=+y,m=L[i];if(!m)return;const u=undo();L.splice(i,1);toast('Removed bookmark '+bmRef(m)+'.',u)}
+  else if(x==='go'){const m=L[+y];if(!m)return;ST.bk=m.b;ST.ch=m.c;ST.ver=m.ver==='TAM'||m.ver==='NLT'?m.ver:'KJV';U.sub='read';U.nid=null;U.edit=null;U.flash=ST.ver==='NLT'?0:m.v;if(!U.flash)top=1}}
  else if(a==='tvsort'){U.tvs=x}
  else if(a==='tvgo'){const e=tvBy(x);if(!e)return;ST.bk=e.b;ST.ch=e.c;ST.ver=e.ver;U.sub='read';U.nid=null;U.edit=null;U.flash=e.ver==='NLT'?0:e.v;top=1}
  else if(a==='tvcp'){const e=tvBy(x);if(e)copyTxt(tvLine(e));return}
