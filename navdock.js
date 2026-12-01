@@ -14,8 +14,8 @@ function dockH(){const d=$('#view>.sdock');if(!d){root.style.setProperty('--dock
 
 /* ---- one Study tab: reading, chapter study and the library share one row ---- */
 const MAIN=[['s:read','Read'],['d:verses','Verse by verse']],
- EXPLORE=[['d:mind','Mind map','See the chapter as a map of people, places and ideas.','\u{1F9E0}'],['d:links','Connections','Cross-references and related passages from this chapter.','\u{1F517}'],['d:time','Timeline','Where this chapter sits in Bible history.','\u23F3']],
- MORE=[['s:tv','Treasured verses'],['s:q','My questions'],['s:cmp','Compare'],['s:search','Search'],['s:notes','Study notes'],['d:notes','Chapter notes'],['s:bg','Background'],['s:plans','Plans'],['s:tl','Bible timeline'],['d:book','About the book']];
+ EXPLORE=[['s:par','Parallel passages','The same story or text in other places, side by side, with the differences marked.','\u{1F4D6}'],['d:mind','Mind map','See the chapter as a map of people, places and ideas.','\u{1F9E0}'],['d:links','Connections','Cross-references and related passages from this chapter.','\u{1F517}'],['d:time','Timeline','Where this chapter sits in Bible history.','\u23F3']],
+ MORE=[['s:tv','Treasured verses'],['s:q','My questions'],['s:cmp','Compare'],['s:par','Parallel passages'],['s:search','Search'],['s:notes','Study notes'],['d:notes','Chapter notes'],['s:bg','Background'],['s:plans','Plans'],['s:tl','Bible timeline'],['d:book','About the book']];
 const inTab=()=>typeof tab!=='undefined'&&(tab==='study'||tab==='deep');
 const cur=()=>{const X=window.STUDYX,D=window.DEEPX;return tab==='deep'?'d:'+(D?D.ST.t:'verses'):'s:'+(X?X.U.sub:'read')};
 function hubRow(){const c=cur(),mo=MORE.find(x=>x[0]===c),ex=EXPLORE.find(x=>x[0]===c),rd=$('#view .card.rd'),r=document.createElement('div');r.className='hubtabs';r.setAttribute('role','tablist');
@@ -30,12 +30,12 @@ function openMenu(btn){if($('.hubmenu')){closeMenu();return}const c=cur(),m=docu
 function openHub(id){const X=window.STUDYX,D=window.DEEPX;if(!X||!D)return;const side=id[0],key=id.slice(2),from=cur()[0];
  if(X.U.edit&&!confirm('Discard this unsaved note?'))return;
  if(side!==from){if(from==='s'){D.ST.b=X.ST.bk;D.ST.c=X.ST.ch;D.ST.v=1;D.ST.vo=0;D.ST.xall=0}else{X.ST.bk=D.ST.b;X.ST.ch=D.ST.c}}   // the chapter follows you between the two halves
- if(side==='s'){tab='study';const U=X.U;U.sub=key;U.edit=null;U.nid=null;U.from=0}else{tab='deep';D.ST.t=key}
+ if(side==='s'){tab='study';const U=X.U;U.sub=key;if(key==='par'&&window.PARX)PARX.focus(from==='s'?X.ST.bk:D.ST.b,from==='s'?X.ST.ch:D.ST.c);U.edit=null;U.nid=null;U.from=0}else{tab='deep';D.ST.t=key}
  D.save();save();render(true);scrollTo({top:0})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hub]');
  if(!b){if(!e.target.closest('.hubmenu'))closeMenu();return}
  const a=b.dataset.hub;if(a==='more')return openMenu(b);closeMenu();if($('.cgpanel.on'))close();openHub(a)});
-window.NAVDOCK={go:openHub};
+window.NAVDOCK={go:openHub,close,open:(t)=>{if(t)cgTab=t;open(null)},refresh:()=>{if($('.cgpanel.on'))fill()}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 addEventListener('scroll',closeMenu,{passive:true});addEventListener('resize',closeMenu);
 
@@ -69,9 +69,11 @@ function addGuide(v){
 function parts(){const v=$('#view'),o=[],q=s=>v&&v.querySelector('.rd '+s),g=q('.rguide'),p=q('.nmlist');
  [['explain','Explain','.exp'],['chap','Chapter','.chintro'],['abook','About the book','.bkabout']].forEach(([k,l,s])=>{const e=q(s);if(e)o.push([k,l,e])});
  if(g)o.push(['guide','How to read',g]);if(p){const n=p.querySelector('.nmtag');o.push(['people','People and places'+(n?' ('+n.textContent+')':''),p])}
+ if(window.KW)o.push(['kw','Key words'+(KW.count()?' ('+KW.count()+')':''),KW.panel()]);
  o.push(['explore','Explore',explore()]);return o}
 function explore(){const d=document.createElement('div'),c=cur();d.className='cgex';
- d.innerHTML=EXPLORE.map(([k,l,s,i])=>`<button type="button" class="${k===c?'on':''}" data-hub="${k}"><span class="cgi" aria-hidden="true">${i}</span><span class="cgt"><b>${l}</b><small>${s}</small></span><span class="cgo" aria-hidden="true">\u203A</span></button>`).join('');return d}
+ let np=0;try{const x=window.STUDYX;if(x&&window.PARX)np=PARX.count(x.ST.bk,x.ST.ch)}catch(e){}
+ d.innerHTML=EXPLORE.map(([k,l,s,i])=>`<button type="button" class="${k===c?'on':''}" data-hub="${k}"><span class="cgi" aria-hidden="true">${i}</span><span class="cgt"><b>${l}${k==='s:par'&&np?` <em class="cgn">${np} in this chapter</em>`:''}</b><small>${s}</small></span><span class="cgo" aria-hidden="true">\u203A</span></button>`).join('');return d}
 function ensurePanel(){let s=$('.cgscrim');if(s)return;
  s=document.createElement('div');s.className='cgscrim';s.dataset.cg='close';
  const p=document.createElement('aside');p.className='cgpanel';p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');p.setAttribute('aria-label','Chapter guide');
@@ -84,7 +86,7 @@ function fill(){const p=$('.cgpanel');if(!p)return;const L=parts();if(!L.length)
 function open(t){ensurePanel();trig=t||null;fill();$('.cgscrim').classList.add('on');const p=$('.cgpanel');p.classList.add('on');const c=p.querySelector('header button');c&&c.focus()}
 function close(){const s=$('.cgscrim'),p=$('.cgpanel');if(!p)return;s.classList.remove('on');p.classList.remove('on');if(trig&&trig.isConnected)trig.focus();trig=null}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cg]');if(!t)return;const a=t.dataset.cg;
- if(a==='open'){const L=parts();cgTab=L[0]?L[0][0]:'explore';open(t)}else if(a==='close')close();else if(a.startsWith('tab:')){cgTab=a.slice(4);fill()}});
+ if(a==='open'){const L=parts();cgTab=L.some(x=>x[0]==='explain')?'explain':'explore';open(t)}else if(a==='close')close();else if(a.startsWith('tab:')){cgTab=a.slice(4);fill()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.cgpanel.on')&&!$('.nmsheet'))close()});
 
 /* ---- tuck away on scroll down, return on scroll up ---- */
