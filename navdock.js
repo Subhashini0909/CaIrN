@@ -14,7 +14,7 @@ function dockH(){const d=$('#view>.sdock');if(!d){root.style.setProperty('--dock
 
 /* ---- one Study tab: reading, chapter study and the library share one row ---- */
 const MAIN=[['s:read','Read'],['d:over','Overview'],['d:verses','Verse by verse'],['d:people','People'],['d:places','Places'],['d:mind','Mind map'],['d:links','Connections'],['d:time','Timeline']],
- MORE=[['s:tv','Treasured verses'],['s:cmp','Compare'],['s:search','Search'],['s:notes','Study notes'],['d:notes','Chapter notes'],['s:bg','Background'],['s:plans','Plans'],['s:tl','Bible timeline'],['d:book','About the book']];
+ MORE=[['s:tv','Treasured verses'],['s:q','My questions'],['s:cmp','Compare'],['s:search','Search'],['s:notes','Study notes'],['d:notes','Chapter notes'],['s:bg','Background'],['s:plans','Plans'],['s:tl','Bible timeline'],['d:book','About the book']];
 const inTab=()=>typeof tab!=='undefined'&&(tab==='study'||tab==='deep');
 const cur=()=>{const X=window.STUDYX,D=window.DEEPX;return tab==='deep'?'d:'+(D?D.ST.t:'over'):'s:'+(X?X.U.sub:'read')};
 function hubRow(){const c=cur(),mo=MORE.find(x=>x[0]===c),r=document.createElement('div');r.className='hubtabs';r.setAttribute('role','tablist');
