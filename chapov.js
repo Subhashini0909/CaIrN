@@ -110,7 +110,7 @@ document.addEventListener('click',e=>{const t=e.target,b=t.closest&&t.closest('[
  if(b){e.preventDefault();const h=here();const x=document.querySelector('.cgpanel.on [data-cg="close"]');if(x)x.click();if(h)open(h[0],h[1],document.querySelector('.cvbtn')||b);return}
  const sh=document.getElementById('cvsheet');if(!sh)return;
  if(t===sh||t.closest('[data-cvx]')){e.preventDefault();close();return}
- const g=t.closest('[data-cvgo]');if(g){e.preventDefault();const id=g.dataset.cvgo;close();const h=document.querySelector('[data-hub="'+id+'"]');h&&h.click();return}
+ const g=t.closest('[data-cvgo]');if(g){e.preventDefault();const id=g.dataset.cvgo;close();const h=document.querySelector('[data-hub="'+id+'"]');if(h)h.click();else if(window.NAVDOCK)NAVDOCK.go(id);return}
  const s=t.closest('[data-sx]');if(s&&sh.contains(s)){e.preventDefault();close()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 window.CHAPOV={open,close};

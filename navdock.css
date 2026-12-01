@@ -131,3 +131,19 @@
 .cgpanel.on~.cgfab,body:has(.cgpanel.on) .cgfab{display:none}
 /* Explain / chapter summary / About the book / People and places now live only in the Guide panel */
 #view .card.rd .exp,#view .card.rd .chintro,#view .card.rd .bkabout,#view .card.rd .nmlist{display:none!important}
+
+/* Guide panel: tabs wrap onto a second row so every one stays visible; Explore cards open Mind map, Connections and Timeline on the main screen */
+.cgtabs{flex-wrap:wrap;gap:0 18px}
+.cgtabs button{flex:none;white-space:nowrap}
+.cgex{display:grid;gap:10px}
+.cgex button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);cursor:pointer;box-shadow:none;transition:border-color .15s,transform .15s}
+.cgex button:hover,.cgex button:focus-visible{border-color:var(--gold,#B8913F);outline:none;transform:translateY(-1px)}
+.cgex .cgi{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#F4EFE2;font-size:20px}
+.cgex .cgt{flex:1;min-width:0}.cgex .cgt b{display:block;font:600 18px var(--serif,Georgia,serif)}
+.cgex .cgt small{display:block;margin-top:2px;color:var(--mute);font:400 13px/1.4 Inter,sans-serif}
+.cgex .cgo{flex:none;color:var(--gold,#B8913F);font-size:24px;line-height:1}
+.cgex button.on{border-color:var(--gold,#B8913F);background:#FBF7EA}
+/* "Guide" shortcut in the tab row on Deep Study views */
+#view>.sdock .hubtabs button.hubguide{margin-left:auto;align-self:center;background:#0F1530;color:#fff;border:0;border-radius:99px;padding:6px 14px;font-weight:600;font-size:13px}
+#view>.sdock .hubtabs button.hubguide:hover{background:#1D2757;color:#fff}
+#view>.sdock .hubtabs button.hubguide+.hubmoreb{margin-left:0}
