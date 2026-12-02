@@ -559,3 +559,9 @@ button.wc.x{border-radius:0 99px 99px 0;padding:8px 11px;color:#B3282D}
 .w-ap>select,.w-ap>input,.w-ap2>*{height:44px}
 .w-ap2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .w-hint{font-size:12.5px;color:var(--mute);margin:-6px 0 16px}
+/* Quick add: same layout as Add entry (type, amount, category, payment) */
+.qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;margin-bottom:6px}
+.quick .w-seg{max-width:340px}
+.quick .qa-r .w-chips:last-child{margin-bottom:0}
+@media(max-width:800px){.qa-grid{grid-template-columns:1fr;gap:0}.quick .w-seg{max-width:none}}
+.bd-dl{margin-top:16px}
