@@ -544,3 +544,13 @@ button.bp-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color
 .top-r{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .top-r .t{flex:1;min-width:0}.top-r .t .mute{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top-n{width:22px;height:22px;border-radius:50%;background:var(--track);display:grid;place-items:center;font-size:11.5px;font-weight:600;color:var(--mute);flex:none}
 @media(max-width:520px){.cb-add{grid-template-columns:1fr 1fr;max-width:none}.cb-add select{grid-column:1/-1}.cmp-r{grid-template-columns:92px minmax(0,1fr) 58px 46px;gap:8px}.bd-st{gap:26px}.bd-grid{grid-template-columns:1fr 1fr;gap:10px}.bd-t{padding:12px}.bd-n b{font-size:18px}.bd-h .g{padding:0 5px}}
+/* ---- Payment pickers (bank, card type, cash or bank) ---- */
+.w-lr{display:flex;justify-content:space-between;align-items:center}
+button.w-lk2{background:none;color:var(--acc);box-shadow:none;padding:0 2px;min-height:0;font-size:12px;font-weight:500}
+button.wc.add{border-style:dashed;color:var(--acc)}
+.wcg{display:inline-flex}.wcg .wc:first-child{border-radius:99px 0 0 99px;border-right:0}
+button.wc.x{border-radius:0 99px 99px 0;padding:8px 11px;color:#B3282D}
+.w-ap{display:flex;flex-direction:column;gap:10px;background:#FBF8F2;border:1px solid var(--line);border-radius:14px;padding:12px;margin:-4px 0 16px}
+.w-ap>select,.w-ap>input,.w-ap2>*{height:44px}
+.w-ap2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.w-hint{font-size:12.5px;color:var(--mute);margin:-6px 0 16px}
