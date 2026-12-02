@@ -61,7 +61,7 @@ const selInfo=()=>{const g=getSelection();if(!g||!g.rangeCount||g.isCollapsed)re
  const vs=$$('.vs',scr).filter(x=>r.intersectsNode(x)).map(x=>+(/vs:(\d+)/.exec(x.dataset.sx||'')||[])[1]).filter(Boolean);return{r,scr,text,vs}};
 const refOf=vs=>{const st=ST(),b=BIB[st.bk][0];if(!vs.length)return`${b} ${st.ch}`;const a=vs[0],z=vs[vs.length-1];return`${b} ${st.ch}:${a}${z>a?'–'+z:''}`};
 const clean=t=>t.replace(/(^|\s)\d{1,3}(?=\p{L})/gu,'$1').replace(/\s+/g,' ').trim();
-const quote=i=>`“${clean(i.text)}” — ${refOf(i.vs)} (${({KJV:'KJV',NLT:'NLT',NIV:'NIV',TAM:'Tamil'})[ST().ver]||ST().ver})`;
+const quote=i=>`“${clean(i.text)}” — ${refOf(i.vs)} (${({KJV:'KJV',NLT:'NLT',NIV:'NIV',NKJV:'NKJV',GNT:'GNT',TAM:'Tamil'})[ST().ver]||ST().ver})`;
 const placePop=()=>{if(!pop)return;const i=selInfo();if(!i)return hidePop();const rc=i.r.getBoundingClientRect();if(rc.bottom<0||rc.top>innerHeight)return hidePop();const coarse=matchMedia('(pointer:coarse)').matches,w=pop.offsetWidth,h=pop.offsetHeight;
  let top=coarse?rc.bottom+16:rc.top-h-10;if(top<8)top=rc.bottom+12;top=Math.min(top,innerHeight-h-8);pop.style.top=top+'px';pop.style.left=Math.max(8,Math.min(innerWidth-w-8,rc.left+rc.width/2-w/2))+'px'};
 const ic={t:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',n:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',r:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',c:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',s:'<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>'};
@@ -106,7 +106,7 @@ function lsPlay(){L.paused=false;lsSpeak()}
 function lsPause(){L.paused=true;L.tok++;speechSynthesis.cancel();lsUI()}
 function lsStop(){if(L){L.on=false;L.tok++}L=null;try{speechSynthesis.cancel()}catch{}lsMark();lsUI();const b=document.querySelector('[data-up=listen]');b&&(b.textContent='Listen')}
 function lsStart(){if(!('speechSynthesis' in window))return toast('Listening is not supported in this browser.');
- const els=lsEls();if(!els.length)return toast('Listening works with the KJV, NIV and Tamil text. Choose one of them first.');
+ const els=lsEls();if(!els.length)return toast('Listening works with the KJV, NIV, NKJV, GNT and Tamil text. Choose one of them first.');
  if(ST().ver==='TAM'){const v=speechSynthesis.getVoices();if(v.length&&!v.some(x=>/^ta/i.test(x.lang)))toast('No Tamil voice was found on this device, so it may read in another voice.')}
  let i=0;const sel=selInfo();if(sel&&sel.vs.length)i=Math.max(0,sel.vs[0]-1);
  L={on:true,paused:false,i,rate:1,tok:0,key:lsKey()};const b=document.querySelector('[data-up=listen]');b&&(b.textContent='Stop');lsSpeak()}
