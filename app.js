@@ -153,7 +153,21 @@ const bprog=b=>(S.rc[b]||[]).filter(v=>v>0).length;
 function bstats(){let bd=0,ot=0,nt=0,ch=0,full=Infinity;BIB.forEach(([n,c],b)=>{const a=S.rc[b]||[];let ok=true,mn=Infinity;for(let i=0;i<c;i++){const v=a[i]||0;if(v>0)ch++;else ok=false;mn=Math.min(mn,v)}if(ok){bd++;b<39?ot++:nt++}full=Math.min(full,mn)});return{bd,ot,nt,ch,full:isFinite(full)?full:0}}
 const curBk=()=>{const n=BIB.length,done=b=>bprog(b)===BIB[b][1];let b=S.lastbk;if(!(b>=0&&b<n)){b=-1;for(let i=0;i<n;i++)if(bprog(i)>0&&!done(i))b=i;if(b<0){let l=-1;for(let i=0;i<n;i++)if(done(i))l=i;b=Math.min(l+1,n-1)}}if(done(b)){let x=b+1;while(x<n&&done(x))x++;if(x<n)b=x}return b};
 const nextCh=b=>{for(let i=0;i<BIB[b][1];i++)if(!rcv(b,i))return i+1;return 1};
-let R={f:0,t:9,step:0},bsel=curBk();R.f=R.t=gi(bsel,nextCh(bsel));
+let R={f:0,t:9,step:0,skip:new Set()},bsel=curBk();R.f=R.t=gi(bsel,nextCh(bsel));
+// Goal dates in one field: a small range calendar (pick start, then finish)
+let GR={s:today(),e:iso(Date.now()+29*864e5),m:today().slice(0,7),open:false,step:0};
+const gLab=(a,b)=>{const f=(d,y)=>new Date(d+'T12:00').toLocaleDateString(undefined,y?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short'});return a===b?f(a,1):a.slice(0,4)===b.slice(0,4)?f(a)+' \u2013 '+f(b,1):f(a,1)+' \u2013 '+f(b,1)};
+const grHtml=()=>{const[y,mo]=GR.m.split('-').map(Number),first=new Date(y,mo-1,1).getDay(),nd=new Date(y,mo,0).getDate();let c='';for(let i=0;i<first;i++)c+='<span></span>';for(let d=1;d<=nd;d++){const k=GR.m+'-'+String(d).padStart(2,'0');c+=`<button type="button" class="gd${k===GR.s||k===GR.e?' on':k>GR.s&&k<GR.e?' in':''}${k===today()?' td':''}" data-gd="${k}">${d}</button>`}
+ return `<button type="button" class="grf" id="grtog" aria-haspopup="dialog" aria-expanded="${GR.open}" aria-label="Goal dates"><span>${esc(gLab(GR.s,GR.e))}</span><i aria-hidden="true">\u25BE</i></button>${GR.open?`<div class="grp" role="dialog" aria-label="Choose goal dates"><div class="grn"><button type="button" class="g s" data-gnav="-1" aria-label="Previous month">\u2039</button><b>${esc(mLabel(GR.m))}</b><button type="button" class="g s" data-gnav="1" aria-label="Next month">\u203A</button></div><div class="grw">${'SMTWTFS'.split('').map(x=>`<span>${x}</span>`).join('')}</div><div class="grg">${c}</div><div class="grh">${GR.step?'Now pick the finish date':'Pick the start date, then the finish date'}</div></div>`:''}`};
+const paintGr=()=>{const b=document.getElementById('grbox');if(b)b.innerHTML=grHtml()};
+document.addEventListener('click',e=>{if(GR.open&&!e.composedPath().includes(document.getElementById('grbox'))){GR.open=false;GR.step=0;paintGr()}});
+// Chapters in a range, leaving out any skipped books
+const gList=(f,t,sk)=>{const a=[];for(let i=f;i<=t;i++){if(!(sk&&sk.includes(fromGi(i)[0])))a.push(i)}return a};
+const skList=()=>{const a=fromGi(R.f)[0],z=fromGi(R.t)[0];return[...R.skip].filter(b=>b>a&&b<z).sort((x,y)=>x-y)};
+const skTxt=sk=>sk&&sk.length?' (skipping '+sk.map(b=>BIB[b][0]).join(', ')+')':'';
+const gFrom=g=>today()>g.start?today():g.start;
+const selInfo=()=>{const n=R.t-R.f+1,sk=skList(),k=gList(R.f,R.t,sk).length,a=fromGi(R.f)[0],z=fromGi(R.t)[0],mid=[];for(let b=a+1;b<z;b++)mid.push(b);
+ return `<p style="margin:0 0 12px"><b>${brange(R.f,n)}</b> <span class="mute">\u00B7 ${k} chapter${k===1?'':'s'}${sk.length?` \u00B7 ${sk.length} book${sk.length===1?'':'s'} skipped`:''}</span></p>${mid.length?`<div class="w-l w-lr"><span>Skip a book in between (optional)</span>${sk.length?'<button class="w-lk2" data-skclr="1">Clear</button>':''}</div><div class="w-chips sk-chips">${mid.map(b=>`<button class="wc${sk.includes(b)?' on':''}" data-sk="${b}" aria-pressed="${sk.includes(b)}">${sk.includes(b)?'\u2715 ':''}${esc(BIB[b][0])}</button>`).join('')}</div>`:''}`};
 const bp=p=>{p=((p%TOT)+TOT)%TOT;for(const[n,c]of BIB){if(p<c)return[n,p+1];p-=c}};
 const bpos=p=>bp(p).join(' ');
 const brange=(p,n)=>{if(n<=0)return'—';const a=bp(p),b=bp(p+n-1);return n===1?bpos(p):a[0]===b[0]?`${a[0]} ${a[1]} to ${b[1]}`:`${bpos(p)} to ${bpos(p+n-1)}`};
@@ -301,7 +315,7 @@ ${rvKpis(m,sp,badT,vS)}${rvCharts(m,dr,sp,badT)}${rvCompare(m,dr)}
  <div class="card"><h2>Feedback</h2>${F.length?F.map(x=>`<p class="ins">${x}</p>`).join(''):'<div class="empty">Add some spending and this fills in.</div>'}</div>
  ${bad.length?`<div class="card"><h2>Unwanted spends</h2>${bad.slice(0,6).map(x=>`<div class="item"><div class="t"><b>${esc(x.cat||'Other')}</b><div class="mute">${esc(x.date)}${x.note?' · '+esc(x.note):''}</div></div><b class="dr">${money(x.amount)}</b></div>`).join('')}</div>`:''}`},
 bible(){const b=bstat(),st=bstats(),[fb,fc]=fromGi(R.f),[tb,tc]=fromGi(R.t),n=R.t-R.f+1,pct=st.ch/TOT*100,
- G=S.bgoals.map(g=>{const t=g.t-g.f+1;let d=0;for(let i=g.f;i<=g.t;i++){const[x,y]=fromGi(i);if(rcv(x,y)>g.base)d++}const left=t-d,dl=Math.max(1,dayDiff(today(),g.end)+1),span=Math.max(1,dayDiff(g.start,g.end)+1),el=Math.min(span,Math.max(0,dayDiff(g.start,today())+1));return{g,t,d,left,pd:Math.ceil(left/dl),diff:d-t*el/span}}),
+ G=S.bgoals.map(g=>{const L=gList(g.f,g.t,g.sk),t=L.length;let d=0;L.forEach(i=>{const[x,y]=fromGi(i);if(rcv(x,y)>g.base)d++});const left=t-d,dl=Math.max(1,dayDiff(gFrom(g),g.end)+1),span=Math.max(1,dayDiff(g.start,g.end)+1),el=Math.min(span,Math.max(0,dayDiff(g.start,today())+1));return{g,t,d,left,pd:Math.ceil(left/dl),diff:d-t*el/span}}),
  opt=(sel)=>BIB.map((x,i)=>`<option value="${i}" ${i===sel?'selected':''}>${x[0]}</option>`).join(''),chs=(bk,sel)=>[...Array(BIB[bk][1])].map((_,i)=>`<option value="${i+1}" ${i===sel?'selected':''}>${i+1}</option>`).join(''),
  GEN=[['Law',0,5,'#B98F3C'],['History',5,17,'#4B5FD6'],['Wisdom and poetry',17,22,'#2E9E5B'],['Prophets',22,39,'#C2455C'],['Gospels and Acts',39,44,'#E08A2B'],['Letters',44,65,'#7B5CC4'],['Revelation',65,66,'#1D8F9E']],
  shelf=(a,z,l,col)=>`<div class="bkg"><div class="bkg-h"><i style="background:${col}"></i><h3>${l}</h3><span class="mute">${BIB.slice(a,z).filter((_,i)=>bprog(a+i)===BIB[a+i][1]).length} of ${z-a} book${z-a===1?'':'s'}</span></div><div class="bks">${BIB.slice(a,z).map(([nm,c],j)=>{const i=a+j,p=bprog(i);return `<button class="bk${p===c?' ok':''}${i===bsel?' on':''}${i===curBk()&&p<c?' cur':''}" style="--p:${p/c*100}%;--gc:${col}" data-bk="${i}"><span>${nm}</span><small>${p===c?c+' ch · done':p+'/'+c+(i===curBk()&&p<c?' · Reading':'')}</small></button>`}).join('')}</div></div>`,
@@ -314,14 +328,14 @@ bible(){const b=bstat(),st=bstats(),[fb,fc]=fromGi(R.f),[tb,tc]=fromGi(R.t),n=R.
  <div class="bp-r"><div><small>Streak</small><b class="num">${bstreak()}</b><small>days</small></div><div><small>${b.diff>=0?'Ahead by':'Behind by'}</small><b class="num">${Math.abs(Math.round(b.diff))}</b><small>chapters</small></div></div>
  <div class="bp-f"><small>${esc(b.B.start)} to ${esc(b.B.end)} · ${b.B.rounds} readings</small><button class="g s" id="breset">Restart plan</button></div></div>`
  :`<div class="card bp-setup"><h2>Start a reading plan</h2><div class="bp-sf"><label class="mute">Start date<input id="bs" type="date" value="${today()}"></label><label class="mute">End date<input id="be" type="date" value="${iso(Date.now()+364*864e5)}"></label><label class="mute">Times to read<input id="br" type="number" min="1" max="10" value="3"></label><button id="bstart">Start plan</button></div></div>`}
- ${G.length?`<div class="bp-goals">${G.map(({g,t,d,left,pd,diff})=>`<div class="card"><div class="row"><b>${esc(g.name)}</b><button class="s g" data-gdel="${esc(g.id)}" aria-label="Delete goal">✕</button></div><div class="mute">${brange(g.f,t)} · finish by ${esc(g.end)}</div>${meter(d,t)}<div class="row" style="margin-top:8px"><span class="mute">${d} of ${t} chapters${left&&diff<-.5?' · behind':''}</span><span class="pill ${left?(diff<-.5?'dn':'up'):'up'}">${left?pd+' a day':'Complete'}</span></div>${left?`<button class="s" data-gread="${esc(g.id)}" style="margin-top:10px">Mark today's ${pd}</button>`:''}</div>`).join('')}</div>`:''}
+ ${G.length?`<div class="bp-goals">${G.map(({g,t,d,left,pd,diff})=>`<div class="card"><div class="row"><b>${esc(g.name)}</b><button class="s g" data-gdel="${esc(g.id)}" aria-label="Delete goal">✕</button></div><div class="mute">${brange(g.f,g.t-g.f+1)}${esc(skTxt(g.sk))} · ${g.start>today()?'starts '+esc(g.start)+' · ':''}finish by ${esc(g.end)}</div>${meter(d,t)}<div class="row" style="margin-top:8px"><span class="mute">${d} of ${t} chapters${left&&diff<-.5?' · behind':''}</span><span class="pill ${left?(diff<-.5?'dn':'up'):'up'}">${left?pd+' a day':'Complete'}</span></div>${left?`<button class="s" data-gread="${esc(g.id)}" style="margin-top:10px">Mark today's ${pd}</button>`:''}</div>`).join('')}</div>`:''}
  <div class="bp-row"><div class="card"><h2>Reading calendar</h2>${heat}</div><div class="card"><h2>Progress</h2><div class="bp-rings">${ring(oc/ot*100,'#B8913F','Old Testament',st.ot+' of 39 books')}${ring(nc/nt*100,'#1D2757','New Testament',st.nt+' of 27 books')}${ring(pct,'#2E9E5B','Whole Bible',st.ch+' of 1,189')}</div><div class="bp-mini"><span><b class="num">${st.bd}</b> books done</span><span><b class="num">${66-st.bd}</b> to go</span><span><b class="num">${st.full}</b> full readings</span></div></div></div>
  <div class="card"><h2>Books of the Bible</h2>${shelves()}</div>
  <div class="bp-row"><div class="card"><h2>Choose chapters</h2><div class="mute" style="margin-bottom:6px">From</div><div class="form"><select id="fb" aria-label="From book">${opt(fb)}</select><select id="fc" aria-label="From chapter" style="flex:0 1 90px">${chs(fb,fc)}</select></div>
  <div class="mute" style="margin-bottom:6px">To</div><div class="form"><select id="tb" aria-label="To book">${opt(tb)}</select><select id="tc" aria-label="To chapter" style="flex:0 1 90px">${chs(tb,tc)}</select></div>
- <p style="margin:0 0 12px"><b>${brange(R.f,n)}</b> <span class="mute">· ${n} chapter${n>1?'s':''}</span></p>
+ ${selInfo()}
  <div class="form"><button id="rmark">Mark as read</button><button class="g" id="runmark">Unmark</button></div>
- <div class="form" style="margin:8px 0 0"><input id="gn" placeholder="Goal name (optional)"><input id="ge" type="date" value="${iso(Date.now()+29*864e5)}" aria-label="Finish by"><button class="g" id="gcreate">Create goal</button></div></div>
+ <div class="form" style="margin:8px 0 0"><input id="gn" placeholder="Goal name (optional)"><div class="gr" id="grbox" style="flex:2 1 230px">${grHtml()}</div><button class="g" id="gcreate">Create goal</button></div></div>
  <div class="card"><div class="row"><h2 style="margin:0">${BIB[bsel][0]}</h2><span class="mute">${bprog(bsel)} of ${BIB[bsel][1]} chapters read</span></div>
  <div class="chaps" style="margin-top:12px">${[...Array(BIB[bsel][1])].map((_,i)=>{const c=rcv(bsel,i),g=gi(bsel,i+1);return `<button class="chap c${Math.min(2,c)}${g>=R.f&&g<=R.t?' in':''}" data-ch="${bsel}:${i+1}" aria-label="${BIB[bsel][0]} ${i+1}">${i+1}</button>`}).join('')}</div>
  <div class="legend2"><span><i class="c0"></i>Not read</span><span><i class="c1"></i>Read</span><span><i class="c2"></i>Read 2+ times</span><span><i class="in"></i>Selected</span></div></div></div>`},
@@ -390,15 +404,19 @@ document.addEventListener('click',e=>{document.querySelectorAll('.w-menu[open]')
  else if(id==='badd')bread(num('#bn'));
  else if(id==='bundo'){const B=S.bible,r=B.log[today()]||0;bump(B.pos-r,r,-1);B.pos-=r;B.log[today()]=0}
  else if(id==='breset'){if(!confirm('Restart the plan? Your reading progress will be cleared.'))return;S.bible=null}
- else if(D.ch){const[x,y]=D.ch.split(':').map(Number),g=gi(x,y);bsel=x;if(!R.step){R.f=R.t=g;R.step=1}else{if(g<R.f){R.t=R.f;R.f=g}else R.t=g;R.step=0}return render()}
- else if(D.bk){bsel=+D.bk;R.f=gi(bsel,1);R.t=gi(bsel,BIB[bsel][1]);R.step=0;return render()}
- else if(id==='rmark'){bump(R.f,R.t-R.f+1,1);S.lastbk=fromGi(R.t)[0]}
- else if(id==='runmark')bump(R.f,R.t-R.f+1,-1);
- else if(id==='gcreate'){const e=$('#ge').value;if(!e||e<today())return alert('Choose a finish date that is today or later.');let mn=Infinity;for(let i=R.f;i<=R.t;i++){const[x,y]=fromGi(i);mn=Math.min(mn,rcv(x,y))}
-  S.bgoals.push({id:uid(),name:$('#gn').value.trim()||brange(R.f,R.t-R.f+1),f:R.f,t:R.t,start:today(),end:e,base:mn})}
+ else if(D.ch){const[x,y]=D.ch.split(':').map(Number),g=gi(x,y);bsel=x;R.skip.clear();if(!R.step){R.f=R.t=g;R.step=1}else{if(g<R.f){R.t=R.f;R.f=g}else R.t=g;R.step=0}return render()}
+ else if(D.bk){bsel=+D.bk;R.f=gi(bsel,1);R.t=gi(bsel,BIB[bsel][1]);R.step=0;R.skip.clear();return render()}
+ else if(id==='rmark'){gList(R.f,R.t,skList()).forEach(i=>bump(i,1,1));S.lastbk=fromGi(R.t)[0]}
+ else if(id==='runmark')gList(R.f,R.t,skList()).forEach(i=>bump(i,1,-1));
+ else if(id==='gcreate'){const e=GR.e,st=GR.s,sk=skList();if(!e||e<today())return alert('Choose a finish date that is today or later.');if(st>e)return alert('The start date must be on or before the finish date.');const L=gList(R.f,R.t,sk);if(!L.length)return alert('Choose at least one chapter.');let mn=Infinity;L.forEach(i=>{const[x,y]=fromGi(i);mn=Math.min(mn,rcv(x,y))});
+  S.bgoals.push({id:uid(),name:$('#gn').value.trim()||brange(R.f,R.t-R.f+1)+skTxt(sk),f:R.f,t:R.t,sk,start:st,end:e,base:mn})}
+ else if(id==='grtog'){GR.open=!GR.open;GR.step=0;if(GR.open)GR.m=GR.s.slice(0,7);paintGr();return}
+ else if(D.gnav){GR.m=mAdd(GR.m,+D.gnav);paintGr();return}
+ else if(D.gd){const k=D.gd;if(!GR.step){GR.s=GR.e=k;GR.step=1}else{if(k<GR.s){GR.e=GR.s;GR.s=k}else GR.e=k;GR.step=0;GR.open=false}paintGr();return}
+ else if(D.sk!==undefined){const b=+D.sk;R.skip.has(b)?R.skip.delete(b):R.skip.add(b);return render()}
+ else if(D.skclr){R.skip.clear();return render()}
  else if(D.gdel)S.bgoals=S.bgoals.filter(v=>v.id!==D.gdel);
- else if(D.gread){const g=S.bgoals.find(v=>v.id===D.gread);let left=0;for(let i=g.f;i<=g.t;i++){const[x,y]=fromGi(i);if(rcv(x,y)<=g.base)left++}
-  let n=Math.ceil(left/Math.max(1,dayDiff(today(),g.end)+1));for(let i=g.f;i<=g.t&&n>0;i++){const[x,y]=fromGi(i);if(rcv(x,y)<=g.base){rcs(x,y,1);n--}}}
+ else if(D.gread){const g=S.bgoals.find(v=>v.id===D.gread),L=gList(g.f,g.t,g.sk).filter(i=>{const[x,y]=fromGi(i);return rcv(x,y)<=g.base}),n=Math.ceil(L.length/Math.max(1,dayDiff(gFrom(g),g.end)+1));L.slice(0,n).forEach(i=>{const[x,y]=fromGi(i);rcs(x,y,1)})}
  else if(id==='ex'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`cairn-${today()}.json`;return a.click()}
  else if(id==='im')return $('#fi').click();
  else return;
@@ -406,7 +424,7 @@ document.addEventListener('click',e=>{document.querySelectorAll('.w-menu[open]')
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='sp'){const q=PRE[t.value];if(q){$('#sn').value=q[0];$('#scy').value=q[1]}}
  if(t.dataset.doneev){const x=S.events.find(v=>v.id===t.dataset.doneev);x.done=t.checked;save();render()}
- if(['fb','fc','tb','tc'].includes(t.id)){const fb=+$('#fb').value,tb=+$('#tb').value,f=t.id==='fb'?1:Math.min(+$('#fc').value,BIB[fb][1]),e=t.id==='tb'?BIB[tb][1]:Math.min(+$('#tc').value,BIB[tb][1]);R.f=gi(fb,f);R.t=Math.max(R.f,gi(tb,e));R.step=0;render()}
+ if(['fb','fc','tb','tc'].includes(t.id)){const fb=+$('#fb').value,tb=+$('#tb').value,f=t.id==='fb'?1:Math.min(+$('#fc').value,BIB[fb][1]),e=t.id==='tb'?BIB[tb][1]:Math.min(+$('#tc').value,BIB[tb][1]);R.f=gi(fb,f);R.t=Math.max(R.f,gi(tb,e));R.step=0;R.skip.clear();render()}
  if(t.id==='ty'||t.id==='ch')syncTy();
  if(['nb','cb','cc'].includes(t.id))syncAdd(t.id);
  if(t.id==='exsc'){exScope=t.value;return}
