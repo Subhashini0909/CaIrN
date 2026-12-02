@@ -78,6 +78,17 @@ const mhBlock=(b,c,v)=>{const r=mhc(b,c,v);
  const rng=r[1]>=999||r[0]===r[1]?'':' on verses '+r[0]+'\u2013'+r[1];
  const ps=r[2].split(/(?<=[.!?]["\u201D)]?) (?=[A-Z\u201C"])/);const paras=[];let cur='';ps.forEach(x=>{cur+=(cur?' ':'')+x;if(cur.length>420){paras.push(cur);cur=''}});if(cur)paras.push(cur);
  return `<div class="dsx-blk dsx-mhc"><h5>Commentary \u00B7 Matthew Henry${rng}</h5>${paras.map(p=>`<p>${esc(p)}</p>`).join('')}<small>Matthew Henry\u2019s Concise Commentary (public domain). It explains the whole passage, so the note may cover the verses around this one.</small></div>`};
+const vMap=(b,c,v)=>{
+ const ents=verseNames(b,c,v,vt(b,c,v)).filter(e=>e.t==='l'&&Array.isArray(e.ll)&&!(e.ll[0]===0&&e.ll[1]===14));
+ if(!ents.length)return '';
+ const W=560,H=150,pad=38,pts=ents.slice(0,8).map(e=>({n:e.n,la:+e.ll[0],lo:+e.ll[1]})),la0=pts.reduce((a,p)=>a+p.la,0)/pts.length,k=Math.cos(la0*Math.PI/180);
+ const xs=pts.map(p=>p.lo*k),ys=pts.map(p=>p.la),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const sx=Math.max(x1-x0,5),sy=Math.max(y1-y0,2.5),sc=Math.min((W-2*pad-40)/sx,(H-2*pad)/sy),ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2;
+ pts.forEach((p,i)=>{p.x=ox+(xs[i]-x0)*sc;p.y=H-(oy+(ys[i]-y0)*sc)});
+ const grid=[1,2,3].map(i=>`<line x1="0" x2="${W}" y1="${i*H/4}" y2="${i*H/4}" stroke="#fff" stroke-width="1.5" opacity=".8"/>`).join('')+[1,2,3,4,5].map(i=>`<line y1="0" y2="${H}" x1="${i*W/6}" x2="${i*W/6}" stroke="#fff" stroke-width="1.5" opacity=".8"/>`).join('');
+ const hull=pts.length>2?`<ellipse cx="${(Math.min(...pts.map(p=>p.x))+Math.max(...pts.map(p=>p.x)))/2}" cy="${(Math.min(...pts.map(p=>p.y))+Math.max(...pts.map(p=>p.y)))/2}" rx="${(Math.max(...pts.map(p=>p.x))-Math.min(...pts.map(p=>p.x)))/2+30}" ry="${(Math.max(...pts.map(p=>p.y))-Math.min(...pts.map(p=>p.y)))/2+26}" fill="#C9A24B" fill-opacity=".14" stroke="#C9A24B" stroke-dasharray="5 4"/>`:'';
+ const dots=pts.map(p=>{const r=p.x>W-110;return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6" fill="#0F1533" stroke="#fff" stroke-width="2"/><text x="${(p.x+(r?-11:11)).toFixed(1)}" y="${(p.y+4).toFixed(1)}" text-anchor="${r?'end':'start'}" font-family="Inter,sans-serif" font-size="12.5" font-weight="600" fill="#0F1533">${esc(p.n)}</text>`}).join('');
+ return `<div class="dsx-blk bk-map"><h5>Where in the world</h5><button class="vmap" data-dp="cmap" aria-label="Open the map of this chapter"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(pts.map(p=>p.n).join(', '))}"><rect width="${W}" height="${H}" rx="12" fill="#E3EBF7"/>${grid}${hull}${dots}</svg><span>Positions are to scale. Tap to open the map.</span></button></div>`};
 function vDetail(b,c,v,nv,ev,ek){
  const nt=notes()[b+'.'+c+'.'+v]||'';
  const X=window.VDX&&KJ?VDX.html({b,c,v,nv,vt,ev,ek,EV,KJ,WB,evs:chapEvents(b,c),cc:((window.CHAPINFO||{})[b]||[])[c-1],bi:(window.BOOKINFO||[])[b],redraw}):null,XL=XR&&XR[b+'.'+c+'.'+v]?XR[b+'.'+c+'.'+v].split(' ').map(tok):[];
@@ -85,11 +96,11 @@ function vDetail(b,c,v,nv,ev,ek){
   <p class="dp-m">This event runs from ${esc(nm(ev.r[0][0],ev.r[0][1],ev.r[0][2],0))} to ${esc(nm(ev.r[1][0],ev.r[1][1],ev.r[1][2],0))}.</p>${ev.at&&ev.at.length?`<button class="dsx-lk" data-atle="${ek[0]}">${PIN} Show this event on the map</button>`:''}`
   :'<p>No single event is recorded for this verse.</p>';
  const what2=(ev?what:'')+(X?X.what:(ev?'':what));
- return `<div class="dsx-vd"><div class="dsx-vh"><h4>${esc(nm(b,c,v))}</h4></div>
- <div class="dsx-blk"><h5>What is happening</h5>${what2}</div>
+ return `<div class="dsx-vd"><div class="dsx-vh"><small>${esc(nm(b,c,v))}</small><h4>What is happening here</h4></div>
+ <div class="dsx-blk bk-what">${what2}</div>${vMap(b,c,v)}
  ${mhBlock(b,c,v)}
- ${X&&X.stand?`<div class="dsx-blk"><h5>What stands out in this verse</h5>${X.stand}</div>`:''}${X&&X.flow?`<div class="dsx-blk"><h5>How it fits with the verses around it</h5>${X.flow}</div>`:''}${X&&X.words?`<div class="dsx-blk"><h5>Words and ideas explained</h5>${X.words}</div>`:''}
- <div class="dsx-blk"><h5>${X?'Connect the dots':'Connected verses'}</h5>${X?VDX.web(b,c,v,XL):''}${refsHtml(b,c,v)}</div>${X?`<div class="dsx-blk"><h5>Think about it</h5>${X.ask.map(q=>`<p class="vdx-ask">${esc(q)}</p>`).join('')}</div>`:''}
+ ${X&&X.stand?`<div class="dsx-blk bk-stand"><h5>What stands out in this verse</h5>${X.stand}</div>`:''}${X&&X.flow?`<div class="dsx-blk bk-flow"><h5>How it fits with the verses around it</h5>${X.flow}</div>`:''}${X&&X.words?`<div class="dsx-blk bk-words"><h5>Word help</h5>${X.words}</div>`:''}
+ <div class="dsx-blk bk-conn"><h5>Connected verses</h5>${X?VDX.web(b,c,v,XL):''}${refsHtml(b,c,v)}</div>${X?`<div class="dsx-blk bk-ask"><h5>Think about it</h5>${X.ask.map(q=>`<p class="vdx-ask">${esc(q)}</p>`).join('')}</div>`:''}
  ${X&&X.conc?`<div class="dsx-blk"><h5>Concordance: where these words appear</h5>${X.conc}</div>`:''}
  ${X&&X.comm?`<details class="dsx-blk vdx-cmd"><summary><h5 style="display:inline">More commentaries and word-study tools (opens browser)</h5></summary>${X.comm}</details>`:''}
  <div class="dsx-blk"><h5>My note on this verse</h5><textarea id="dpnote" data-nk="${b}.${c}.${v}" rows="3" placeholder="What stood out? What will you do about it?">${esc(nt)}</textarea></div>
@@ -124,26 +135,46 @@ function tSide(b,c,nv,cc,evs){
 
 const ERAS=['Creation','Patriarchs','Exodus','Kings','Exile','Return','Jesus','Church'];
 const eraOf=(b,c)=>b===0?(c<=11?0:1):b===17?1:b<=4?2:(b<=13||(b>=18&&b<=22)||(b>=27&&b<=35))?3:(b>=23&&b<=26)?4:(b===14||b===15||b===16||(b>=36&&b<=38))?5:(b>=39&&b<=42)?6:7;
+const SW=new Set('the and that with have this from they them were unto shall which their there thou thee thy his her him she was for are not but all out upon into when then than also ye you your our who whom what will would should could may let one any hath doth saith said say yet its been had has did now these those over after before because therefore every other more thine mine himself themselves about while where whose very much many most such only both each own same'.split(' '));
+const stm=w=>w.replace(/(eth|est|ing|ed|es|s|e)$/,'');
+const sigs=t=>(String(t).toLowerCase().match(/[a-z]+/g)||[]).filter(w=>w.length>3&&!SW.has(w)).map(stm).filter(w=>w.length>2);
+/* The key verse is the verse whose words best match the chapter summary. */
+function keyVerse(b,c,nv,cc){if(!cc||!cc[0])return 0;const S=new Set(sigs(cc[0]));if(S.size<3)return 0;
+ const V=[],df={};for(let v=1;v<=nv;v++){const u=new Set(sigs(vt(b,c,v)));V.push(u);u.forEach(w=>{df[w]=(df[w]||0)+1})}
+ let best=0,bv=0;for(let v=1;v<=nv;v++){const u=V[v-1];if(u.size<3)continue;let sc=0,h=0;u.forEach(w=>{if(S.has(w)){h++;sc+=1/Math.sqrt(df[w])}});if(h<2)continue;sc=sc/Math.pow(Math.max(u.size,8),0.35);if(sc>best){best=sc;bv=v}}
+ return bv}
+const THEMES=[['Kingdom of God',/kingdom of (god|heaven)/],['Power',/\bpower|\bking\b|\bkingdom|\bruler?\b|\bthrone|\bempire|\bauthority|\bdecree/],['Pride',/\bpride|\bproud|\bboast|\barrogan/],['Honor and shame',/\bhonou?r|\bshame|\bdignity|\bhumiliat|\bdisgrace/],['Hidden providence',/behind the scenes|\bquiet|\bhidden|\bprovidence|\bunseen|never named/],
+['Faith and trust',/\bfaith|\btrust|\bbelie|\brely/],['Promise and covenant',/\bpromise|\bcovenant/],['Sin and forgiveness',/\bsin\b|\bsins\b|\brepent|\bforgiv|\bconfess|\bguilt|\btransgress/],['Prayer',/\bpray|\bpetition/],['Worship and praise',/\bworship|\bpraise|\bsing|\bthank|\bsacrifice|\btemple|\baltar/],
+['Judgment',/\bjudg|\bwrath|\bpunish|\bdestroy|\bcurse|\bplague/],['Mercy and grace',/\bmercy|\bgrace|\bcompassion/],['Obedience',/\bobey|\bobedien|\bdisobey|\blaw of|\bcommandments?\b/],['Conflict and war',/\bwar\b|\bbattle|\bfight|\benem(y|ies)|\barmy|\barmies|\bsiege/],
+['Hardship',/\bfamine|\bhunger|\bdrought|\bsuffer|\baffliction|\bpersecut|\btrial|\bgrief|\bmourn/],['Miracles and signs',/\bmiracle|\bheal|\bsigns?\b|\bwonder/],['Love',/\blove/],['Wisdom',/\bwisdom|\bwise\b|\bfool|\bprudent/],['Rescue and hope',/\brescue|\bdeliver|\bsave[sd]?\b|\bsalvation|\bhope|\bredeem/],
+['Family',/\bfamily|\bfather|\bmother|\bdaughter|\bmarriage|\bwife|\bhusband|\bbrother|\bsister|\bhousehold/],['Fear of God',/fear of (the )?(lord|god)|\breverence/],['Journey',/\bjourney|\btravel|\bexodus|\bwander|\bmigrat/]];
+const TCOL=[['#F3F1FA','#5B49B5'],['#FDEBEF','#B23A5A'],['#E5F4EC','#1F7A4D'],['#FFF3DC','#8A5E00']];
+const themesOf=(cc,why)=>{const t=((cc&&cc[0])||'')+' '+(why||'')+' '+(((cc&&cc[1])||[]).map(x=>x[1]).join(' ')),low=t.toLowerCase();
+ return THEMES.map(([l,re],i)=>{const m=low.match(new RegExp(re.source,'g'));return{l,n:m?m.length:0,i}}).filter(x=>x.n).sort((a,z)=>z.n-a.n||a.i-z.i).slice(0,4).map(x=>x.l)};
 function tGlance(b,c,nv,cc,why,bi,evs,state){
  const ss=cc&&cc[0]?String(cc[0]).split(/(?<=[.!?])\s+/).filter(Boolean):[];
  const lead=cc?(ss.length>3?`<p class="gl-lead">${esc(ss.slice(0,3).join(' '))}</p><details class="gl-more"><summary>Read the full summary</summary><p>${esc(ss.slice(3).join(' '))}</p></details>`:`<p class="gl-lead">${esc(ss.join(' '))}</p>`):loadingP(state);
  const e0=evs.find(x=>x.o.y),yr=e0?e0.o.y:'',ei=eraOf(b,c);
  const chars=(cc&&cc[1])||[],at=new Set();evs.forEach(x=>(x.o.at||[]).forEach(a=>at.add(a)));chapNames(b,c,nv).pl.forEach(a=>at.add(a));
- const ppl=chars.length?`<div class="gl-ppl">${chars.slice(0,6).map(ch=>`<div class="gl-p"><span class="dsx-av">${esc((ch[0]||'?')[0])}</span><div><b>${esc(ch[0])}</b><small>${esc(cutS(ch[1],72))}</small></div></div>`).join('')}</div>${chars.length>6?`<button class="dp-more" data-dp="pt:people">See all ${chars.length} people</button>`:''}`:'';
+ const ppl=chars.length?`<div class="gl-ppl">${chars.map(ch=>`<div class="gl-p"><span class="dsx-av">${esc((ch[0]||'?')[0])}</span><div><b>${esc(ch[0])}</b><small>${esc(cutS(ch[1],90))}</small></div></div>`).join('')}</div>`:'';
  const ws=why?String(why).split(/(?<=[.!?])\s+/).filter(Boolean).slice(0,2).join(' '):'';
  const sec=(t,x)=>x?`<section class="card dsx-c"><h4 class="gl-h">${t}</h4>${x}</section>`:'';
+ const kv=keyVerse(b,c,nv,cc),th=themesOf(cc,why),read=typeof rcv==='function'&&rcv(b,c-1);
+ const kvh=kv?`<button class="gl-kv" data-dp="tov:${kv}" aria-label="Open ${esc(nm(b,c,kv))}"><small>Key verse \u00B7 ${esc(nm(b,c,kv))}</small><q>${esc(cutS(vt(b,c,kv),230))}</q><em>The verse that best matches the chapter summary</em></button>`:'';
+ const thh=th.length?`<div class="gl-th" aria-label="Themes">${th.map((t,i)=>`<span style="background:${TCOL[i%4][0]};color:${TCOL[i%4][1]}">${esc(t)}</span>`).join('')}</div>`:'';
  return `<section class="card dsx-c"><h3 class="dsx-h">Chapter at a glance</h3>${lead}</section>`
   +sec('Where this sits in the Bible story',`<div class="gl-eras">${ERAS.map((n,i)=>`<span class="${i===ei?'on':''}">${n}</span>`).join('')}</div><p class="gl-here">You are here: ${esc(ERAS[ei])}${yr?' \u2022 '+esc(yr):''}</p>${ctxHtml(b,c)}`)
   +sec('People in this chapter',ppl)
   +sec('Why it matters',ws?`<p>${esc(ws)}</p>`:'')
-  +sec('Places',at.size?`<div>${[...at].slice(0,8).map(a=>`<span class="dp-chip pl">${PIN} ${esc(a)}</span>`).join('')}</div><div class="dsx-acts"><button class="dsx-lk" data-dp="cmap">${PIN} Map of this chapter</button></div>`:'')
-  +`<div class="dsx-acts"><button class="dsx-lk gold" data-cg="open">Chapter guide</button><button class="dsx-lk" data-dp="read">Open in Bible reader</button><button class="dsx-lk" data-dp="pt:notes">My notes</button></div>`}
-const PT=[['verse','Verse'],['chapter','Chapter'],['people','People'],['places','Places'],['notes','My notes']];
+  +sec('Places',at.size?`<div>${[...at].map(a=>`<span class="dp-chip pl">${PIN} ${esc(a)}</span>`).join('')}</div><div class="dsx-acts"><button class="dsx-lk" data-dp="cmap">${PIN} Map of this chapter</button></div>`:'')
+  +kvh+thh
+  +`<div class="gl-act"><button class="gl-b1" data-cg="open">Open chapter guide</button><button class="gl-b2${read?' done':''}" data-dp="mread">${read?'\u2713 Read':'Mark as read'}</button><button class="gl-b2" data-dp="addnote">Add note</button></div>`}
+const PT=[['verse','Verse'],['chapter','Chapter'],['notes','My notes']];
 function sidePanel(b,c,nv,cc,why,bi,evs,state){
  const pt=PT.some(x=>x[0]===ST.pt)?ST.pt:'chapter';let inner='';
  if(pt==='verse'){if(ST.vo){const key=b+'.'+c+'.'+ST.v,ek=EV&&EV.v[key],ev=ek?EV.e[ek[0]]:null;inner=vDetail(b,c,ST.v,nv,ev,ek)}
   else inner='<section class="card dsx-c"><p class="dp-m">Tap a verse in the text to see what is happening in it, who and where, and the verses it connects to.</p></section>'}
- else if(pt==='people')inner=tPeople(cc,evs,state);else if(pt==='places')inner=tPlaces(b,c,evs);else if(pt==='notes')inner=tNotes(b,c);
+ else if(pt==='notes')inner=tNotes(b,c);
  else inner=tGlance(b,c,nv,cc,why,bi,evs,state);
  return `<div class="dsx-pp" role="tablist" aria-label="Study companion">${PT.map(([k,l])=>`<button role="tab" class="${k===pt?'on':''}" aria-selected="${k===pt}" data-dp="pt:${k}">${l}</button>`).join('')}</div>${inner}`}
 
@@ -266,6 +297,8 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  else if(a==='xall'){ST.xall=ST.xall?0:1;save();render()}
  else if(a==='cmap'){window.ATL&&ATL.chapter(ST.b,ST.c)}
  else if(a==='read'){window.NM&&NM.cfg&&NM.cfg.go&&NM.cfg.go(ST.b,ST.c,ST.v)}
+ else if(a==='mread'){if(typeof rcs==='function'){rcs(ST.b,ST.c-1,1);save();render()}}
+ else if(a==='addnote'){ST.pt='notes';save();render();setTimeout(()=>{const t=document.getElementById('dpnote');t&&t.focus&&t.focus()},60)}
  else if(a.startsWith('pt:')){ST.pt=a.slice(3);save();render()}
  else if(a.startsWith('lay:')){ST.sb=a==='lay:s'?1:0;save();render()}
  else if(a.startsWith('sf:')){const k=a.slice(3);ST.sbf[k]=ST.sbf[k]?0:1;save();render()}
@@ -275,5 +308,5 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  else if(a.startsWith('tov:')){ST.v=+a.slice(4);ST.vo=1;ST.pt='verse';ST.t='verses';ST.xall=0;save();render();toVerse()}
  else if(a.startsWith('go:')){const o=tok(a.slice(3));ST.b=o.b;ST.c=o.c;ST.v=o.v;ST.vo=1;ST.pt='verse';ST.t='verses';ST.xall=0;save();render();toVerse()}});
 window.addEventListener('mmgo',e=>{const[b,c,v]=e.detail;ST.b=b;ST.c=c;ST.v=v;ST.vo=1;ST.pt='verse';ST.t='verses';ST.xall=0;save();if(typeof tab!=='undefined'&&tab!=='deep')tab='deep';render(true)});
-window.DEEPX={get ST(){return ST},save};
+window.DEEPX={get ST(){return ST},save,kv:keyVerse};
 })();

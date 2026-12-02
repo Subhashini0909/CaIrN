@@ -182,7 +182,7 @@ function html(ctx){
  if(pl.length)glance.push(['Places',chips(pl,1)]);
  const tm=timeOf(t);if(tm)glance.push(['When',esc(tm)]);
  const vb=(g==='narr'||(g==='gosp'&&K[0]!=='blessing'))?verbs(t):[];if(vb.length)glance.push([g==='narr'||g==='gosp'?'What happens':'Action words',vb.map(x=>`<span class="dp-chip">${esc(x)}</span>`).join('')]);
- const gl=glance.length?`<div class="vdx-gl">${glance.map(r=>`<div class="dsx-row"><small>${r[0]}</small><span>${r[1]}</span></div>`).join('')}</div>`:'';
+ const gl=glance.length?`<div class="vdx-gl">${glance.map(r=>`<div class="dsx-row" data-k="${r[0]}"><small>${r[0]}</small><span>${r[1]}</span></div>`).join('')}</div>`:'';
  const who2=pe.length?`<div class="vdx-who">${pe.slice(0,2).map(x=>x.br?`<p><b>${esc(x.n)}</b> — ${esc(x.br)}</p>`:'').join('')}</div>`:'';
  // chapter context
  const ctxLines=[];
