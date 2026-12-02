@@ -14,8 +14,8 @@ function dockH(){const d=$('#view>.sdock');if(!d){root.style.setProperty('--dock
 
 /* ---- one Study tab: reading, chapter study and the library share one row ---- */
 const MAIN=[['s:read','Read'],['d:verses','Verse by verse']],
- EXPLORE=[['s:par','Parallel passages','The same story or text in other places, side by side, with the differences marked.','\u{1F4D6}'],['d:mind','Mind map','See the chapter as a map of people, places and ideas.','\u{1F9E0}'],['d:links','Connections','Cross-references and related passages from this chapter.','\u{1F517}'],['d:time','Timeline','Where this chapter sits in Bible history.','\u23F3']],
- MORE=[['s:tv','Treasured verses'],['s:q','My questions'],['s:cmp','Compare'],['s:par','Parallel passages'],['s:search','Search'],['s:notes','Study notes'],['d:notes','Chapter notes'],['s:bg','Background'],['s:plans','Plans'],['s:tl','Bible timeline'],['d:book','About the book']];
+ EXPLORE=[['s:fam','Family tree','The people in this chapter as a connected tree \u2014 parents, spouses and story links.','\u{1F333}'],['s:par','Parallel passages','The same story or text in other places, side by side, with the differences marked.','\u{1F4D6}'],['d:mind','Mind map','See the chapter as a map of people, places and ideas.','\u{1F9E0}'],['d:links','Connections','Cross-references and related passages from this chapter.','\u{1F517}'],['d:time','Timeline','Where this chapter sits in Bible history.','\u23F3']],
+ MORE=[['s:tv','Treasured verses'],['s:q','My questions'],['s:cmp','Compare'],['s:par','Parallel passages'],['s:fam','Family tree'],['s:search','Search'],['s:notes','Study notes'],['d:notes','Chapter notes'],['s:bg','Background'],['s:plans','Plans'],['s:tl','Bible timeline'],['d:book','About the book']];
 const inTab=()=>typeof tab!=='undefined'&&(tab==='study'||tab==='deep');
 const cur=()=>{const X=window.STUDYX,D=window.DEEPX;return tab==='deep'?'d:'+(D?D.ST.t:'verses'):'s:'+(X?X.U.sub:'read')};
 function hubRow(){const c=cur(),mo=MORE.find(x=>x[0]===c),ex=EXPLORE.find(x=>x[0]===c),rd=$('#view .card.rd'),r=document.createElement('div');r.className='hubtabs';r.setAttribute('role','tablist');
@@ -68,7 +68,7 @@ function addGuide(v){
 /* ---- panel ---- */
 function parts(){const v=$('#view'),o=[],q=s=>v&&v.querySelector('.rd '+s),g=q('.rguide'),p=q('.nmlist');
  [['explain','Explain','.exp'],['chap','Chapter','.chintro'],['abook','About the book','.bkabout']].forEach(([k,l,s])=>{const e=q(s);if(e)o.push([k,l,e])});
- if(g)o.push(['guide','How to read',g]);if(p){const n=p.querySelector('.nmtag');o.push(['people','People and places'+(n?' ('+n.textContent+')':''),p])}
+ if(g)o.push(['guide','How to read',g]);if(p){const n=p.querySelector('.nmtag');{const w=document.createElement('div');w.innerHTML='<button type="button" class="g s cgtree" data-hub="s:fam">\u{1F333} See their family tree</button>';w.appendChild(p.cloneNode(true));o.push(['people','People and places'+(n?' ('+n.textContent+')':''),w])}}
  if(window.KW)o.push(['kw','Key words'+(KW.count()?' ('+KW.count()+')':''),KW.panel()]);
  o.push(['explore','Explore',explore()]);return o}
 function explore(){const d=document.createElement('div'),c=cur();d.className='cgex';
