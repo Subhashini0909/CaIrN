@@ -88,3 +88,7 @@ body.kwpick .scr{cursor:crosshair}
 .famleg i{display:inline-block;width:22px;height:14px;border-radius:5px;border:1.5px solid #D9D2C0;background:#fff;font-style:normal;font-size:11px;line-height:12px;text-align:center;color:#B8913F}
 .famleg .lg-in{border-color:var(--gold,#B8913F);background:#FBF7EA}.famleg .lg-pc{height:0;border:0;border-top:2px solid #14172B;border-radius:0;width:22px}.famleg .lg-sp{border:0;background:none;font-size:14px}.famleg .lg-rel{height:0;border:0;border-top:2px dashed #6B7088;border-radius:0}
 .famlist h3,.famh3{margin:0 0 8px;font:600 18px var(--serif,'Cormorant Garamond',serif)}.famlist ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px;line-height:1.5}
+/* key words: choose which text English words are counted in */
+.kw .kwsrc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 4px}
+.kw .kwsrc .kwpills{margin:0}
+.scr.niv{font-family:var(--serif)}

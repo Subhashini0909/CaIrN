@@ -72,7 +72,7 @@ const caret=(x,y)=>{if(document.caretPositionFromPoint){const p=document.caretPo
  if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);return r?{n:r.startContainer,o:r.startOffset}:null}return null};
 function wordAt(x,y){const el=document.elementFromPoint(x,y);if(!el||!el.closest)return null;const sc=el.closest('.scr');if(!sc||el.closest(SKIP))return null;
  const c=caret(x,y);if(!c||c.n.nodeType!==3||!sc.contains(c.n))return null;const p=c.n.parentElement;if(!p||p.closest(SKIP))return null;
- const s=c.n.nodeValue,lang=sc.classList.contains('tam')?'ta':sc.classList.contains('nlt')||!sc.classList.contains('vl')?'nlt':'kjv',re=lang==='ta'?TAMIL:WORD;
+ const s=c.n.nodeValue,lang=sc.classList.contains('tam')?'ta':sc.classList.contains('nlt')||sc.classList.contains('niv')||!sc.classList.contains('vl')?'nlt':'kjv',re=lang==='ta'?TAMIL:WORD;
  re.lastIndex=0;let m,w=null;while((m=re.exec(s))){if(m.index<=c.o&&c.o<=m.index+m[0].length){w=m;break}if(m.index>c.o)break}
  if(!w)return null;const st=w.index,en=st+w[0].length;let a=st,b=en,text=null;
  if(lang==='ta'){const h=taHits(s,new Set()).find(h=>h.s===st);if(h)text=meaning('ta',h.i)}

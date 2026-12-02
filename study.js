@@ -2,7 +2,7 @@
 (()=>{
 const ST=S.st=Object.assign({ver:'KJV',bk:10,ch:1,fs:21,hl:{},my:[],ov:{},nm:true},S.st),U={sub:'read',nid:null,edit:null,q:'',tq:'',msg:'',sel:null,selId:null};
 ST.ov=ST.ov||{};ST.an=ST.an||{};ST.hm=ST.hm||{};ST.del=ST.del||{};ST.tool=ST.tool||'h';ST.tv=Array.isArray(ST.tv)?ST.tv.map(tvClean).filter(Boolean):[];ST.tvth=ST.tvth|0;ST.vn=vnClean(ST.vn);ST.bms=bmsClean(ST.bms);{const m0=bmClean(ST.bm);if(m0&&!ST.bms.some(x=>x.b===m0.b&&x.c===m0.c))ST.bms.push(m0)}ST.bm=null;Object.keys(ST.hl).forEach(k=>{if(ST.hl[k]===1||ST.hl[k]===true)ST.hl[k]='h'});ST.my=ST.my.map(m=>m.secs?m:{id:m.id,title:m.title||'Untitled',sum:[m.passage,m.tag].filter(Boolean).join(' · '),ico:'📝',secs:[{t:'Notes',h:'<p>'+esc(m.body||'').replace(/\n/g,'<br>')+'</p>',hd:1}],ts:m.ts});
-let KJV=null,ld=0;const NC={};
+let KJV=null,ld=0;const NC={},NV={},NIVD={},NVC={},NLD={},NLA={};
 const flash=()=>{const v=U.flash;if(!v)return;const el=document.querySelector(`.scr .vs[data-sx="vs:${v}"]`);if(!el)return;U.flash=0;el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2600)};
 const rr=()=>{if(tab==='study'){render();flash()}};
 const VER={KJV:'KJV',NIV:'NIV',NLT:'NLT',TAM:'தமிழ்'};
@@ -12,7 +12,7 @@ const ref=()=>`${BIB[ST.bk][0]} ${ST.ch}`;
 NM.cfg.refresh=()=>{if(tab==='study')render()};
 NM.cfg.text=(b,c,v)=>KJV&&KJV[b]&&KJV[b].chapters[c-1]?KJV[b].chapters[c-1][v-1]:null;
 NM.cfg.where=()=>[ST.bk,ST.ch];NM.cfg.vc=(b,c)=>KJV&&KJV[b]&&KJV[b].chapters[c-1]?KJV[b].chapters[c-1].length:0;
-NM.cfg.go=(b,c,v)=>{ST.bk=b;ST.ch=c;U.sub='read';U.nid=null;U.edit=null;U.flash=v;if(ST.ver!=='KJV'&&ST.ver!=='TAM')ST.ver='KJV';if(tab!=='study'){const t=document.querySelector('[data-tab=study]');t&&t.click()}save();go();if(!U.flash)return;scrollTo({top:0})};
+NM.cfg.go=(b,c,v)=>{ST.bk=b;ST.ch=c;U.sub='read';U.nid=null;U.edit=null;U.flash=ST.ver==='NLT'?0:v;if(!/^(KJV|TAM|NLT|NIV)$/.test(ST.ver))ST.ver='KJV';if(tab!=='study'){const t=document.querySelector('[data-tab=study]');t&&t.click()}save();go();if(!U.flash)return;scrollTo({top:0})};
 document.addEventListener('toggle',e=>{const c=e.target.classList;if(c&&c.contains('nmlist'))U.nmopen=e.target.open;if(c&&c.contains('bkp'))U.bk=e.target.open},true);
 // ---- reading tools: Highlight (h), Underline (u), Important (i), Clear (x) ----
 // Highlight colours: h yellow, g green, p pink, v purple, i red, b grey, o orange (to do), c teal (caution), e blue (person), l lime (place). Only one colour per piece of text; underline (u) can be added on top.
@@ -110,6 +110,20 @@ const abGet=(k,C,done)=>{const l=abList(done);if(l===null)return null;if(l==='ke
  const BK=USFM[C.b],path=C.v===C.e?`verses/${BK}.${C.c}.${C.v}`:`passages/${BK}.${C.c}.${C.v}-${BK}.${C.c}.${C.e}`,key=ex.id+'/'+path;if(AC[key]!==undefined)return AC[key];AC[key]=null;
  fetch(`https://rest.api.bible/v1/bibles/${ex.id}/${path}?content-type=text&include-titles=false&include-verse-numbers=true&include-notes=false`,{headers:{'api-key':abKey()}}).then(r=>{if(r.status===401)throw 'key';if(r.status===403||r.status===404)throw 'na';if(!r.ok)throw 0;return r.json()}).then(j=>{const d=j.data||{},t=String(d.content||''),m={};let cur=null;t.split(/\[(\d+)\]/).forEach((p,i)=>{if(i%2)cur=+p;else if(cur!=null)m[cur]=((m[cur]||'')+' '+p).replace(/\s+/g,' ').trim()});
   if(!Object.keys(m).length&&t.trim())m[C.v]=t.replace(/\s+/g,' ').trim();AC[key]={m,cp:d.copyright||''};const mt=j.meta||{};fums(mt.fumsToken||mt.fumsId);done()}).catch(e=>{AC[key]=e==='key'?'key':e==='na'?'na':0;done()});return null};
+
+// ---- NIV in the reader: the NIV is licensed, so it comes through your own API.Bible key, one chapter at a time, and is kept in memory only ----
+const nivChap=(b,c,done)=>{const key=b+':'+c;if(NV[key]!==undefined)return NV[key];
+ const l=abList(done);if(l===null)return null;if(l==='key'||l===0)return l;
+ const nm=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,''),ex=l.find(x=>nm(x.abbreviationLocal)==='NIV'||nm(x.abbreviation)==='NIV')||l.find(x=>nm(x.abbreviationLocal||x.abbreviation).startsWith('NIV'));if(!ex)return 'na';
+ NV[key]=null;
+ fetch(`https://rest.api.bible/v1/bibles/${ex.id}/chapters/${USFM[b]}.${c}?content-type=text&include-titles=false&include-verse-numbers=true&include-notes=false`,{headers:{'api-key':abKey()}}).then(r=>{if(r.status===401)throw 'key';if(r.status===403||r.status===404)throw 'na';if(!r.ok)throw 0;return r.json()}).then(j=>{const d=j.data||{},t=String(d.content||''),m={};let cur=null,mx=0;t.split(/\[(\d+)\]/).forEach((p,i)=>{if(i%2){cur=+p}else if(cur!=null){m[cur]=((m[cur]||'')+' '+p).replace(/\s+/g,' ').trim();if(cur>mx)mx=cur}});
+  if(!mx)throw 0;const arr=[];for(let v=1;v<=mx;v++)arr.push(m[v]||'');NV[key]=arr;(NIVD[b]=NIVD[b]||{chapters:[]}).chapters[c-1]=arr;NVC[key]=d.copyright||'';const mt=j.meta||{};fums(mt.fumsToken||mt.fumsId);done()}).catch(e=>{NV[key]=e==='key'?'key':e==='na'?'na':0;done()});return null};
+// verse texts of the chapter on screen, whatever the version: KJV and Tamil are offline; NLT and NIV are whatever has been fetched this session
+const nltArr=h=>{const a=nltVerses(h,1,176).map(x=>x[1]);while(a.length&&!a[a.length-1])a.pop();return a};
+const nltSync=()=>{Object.keys(NC).forEach(k=>{const h=NC[k];if(typeof h==='string'&&!NLA[k]){const q=k.split(':').map(Number);if(!(q[0]>=0&&q[1]>=1))return;NLA[k]=nltArr(h);(NLD[q[0]]=NLD[q[0]]||{chapters:[]}).chapters[q[1]-1]=NLA[k]}})};
+const verTexts=(ver,b,c)=>{if(ver==='NIV'){const d=NIVD[b];return d&&d.chapters[c-1]||null}if(ver==='NLT'){nltSync();const d=NLD[b];return d&&d.chapters[c-1]||null}const d=ver==='TAM'?TAM:KJV;return d&&d[b]&&d[b].chapters[c-1]||null};
+const vdata=ver=>{if(ver==='NIV')return NIVD;nltSync();return NLD},vcount=ver=>{if(ver==='NIV')return Object.keys(NV).filter(k=>Array.isArray(NV[k])).length;nltSync();return Object.keys(NLA).length};
+const nivBox=(m,lnk,clr)=>`<div class="extc"><div class="big2" style="font-family:var(--serif)">NIV \u00B7 ${esc(ref())}</div><p class="mute">${m}</p><input id="abk" class="srch" type="password" autocomplete="off" placeholder="API.Bible key"><div class="cmpf"><button class="s" data-sx="absave">Save key</button>${clr?'<button class="g s" data-sx="abclear">Remove key</button>':''}<a class="btn g s" href="https://api.bible/sign-up" target="_blank" rel="noopener">Get a key \u2197</a><a class="btn g s" href="${lnk}" target="_blank" rel="noopener">Open on BibleGateway \u2197</a></div></div>`;
 const compare=()=>{load();const C=ST.cmp;if(!BIB[C.b])C.b=0;const n=cvc(C.b,C.c);C.c=Math.min(Math.max(1,C.c),BIB[C.b][1]);C.v=Math.min(Math.max(1,C.v),n);C.e=Math.min(Math.max(C.e,C.v),n,C.v+14);
  const rf=`${BIB[C.b][0]} ${C.c}:${C.v}${C.e>C.v?'\u2013'+C.e:''}`,key=`${C.b}:${C.c}`;U.cmpTxt={};U.cmpRows={};const done=()=>{if(tab==='study'&&U.sub==='cmp'&&!(document.activeElement&&/^(esvk|abk)$/.test(document.activeElement.id)))render()},gw=c=>`https://www.biblegateway.com/passage/?search=${encodeURIComponent(rf)}&version=${c}`;
  const opts=(len,cur,from)=>[...Array(len)].map((_,i)=>`<option ${i+from===cur?'selected':''}>${i+from}</option>`).join('');
@@ -163,10 +177,17 @@ function body(){const k=`${ST.bk}:${ST.ch}`,r=encodeURIComponent(ref()),v=ST.ver
   if(NC[k]===null)return '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   NC[k]=null;const get=n=>nltGet(r,n);
   get(0).catch(()=>get(1)).then(o=>{NC[k]=o;if(tab==='study'&&U.sub==='read')render()}).catch(()=>{NC[k]=0;if(tab==='study'&&U.sub==='read')render()});return '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'}
- return ext('NIV',`https://www.biblegateway.com/passage/?search=${r}&version=NIV`,'Opens in BibleGateway.')}
+ {const gw=`https://www.biblegateway.com/passage/?search=${r}&version=NIV`;
+  if(!abKey())return nivBox('The NIV is licensed, so it can only be shown through your own API.Bible key (the key must be on a plan that includes the NIV). Paste it once; it stays on this device. Then names, places, highlights, notes and key words all work in the NIV just as they do in the KJV.',gw,0);
+  const cb=()=>{if(tab==='study'&&U.sub==='read'&&ST.ver==='NIV'&&!(document.activeElement&&document.activeElement.id==='abk'))render()},a=nivChap(ST.bk,ST.ch,cb);
+  if(a===null||a===undefined)return '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+  if(a==='key')return nivBox('API.Bible did not accept this key. Check it and save again.',gw,1);
+  if(a==='na')return nivBox('Your API.Bible account does not include the NIV. Licensed versions need the paid plan and must be added to your account.',gw,1);
+  if(a===0)return ext('NIV',gw,'The NIV feed is unavailable right now (it needs internet).');
+  return anWrap('NIV:'+k,`<div class="scr niv vl" style="font-size:${ST.fs}px">${a.map((t,i)=>`${phd(ST.bk,ST.ch,i+1)}<span class="vs${vcls(eff(k+':'+(i+1),ST.ver))}${tvc(i+1)}" data-sx="vs:${i+1}"><sup${NM.ev(ST.bk,ST.ch,i+1)}>${i+1}</sup>${vnm(i+1)}${ST.nm&&NM.ready()?NM.mark(ST.bk,ST.ch,i+1,t):esc(t)} </span>`).join('')}</div>`)+`<p class="mute small" style="margin-top:10px">${esc(NVC[k]||'Holy Bible, New International Version\u00AE, NIV\u00AE. Copyright \u00A9 Biblica, Inc.')}</p>`}}
 const ext=(v,u,t)=>`<div class="extc"><div class="big2" style="font-family:var(--serif)">${VER[v]} · ${esc(ref())}</div><p class="mute">${t}</p><a class="btn" href="${u}" target="_blank" rel="noopener">Open ${VER[v]} · ${esc(ref())} ↗</a><p class="mute" style="margin-top:14px"></p></div>`;
-const nmList=()=>{if(ST.ver==='NIV')return '';load();if(!NM.ready()){if(!U.nmReq){U.nmReq=1;NM.load(()=>{U.nmReq=0;rr()})}return NM.err?'':'<p class="mute" style="margin-top:14px">Loading names and places…</p>'}
- const ch=(KJV||TAM)&&(KJV||TAM)[ST.bk].chapters[ST.ch-1],G=ch&&NM.chapter(ST.bk,ST.ch,ch.length,v=>ch[v-1],ST.ver!=='KJV'&&ST.ver!=='TAM');if(!G)return '';const tot=G.p.length+G.l.length+G.o.length;
+const nmList=()=>{load();if(ST.ver==='NIV'&&!verTexts('NIV',ST.bk,ST.ch))return '';if(!NM.ready()){if(!U.nmReq){U.nmReq=1;NM.load(()=>{U.nmReq=0;rr()})}return NM.err?'':'<p class="mute" style="margin-top:14px">Loading names and places…</p>'}
+ const ch=((ST.ver==='NIV'||ST.ver==='NLT')&&verTexts(ST.ver,ST.bk,ST.ch))||((KJV||TAM)&&(KJV||TAM)[ST.bk].chapters[ST.ch-1]),G=ch&&NM.chapter(ST.bk,ST.ch,ch.length,v=>ch[v-1],ST.ver!=='KJV'&&ST.ver!=='TAM');if(!G)return '';const tot=G.p.length+G.l.length+G.o.length;
  return `<details class="nmlist" ${U.nmopen?'open':''}><summary>People and places in this chapter <span class="nmtag">${tot}</span></summary>${tot?[['p','People and groups'],['l','Places'],['o','Titles, festivals and other names']].filter(g=>G[g[0]].length).map(([k,l])=>`<div class="nmgrp"><b>${l}</b><div class="nmcs">${G[k].map(i=>NM.chip(i,(G.alt[i]||[]).slice(0,2).join(' \u00B7 '))).join('')}</div></div>`).join(''):'<p class="mute">No named people or places are recorded in this chapter.</p>'}</details>`};
 const chapLoad={},exEv={d:null,p:0};
 // "Explain this passage" helpers: first whole sentences up to ~m characters, a readable name list, and timeline events that cover a chapter.
@@ -202,7 +223,7 @@ const aboutBook=()=>{const b=(window.BOOKINFO||[])[ST.bk];if(!b)return '';const 
 let ovLoad=0;document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ov]');if(!t)return;e.preventDefault();const bk=+t.dataset.ov,go=()=>window.BKOV&&window.BKOV.open(bk,t);if(window.BKOV){go();return}if(ovLoad)return;ovLoad=1;const sc=document.createElement('script');sc.src='overview.js';sc.onload=()=>{ovLoad=0;go()};sc.onerror=()=>{ovLoad=0;toast('Could not load the overview.')};document.head.appendChild(sc)});
 const read=()=>`<div class="seg" role="tablist">${Object.entries(VER).map(([k,l])=>`<button class="${ST.ver===k?'on':''}" data-sx="ver:${k}">${l}</button>`).join('')}</div>
 ${bmStrip()}<div class="card rd rt-${ST.th||'paper'}" data-ff="${ST.ff||'serif'}" style="--rlh:${ST.lh||1.85}"><div class="rdh">${sel()}<div class="tools"><button class="g s" data-sx="nav:-1" aria-label="Previous chapter">\u2039</button><button class="g s" data-sx="nav:1" aria-label="Next chapter">\u203A</button>${bmBtn()}<button class="g s" data-sx="cmpgo">Compare</button><button class="g s" data-up="listen" aria-label="Listen to this chapter">Listen</button><button class="g s" data-up="aa" aria-label="Reading settings" aria-haspopup="dialog">Aa</button><button class="g s" data-atlch="1" aria-label="Map of this chapter">\u{1F4CD} Map</button></div></div>
-${ST.ver==='KJV'||ST.ver==='TAM'||ST.ver==='NLT'?tools(ST.ver==='KJV'||ST.ver==='NLT',1):''}${aboutBook()}<h2 class="ref">${esc(ref())}</h2>${chapIntro()}${ST.ver!=='TAM'&&window.RGUIDE?RGUIDE.html(ST.bk,ST.ch):''}${(()=>{const x=(window.BGP?BGP.strip(ST.bk,ST.ch):'')+(window.PLN?PLN.strip(ST.bk,ST.ch):'');return x?`<div class="bgwrap">${x}</div>`:''})()}${body()}${nmList()}
+${ST.ver==='KJV'||ST.ver==='TAM'||ST.ver==='NLT'||(ST.ver==='NIV'&&verTexts('NIV',ST.bk,ST.ch))?tools(ST.ver!=='TAM',1):''}${aboutBook()}<h2 class="ref">${esc(ref())}</h2>${chapIntro()}${ST.ver!=='TAM'&&window.RGUIDE?RGUIDE.html(ST.bk,ST.ch):''}${(()=>{const x=(window.BGP?BGP.strip(ST.bk,ST.ch):'')+(window.PLN?PLN.strip(ST.bk,ST.ch):'');return x?`<div class="bgwrap">${x}</div>`:''})()}${body()}${nmList()}
 <div class="rdf"><button class="g" data-sx="nav:-1">‹ Previous</button><button data-sx="mark">${rcv(ST.bk,ST.ch-1)?'✓ Read · mark again':'Mark chapter read'}</button><button class="g" data-sx="note">＋ Note</button><button class="g" data-sx="nav:1">Next ›</button></div>${U.msg?`<p class="mute" style="text-align:center">${U.msg}</p>`:''}</div>`;
 const SVG_TAGS=new Set(['figure','figcaption','svg','g','path','rect','circle','line','text','tspan','b','i','span']),SVG_ATTRS=new Set(['class','viewBox','viewbox','role','aria-label','width','height','d','fill','stroke','stroke-width','stroke-dasharray','stroke-linecap','stroke-linejoin','opacity','transform','x','y','cx','cy','r','rx','ry','x1','y1','x2','y2','text-anchor','fill-rule','xmlns','font-size']);
 const clean=(h,strict)=>{const d=new DOMParser().parseFromString('<body>'+h+'</body>','text/html');d.querySelectorAll('script,style,iframe,object,embed,link,meta,form'+(strict?',svg,figure,img,video,audio,base':'')).forEach(e=>e.remove());d.body.querySelectorAll('*').forEach(e=>{if(!strict&&e.closest('.jm')){const t=e.tagName.toLowerCase();if(!SVG_TAGS.has(t)){e.remove();return}[...e.attributes].forEach(a=>{if(!SVG_ATTRS.has(a.name)||(a.name==='class'&&!/^[a-z0-9 ]*$/i.test(a.value)))e.removeAttribute(a.name)});return}const c=/^(tw|b|imp|sm|hint|jr|rf|jm|dg|tw sm)$/.test(e.className)?e.className:'';[...e.attributes].forEach(a=>e.removeAttribute(a.name));if(c)e.className=c});return d.body.innerHTML};
@@ -244,13 +265,13 @@ document.addEventListener('click',ev=>{const sh=document.getElementById('xrsheet
  if(a==='close')xrClose();
  else if(a==='back'){XRS.stack.pop();xrDraw()}
  else if(a==='more'){const k=xrTok(x);XRS.stack.push({b:k.b,c:k.c,v:k.v});xrDraw()}
- else if(a==='go'){const k=xrTok(x);xrClose();ST.bk=k.b;ST.ch=k.c;if(ST.ver!=='KJV'&&ST.ver!=='TAM'&&ST.ver!=='NLT')ST.ver='KJV';U.sub='read';U.nid=null;U.edit=null;U.flash=ST.ver==='NLT'?0:k.v;if(tab!=='study'){const b=document.querySelector('[data-tab=study]');b&&b.click()}save();go();if(!U.flash)scrollTo({top:0})}});
+ else if(a==='go'){const k=xrTok(x);xrClose();ST.bk=k.b;ST.ch=k.c;if(!/^(KJV|TAM|NLT|NIV)$/.test(ST.ver))ST.ver='KJV';U.sub='read';U.nid=null;U.edit=null;U.flash=ST.ver==='NLT'?0:k.v;if(tab!=='study'){const b=document.querySelector('[data-tab=study]');b&&b.click()}save();go();if(!U.flash)scrollTo({top:0})}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.getElementById('xrsheet'))xrClose()});
 // ---- Verse notes: a short note on one verse, shown as a small marker beside the verse number ----
 function vnClean(o){const r={};if(!o||typeof o!=='object'||Array.isArray(o))return r;Object.keys(o).forEach(k=>{const e=o[k];if(!/^\d+:\d+:\d+$/.test(k)||!e||typeof e!=='object')return;const t=String(e.t||'').trim().slice(0,1000),q=e.q===1||e.q===2?e.q:0;if(t||q){r[k]={t,ts:+e.ts||Date.now()};if(q)r[k].q=q}});return r}
 // ---- Bookmark: one saved reading place {b,c,v,ver,ts} (v=0 means the start of the chapter) ----
 function bmsClean(a){const o=[],seen={};(Array.isArray(a)?a:[]).forEach(x=>{const m=bmClean(x);if(!m)return;const k=m.b+':'+m.c;if(seen[k])return;seen[k]=1;o.push(m)});return o.slice(0,50)}
-function bmClean(o){if(!o||typeof o!=='object'||Array.isArray(o))return null;const b=+o.b,c=+o.c,v=+o.v||0;if(!Number.isInteger(b)||!Number.isInteger(c)||b<0||b>65||!BIB[b]||c<1||c>BIB[b][1])return null;return{b,c,v:Math.max(0,Math.min(200,v|0)),ver:o.ver==='TAM'||o.ver==='NLT'?o.ver:'KJV',ts:+o.ts||Date.now()}}
+function bmClean(o){if(!o||typeof o!=='object'||Array.isArray(o))return null;const b=+o.b,c=+o.c,v=+o.v||0;if(!Number.isInteger(b)||!Number.isInteger(c)||b<0||b>65||!BIB[b]||c<1||c>BIB[b][1])return null;return{b,c,v:Math.max(0,Math.min(200,v|0)),ver:o.ver==='TAM'||o.ver==='NLT'||o.ver==='NIV'?o.ver:'KJV',ts:+o.ts||Date.now()}}
 const vnm=v=>{const n=ST.vn[`${ST.bk}:${ST.ch}:${v}`];return n?`<span class="vnm${n.q===1?' vq':n.q===2?' vd':''}" data-sx="vnote:${v}" role="button" tabindex="0" title="${esc((n.q===1?'Open question. ':'')+n.t.slice(0,200))}" aria-label="${n.q===1?'Open question':'Verse note'}: ${esc(n.t.slice(0,120))}"></span>`:''};
 const vnNLT=(h,b,c)=>{if(!Object.keys(ST.vn).some(k=>k.startsWith(b+':'+c+':')))return h;const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.vn').forEach(n=>{const v=nltNum(n),t=v&&ST.vn[`${b}:${c}:${v}`];if(!t)return;const m=document.createElement('span');m.className='vnm'+(t.q===1?' vq':t.q===2?' vd':'');m.dataset.sx='vnote:'+v;m.setAttribute('role','button');m.tabIndex=0;m.title=t.t.slice(0,200);n.after(m)});return d.innerHTML};
 const vnFor=e=>{const o=[];for(let i=e.v;i<=e.e;i++){const n=ST.vn[`${e.b}:${e.c}:${i}`];if(n&&n.t)o.push((e.e>e.v?i+': ':'')+n.t)}return o.length?`<p class="tvnote">\u270E ${esc(o.join(' \u00B7 '))}</p>`:''};
@@ -287,7 +308,7 @@ const bmBtn=()=>{const m=(ST.bms||[]).find(x=>x.b===ST.bk&&x.c===ST.ch),here=!!m
 .rdh .tools button.on{background:var(--gold,#c9a24a);color:#fff}`;document.head.appendChild(c)})();
 // ---- Treasured verses: save verses to a list, then copy them or share one as a styled image ----
 function tvClean(e){if(!e||typeof e!=='object'||Array.isArray(e))return null;const ver=String(e.ver),b=+e.b,c=+e.c,v=+e.v,en=+(e.e||e.v);
- if(!/^(KJV|TAM|NLT)$/.test(ver)||!Number.isInteger(b)||!BIB[b]||!Number.isInteger(c)||c<1||c>BIB[b][1]||!Number.isInteger(v)||v<1||v>200||!Number.isInteger(en)||en<v||en>v+60)return null;
+ if(!/^(KJV|TAM|NLT|NIV)$/.test(ver)||!Number.isInteger(b)||!BIB[b]||!Number.isInteger(c)||c<1||c>BIB[b][1]||!Number.isInteger(v)||v<1||v>200||!Number.isInteger(en)||en<v||en>v+60)return null;
  const t=String(e.t||'').replace(/\s+/g,' ').trim().slice(0,4000);if(!t)return null;return{k:`${ver}.${b}.${c}.${v}`,ver,b,c,v,e:en,t,ts:+e.ts||Date.now()}}
 const tvRef=e=>`${BIB[e.b][0]} ${e.c}:${e.v}${e.e>e.v?'\u2013'+e.e:''}`;
 const tvLine=e=>`\u201C${e.t}\u201D\n${tvRef(e)} (${VER[e.ver]||e.ver})`;
@@ -296,7 +317,7 @@ const tvHit=(ver,b,c,v)=>ST.tv.find(e=>e.ver===ver&&e.b===b&&e.c===c&&v>=e.v&&v<
 const tvc=v=>tvHit(ST.ver,ST.bk,ST.ch,v)?' tv':'';
 const tvDrop=e=>{ST.tv=ST.tv.filter(x=>x!==e)};
 const tvPut=(ver,b,c,v,en,t)=>{t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return false;ST.tv=ST.tv.filter(e=>!(e.ver===ver&&e.b===b&&e.c===c&&e.v<=en&&e.e>=v));ST.tv.push({k:`${ver}.${b}.${c}.${v}`,ver,b,c,v,e:en,t:t.slice(0,4000),ts:Date.now()});return true};
-const tvTxt=(ver,b,c,v,en)=>{const d=ver==='KJV'?KJV:ver==='TAM'?TAM:null,ch=d&&d[b]&&d[b].chapters[c-1];if(!ch)return '';const o=[];for(let i=v;i<=en;i++)if(ch[i-1])o.push(String(ch[i-1]).trim());return o.join(' ')};
+const tvTxt=(ver,b,c,v,en)=>{const d=ver==='KJV'?KJV:ver==='TAM'?TAM:ver==='NIV'?NIVD:null,ch=d&&d[b]&&d[b].chapters[c-1];if(!ch)return '';const o=[];for(let i=v;i<=en;i++)if(ch[i-1])o.push(String(ch[i-1]).trim());return o.join(' ')};
 const copyTxt=t=>{const ok=()=>toast('Copied.'),fb=()=>{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();let g=false;try{g=document.execCommand('copy')}catch(x){}a.remove();g?ok():toast('Could not copy.')};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb()};
 // NLT is live HTML: find a verse number, the text range of a verse, and the plain text inside that range
 const nltNum=vn=>{const ve=vn.closest('verse_export'),a=vn.getAttribute('vn')||(ve&&ve.getAttribute('vn'));return a&&/^\d+$/.test(a)?+a:(parseInt(vn.textContent,10)||0)};
@@ -333,7 +354,7 @@ document.addEventListener('click',e=>{if(!'tnr'.includes(ST.tool)||tab!=='study'
 const tvRuns=a=>{const o=[];a.forEach(n=>{const l=o[o.length-1];if(l&&n===l[1]+1)l[1]=n;else o.push([n,n])});return o};
 // verses touched by the text selected in the reader: {verse number: 1 (KJV/Tamil) or its text (NLT)}
 const tvSelVerses=()=>{const g=getSelection(),out={};if(!g||!g.rangeCount||g.isCollapsed)return out;const r=g.getRangeAt(0);
- if(ST.ver==='KJV'||ST.ver==='TAM'){document.querySelectorAll('.scr .vs').forEach(el=>{const m=/^vs:(\d+)$/.exec(el.dataset.sx||'');if(!m)return;const sr=document.createRange();sr.selectNodeContents(el);const c=r.cloneRange();
+ if(ST.ver==='KJV'||ST.ver==='TAM'||ST.ver==='NIV'){document.querySelectorAll('.scr .vs').forEach(el=>{const m=/^vs:(\d+)$/.exec(el.dataset.sx||'');if(!m)return;const sr=document.createRange();sr.selectNodeContents(el);const c=r.cloneRange();
   if(c.compareBoundaryPoints(Range.START_TO_START,sr)<0)c.setStart(sr.startContainer,sr.startOffset);if(c.compareBoundaryPoints(Range.END_TO_END,sr)>0)c.setEnd(sr.endContainer,sr.endOffset);
   if(/\S/.test(c.toString().replace(/^\s*\d+\s*$/,'')))out[+m[1]]=1})}
  else if(ST.ver==='NLT'&&U.sel&&U.sel[0]&&U.selId===`NLT:${ST.bk}:${ST.ch}`){const sc=document.querySelector('.scr.nlt');if(!sc)return out;const s=U.sel[0];
@@ -374,6 +395,7 @@ const tvDraw=async(cv,e,th,live)=>{const [,bg,ink,acc,mut]=th,W=1080,tam=e.ver==
  cx.fillStyle=acc;cx.textAlign='center';cx.fillText(rt,W/2,y0+100);track(tam?'TAMIL':e.ver,y0+150,`600 24px ${SAN}`,mut,5);
  track('CaIrN',H-122,`600 38px ${CG}`,ink,8);track('MARK YOUR PATH',H-92,`500 16px ${SAN}`,mut,5);
  if(e.ver==='NLT'){cx.font=`400 15px ${SAN}`;cx.fillStyle=mut;cx.textAlign='center';cx.fillText('NLT \u00A9 Tyndale House Foundation',W/2,H-72)}
+  if(e.ver==='NIV'){cx.font=`400 15px ${SAN}`;cx.fillStyle=mut;cx.textAlign='center';cx.fillText('NIV\u00AE \u00A9 Biblica, Inc.',W/2,H-72)}
  return true};
 let TVS=null;
 const tvClose=()=>{const el=document.getElementById('tvsheet');if(!el)return;el.remove();const o=TVS&&TVS.opener;document.body.style.overflow=TVS?TVS.ov:'';TVS=null;o&&o.isConnected&&o.focus&&o.focus()};
@@ -621,7 +643,7 @@ views.study=()=>{const mc=all().filter(x=>x.mine).sort((a,b)=>b.ts-a.ts),n=U.nid
 const go=()=>{render();flash()};
 document.addEventListener('mousedown',e=>{if(e.target.closest('.tb button,.rtools button'))e.preventDefault()});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.rtools')){U.sel=null;U.selV=null}});
-const selCtx=()=>{if(tab!=='study')return null;if(U.sub==='read'&&(ST.ver==='KJV'||ST.ver==='TAM'))return{id:`${ST.ver}:${ST.bk}:${ST.ch}`,els:[...document.querySelectorAll('.scr')]};if(U.sub==='read'&&ST.ver==='NLT')return{id:`NLT:${ST.bk}:${ST.ch}`,els:[...document.querySelectorAll('.scr.nlt')]};if(U.nid&&!U.edit)return{id:U.nid,els:[...document.querySelectorAll('.nb section[id^="sxs"]')]};return null};
+const selCtx=()=>{if(tab!=='study')return null;if(U.sub==='read'&&(ST.ver==='KJV'||ST.ver==='TAM'||ST.ver==='NIV'))return{id:`${ST.ver}:${ST.bk}:${ST.ch}`,els:[...document.querySelectorAll('.scr')]};if(U.sub==='read'&&ST.ver==='NLT')return{id:`NLT:${ST.bk}:${ST.ch}`,els:[...document.querySelectorAll('.scr.nlt')]};if(U.nid&&!U.edit)return{id:U.nid,els:[...document.querySelectorAll('.nb section[id^="sxs"]')]};return null};
 document.addEventListener('click',e=>{const v=e.target.closest&&e.target.closest('.scr.nlt .vn');if(!v||tab!=='study'||U.sub!=='read'||ST.ver!=='NLT'||hasSel())return;const sc=v.closest('.scr.nlt'),ve=v.closest('verse_export'),r=document.createRange();
  if(ve)r.selectNodeContents(ve);else{r.setStartBefore(v);const all=[...sc.querySelectorAll('.vn')],nx=all[all.indexOf(v)+1];nx?r.setEndBefore(nx):r.setEnd(sc,sc.childNodes.length)}
  const pre=document.createRange();pre.selectNodeContents(sc);pre.setEnd(r.startContainer,r.startOffset);const a=pre.toString().length,b=a+r.toString().length;if(b<=a)return;
@@ -632,8 +654,8 @@ document.addEventListener('click',e=>{const v=e.target.closest&&e.target.closest
 document.addEventListener('selectionchange',()=>{const cx=selCtx();if(!cx)return;const g=getSelection();if(!g||!g.rangeCount||g.isCollapsed)return;const r=g.getRangeAt(0),out=[];
  cx.els.forEach(sc=>{if(!r.intersectsNode(sc))return;const sr=document.createRange();sr.selectNodeContents(sc);const c=r.cloneRange();
   if(c.compareBoundaryPoints(Range.START_TO_START,sr)<0)c.setStart(sr.startContainer,sr.startOffset);if(c.compareBoundaryPoints(Range.END_TO_END,sr)>0)c.setEnd(sr.endContainer,sr.endOffset);
-  const pre=document.createRange();pre.selectNodeContents(sc);pre.setEnd(c.startContainer,c.startOffset);const a=pre.toString().length,b=a+c.toString().length;if(b>a)out.push({i:sc.id&&sc.id.startsWith('sxs')?+sc.id.slice(3):0,s:a,e:b,h:/^(KJV|TAM|NLT):/.test(cx.id)?hash(sc.textContent):undefined})});
- if(out.length){U.sel=out;U.selId=cx.id;U.selV=/^(KJV|TAM|NLT):/.test(cx.id)?selVerses(r,cx.id):null}});
+  const pre=document.createRange();pre.selectNodeContents(sc);pre.setEnd(c.startContainer,c.startOffset);const a=pre.toString().length,b=a+c.toString().length;if(b>a)out.push({i:sc.id&&sc.id.startsWith('sxs')?+sc.id.slice(3):0,s:a,e:b,h:/^(KJV|TAM|NLT|NIV):/.test(cx.id)?hash(sc.textContent):undefined})});
+ if(out.length){U.sel=out;U.selId=cx.id;U.selV=/^(KJV|TAM|NLT|NIV):/.test(cx.id)?selVerses(r,cx.id):null}});
 document.addEventListener('paste',e=>{if(!e.target.closest||!e.target.closest('.rte'))return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-sx]');if(!t)return;e.preventDefault();const[a,x,y,z]=t.dataset.sx.split(':');U.msg='';
  if(a==='fmt'){const c=document.execCommand.bind(document);if(x==='bold')c('bold');else if(x==='italic')c('italic');else if(x==='h2')c('formatBlock',false,'H2');else if(x==='p')c('formatBlock',false,'P');else if(x==='list')c('insertUnorderedList');else if(x==='clear')c('removeFormat');else if(x==='mark'){const s=String(getSelection());if(s)c('insertHTML',false,'<mark>'+esc(s)+'</mark>')}else if(x==='u')c('underline');else if(x==='imp'){const s=String(getSelection());if(s)c('insertHTML',false,'<b class="imp">'+esc(s)+'</b>')}return}
@@ -657,8 +679,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-sx]');if(!
  else if(a==='cmdef'){ST.cmp.on={...CMDEF}}
  else if(a==='cmdiff'){ST.cmp.diff=!ST.cmp.diff}
  else if(a==='esvsave'){const k=(($('#esvk')||{}).value||'').trim();if(!k)return toast('Paste your ESV API key first.');try{localStorage.setItem(ESVK,k)}catch(e){return toast('Could not store the key on this device.')}Object.keys(EC).forEach(q=>delete EC[q]);ST.cmp.on.ESV=1}
- else if(a==='absave'){const k=(($('#abk')||{}).value||'').trim();if(!k)return toast('Paste your API.Bible key first.');try{localStorage.setItem(ABK,k)}catch(e){return toast('Could not store the key on this device.')}AB_.list=undefined;Object.keys(AC).forEach(q=>delete AC[q])}
- else if(a==='abclear'){try{localStorage.removeItem(ABK)}catch(e){}AB_.list=undefined;Object.keys(AC).forEach(q=>delete AC[q])}
+ else if(a==='absave'){const k=(($('#abk')||{}).value||'').trim();if(!k)return toast('Paste your API.Bible key first.');try{localStorage.setItem(ABK,k)}catch(e){return toast('Could not store the key on this device.')}AB_.list=undefined;Object.keys(AC).forEach(q=>delete AC[q]);Object.keys(NV).forEach(q=>delete NV[q])}
+ else if(a==='abclear'){try{localStorage.removeItem(ABK)}catch(e){}AB_.list=undefined;Object.keys(AC).forEach(q=>delete AC[q]);[NV,NIVD,NVC].forEach(o=>Object.keys(o).forEach(q=>delete o[q]))}
  else if(a==='esvclear'){try{localStorage.removeItem(ESVK)}catch(e){}Object.keys(EC).forEach(q=>delete EC[q])}
  else if(a==='cmstep'){const C=ST.cmp,d=+x;let v=(d>0?C.e:C.v)+d,b=C.b,c=C.c;if(v<1){if(c>1){c--;v=cvc(b,c)}else if(b>0){b--;c=BIB[b][1];v=cvc(b,c)}else v=1}else if(v>cvc(b,c)){if(c<BIB[b][1]){c++;v=1}else if(b<BIB.length-1){b++;c=1;v=1}else v=cvc(b,c)}C.b=b;C.c=c;C.v=C.e=v}
  else if(a==='cmcopy'){const t=U.cmpTxt&&U.cmpTxt[x];if(t&&navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Copied.'),()=>toast('Could not copy.'));return}
@@ -668,7 +690,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-sx]');if(!
  else if(a==='bkall'){U.bkall=!U.bkall}
  else if(a==='gv'){const[b,c,v]=x.split('.').map(Number);ST.bk=b;ST.ch=c;ST.ver=U.gl==='TAM'?'TAM':'KJV';U.sub='read';U.nid=null;U.edit=null;U.flash=v;U.from=0}
  else if(a==='gn'){const[id,si]=x.split('~');U.nid=id;U.sub='notes';U.from='search';U.edit=null;save();go();setTimeout(()=>{const el=document.getElementById('sxs'+si);el&&el.scrollIntoView({block:'start'})},60);return}
- else if(a==='ref'){ST.bk=+x;ST.ch=+y;U.sub='read';U.nid=null;U.edit=null;if(+z>0){U.flash=+z;if(ST.ver!=='KJV'&&ST.ver!=='TAM')ST.ver='KJV'}else top=1}
+ else if(a==='ref'){ST.bk=+x;ST.ch=+y;U.sub='read';U.nid=null;U.edit=null;if(+z>0){U.flash=+z;if(ST.ver!=='KJV'&&ST.ver!=='TAM'&&ST.ver!=='NIV')ST.ver='KJV'}else top=1}
  else if(a==='newn'){U.edit=blank();top=1}
  else if(a==='soap'){U.sub='notes';U.nid=null;U.edit=soap(ref());top=1}
  else if(a==='newsoap'){U.edit=soap(ref());top=1}
@@ -695,7 +717,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-sx]');if(!
   if(x==='set'){const here=L.findIndex(m=>m.b===ST.bk&&m.c===ST.ch);if(here<0&&L.length>=50){toast('You can keep up to 50 bookmarks. Remove one first.');return}
    const u=undo(),m={b:ST.bk,c:ST.ch,v:bmTopVerse(),ver:ST.ver,ts:Date.now()};if(here>=0)L.splice(here,1);L.unshift(m);toast((here>=0?'Bookmark moved to ':'Bookmarked ')+bmRef(m)+'.',u)}
   else if(x==='clr'){const i=+y,m=L[i];if(!m)return;const u=undo();L.splice(i,1);toast('Removed bookmark '+bmRef(m)+'.',u)}
-  else if(x==='go'){const m=L[+y];if(!m)return;ST.bk=m.b;ST.ch=m.c;ST.ver=m.ver==='TAM'||m.ver==='NLT'?m.ver:'KJV';U.sub='read';U.nid=null;U.edit=null;U.flash=ST.ver==='NLT'?0:m.v;if(!U.flash)top=1}}
+  else if(x==='go'){const m=L[+y];if(!m)return;ST.bk=m.b;ST.ch=m.c;ST.ver=m.ver==='TAM'||m.ver==='NLT'||m.ver==='NIV'?m.ver:'KJV';U.sub='read';U.nid=null;U.edit=null;U.flash=ST.ver==='NLT'?0:m.v;if(!U.flash)top=1}}
  else if(a==='tvsort'){U.tvs=x}
  else if(a==='tvgo'){const e=tvBy(x);if(!e)return;ST.bk=e.b;ST.ch=e.c;ST.ver=e.ver;U.sub='read';U.nid=null;U.edit=null;U.flash=e.ver==='NLT'?0:e.v;top=1}
  else if(a==='tvcp'){const e=tvBy(x);if(e)copyTxt(tvLine(e));return}
@@ -706,5 +728,5 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-sx]');if(!
  save();go();if(top)scrollTo({top:0})});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='sxi'){const fl=[...(t.files||[])];if(fl.length)importDocs(fl);t.value='';return}if(t.id==='cmref'){ST.cmp.ref=t.value;save();go();return}if(/^cm[bcve]$/.test(t.id)){const C=ST.cmp;if(t.id==='cmb'){C.b=+t.value;C.c=1;C.v=C.e=1}else if(t.id==='cmc'){C.c=+t.value;C.v=C.e=1}else if(t.id==='cmv'){C.v=+t.value;if(C.e<C.v)C.e=C.v}else C.e=Math.max(+t.value,C.v);save();go();return}if(t.id==='sxb'){ST.bk=+t.value;ST.ch=1;save();go()}else if(t.id==='sxc'){ST.ch=+t.value;save();go()}});
 document.addEventListener('input',e=>{if(e.target.id==='tvq'){U.tvq=e.target.value;const q=U.tvq.trim().toLowerCase();let n=0;document.querySelectorAll('.tvc').forEach(c=>{const m=!q||c.dataset.tq.includes(q);c.hidden=!m;if(m)n++});const z=document.querySelector('.tvnone');if(z)z.hidden=n>0;return}if(e.target.id==='sxg'){U.gq=e.target.value;SQ.n=80;clearTimeout(SQ.t);SQ.t=setTimeout(()=>{const r=document.getElementById('sxr');if(r)r.innerHTML=srRes()},220);return}if(e.target.id!=='sxq')return;U.tq=e.target.value;const q=U.tq.toLowerCase();document.querySelectorAll('.nc[data-nid]').forEach(b=>{const n=getN(b.dataset.nid);b.hidden=!!n&&!vis(n,q)})});
-window.STUDYX={ST,U,qOpenCount,kjv:()=>{load();return KJV||null},tam:()=>{loadT();return TAM||null}};
+window.STUDYX={ST,U,qOpenCount,kjv:()=>{load();return KJV||null},tam:()=>{loadT();return TAM||null},vdata,vcount,texts:verTexts};
 })();
