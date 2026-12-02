@@ -68,7 +68,7 @@ function addGuide(v){
 /* ---- panel ---- */
 function parts(){const v=$('#view'),o=[],q=s=>v&&v.querySelector('.rd '+s),g=q('.rguide'),p=q('.nmlist');
  [['explain','Explain','.exp'],['chap','Chapter','.chintro'],['abook','About the book','.bkabout']].forEach(([k,l,s])=>{const e=q(s);if(e)o.push([k,l,e])});
- if(g)o.push(['guide','How to read',g]);if(p){const n=p.querySelector('.nmtag');{const w=document.createElement('div');w.innerHTML='<button type="button" class="g s cgtree" data-hub="s:fam">\u{1F333} See their family tree</button>';w.appendChild(p.cloneNode(true));o.push(['people','People and places'+(n?' ('+n.textContent+')':''),w])}}
+ if(g)o.push(['guide','How to read',g]);if(p){const n=p.querySelector('.nmtag');o.push(['people','People and places'+(n?' ('+n.textContent+')':''),p])}
  if(window.KW)o.push(['kw','Key words'+(KW.count()?' ('+KW.count()+')':''),KW.panel()]);
  o.push(['explore','Explore',explore()]);return o}
 function explore(){const d=document.createElement('div'),c=cur();d.className='cgex';
