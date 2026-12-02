@@ -25,9 +25,26 @@ const load=()=>{if(busy)return;busy=1;
 const cl={};
 const chap=b=>{const d=(window.CHAPINFO||{})[b];if(d||cl[b]===2)return d;if(!cl[b]){cl[b]=1;const s=document.createElement('script');s.src='ch-'+String(b).padStart(2,'0')+'.js';s.onload=()=>{cl[b]=(window.CHAPINFO||{})[b]?3:2;redraw()};s.onerror=()=>{cl[b]=2;redraw()};document.head.appendChild(s)}return null};
 const vt=(b,c,v)=>{const ch=KJ[b]&&KJ[b].chapters[c-1];return ch&&ch[v-1]||''};
+/* The Bible version chosen in Study (KJV, NIV, NKJV, NLT, GNT or Tamil) decides which words are SHOWN. vt() stays the KJV, because names, key words and the other word-level help are matched against it. */
+const X=()=>window.STUDYX,dver=()=>{const x=X();return x&&x.ST&&x.ST.ver||'KJV'};
+let warm=0;
+const dtArr=(b,c)=>{const x=X(),v=dver();if(!x||v==='KJV')return null;let a=x.texts?x.texts(v,b,c):null;if(a)return a;if(x.vget&&warm<14){warm++;a=x.vget(v,b,c,redraw)}return Array.isArray(a)?a:null};
+const dt=(b,c,v)=>{const a=dtArr(b,c),t=a&&a[v-1];return t||vt(b,c,v)};
+const tamC=()=>dver()==='TAM'?' tam':'';
+const VNAME={KJV:'KJV',NIV:'NIV',NKJV:'NKJV',NLT:'NLT',GNT:'GNT',TAM:'Tamil'};
+const vbar=(b,c)=>{const x=X();if(!x||!x.VERS)return '';const v=dver();let note='';
+ const keyBox=m=>`<p class="dp-m">${m}</p><div class="dsx-key"><input id="abk" class="srch" type="password" autocomplete="off" placeholder="API.Bible key"><button class="s" data-sx="absave">Save key</button><a class="btn g s" href="https://api.bible/sign-up" target="_blank" rel="noopener">Get a key \u2197</a></div>`;
+ if(v!=='KJV'){const a=x.vget(v,b,c,redraw),n=VNAME[v];
+  if(Array.isArray(a)){const cr=x.credit?x.credit(v,b,c):'';if(cr)note=`<p class="dsx-cr">${esc(cr)}</p>`}
+  else if(a==='load')note=`<p class="dp-m">Loading the ${n}\u2026 the KJV shows until it arrives.</p>`;
+  else if(a==='nokey')note=keyBox(`The ${n} is licensed, so it comes through your own API.Bible key. Paste it once; it stays on this device. Until then the KJV is shown.`);
+  else if(a==='key')note=keyBox('API.Bible did not accept this key. Check it and save again. The KJV is shown meanwhile.');
+  else if(a==='na')note=`<p class="dp-m">Your API.Bible account does not include the ${n}. Add it in the API.Bible dashboard. The KJV is shown meanwhile.</p>`;
+  else note=`<p class="dp-m">The ${n} is unavailable right now (it needs internet). The KJV is shown meanwhile.</p>`}
+ return `<div class="dsx-ver"><span class="dsx-vl">Bible version</span><div class="dsx-sf" role="group" aria-label="Bible version">${x.VERS.map(([k,l])=>`<button data-dp="ver:${k}" aria-pressed="${k===v}" class="${k===v?'on':''}">${l}</button>`).join('')}</div>${note}</div>`};
 const nm=(b,c,v,v2)=>`${BIB[b][0]} ${c}:${v}${v2&&v2!==v?'\u2013'+v2:''}`;
 const tok=t=>{const p=t.split('.'),b=+p[0],c=+p[1],r=String(p[2]).split('-'),v=+r[0],v2=r[1]?+r[1]:0;return{b,c,v,v2,k:t}};
-const tx=o=>{let s=[];for(let i=o.v;i<=(o.v2||o.v)&&i<o.v+3;i++)s.push(vt(o.b,o.c,i));return s.join(' ')};
+const tx=o=>{let s=[];for(let i=o.v;i<=(o.v2||o.v)&&i<o.v+3;i++)s.push(dt(o.b,o.c,i));return s.join(' ')};
 const chips=(a,pin)=>a&&a.length?a.map(x=>{const m=pin&&window.modernName?modernName(x):'';return `<span class="dp-chip${pin?' pl':''}">${pin?PIN+' ':''}${esc(x)}${m?` \u2192 <b>${esc(m)}</b>`:''}</span>`}).join(''):'';
 const chapEvents=(b,c)=>{const m=CEI&&CEI.get(b+'.'+c);if(!m)return[];return[...m].sort((a,z)=>a[1]-z[1]||a[0]-z[0]).map(([i,v])=>({i,v,o:EV.e[i]}))};
 const same=(a,b)=>{a=a.toLowerCase();b=b.toLowerCase();return a===b||(a.length>2&&b.includes(a))||(b.length>2&&a.includes(b))};
@@ -66,7 +83,7 @@ function tVerses(b,c,nv,evs,two){
  for(let v=1;v<=nv;v++){
   const ek=EV&&EV.v[b+'.'+c+'.'+v],ev=ek?EV.e[ek[0]]:null,starts=ev&&ev.r[0][0]===b&&ev.r[0][1]===c&&ev.r[0][2]===v,sel=ST.vo&&ST.v===v;
   if(starts)h+=`<div class="dsx-evh"><b>${esc(ev.t)}</b>${when(ev)?'<em>'+when(ev)+'</em>':''}</div>`;
-  h+=`<div class="dsx-vr${sel?' on':''}"><button class="dsx-vb" data-dp="vs:${v}" aria-expanded="${sel?'true':'false'}"><span class="dsx-vn">${v}</span><span class="dsx-vt">${esc(vt(b,c,v))}</span></button>${sel&&!two?vDetail(b,c,v,nv,ev,ek):''}</div>`}
+  h+=`<div class="dsx-vr${sel?' on':''}"><button class="dsx-vb" data-dp="vs:${v}" aria-expanded="${sel?'true':'false'}"><span class="dsx-vn">${v}</span><span class="dsx-vt${tamC()}">${esc(dt(b,c,v))}</span></button>${sel&&!two?vDetail(b,c,v,nv,ev,ek):''}</div>`}
  return `<section class="card dsx-c dsx-read"><div class="dsx-tip"><p class="dp-m">Tap any verse to see what is happening, who and where, and the verses it connects to.</p>${two?layBtns():''}</div>${h}</section>`}
 
 const mhl={};
@@ -91,7 +108,7 @@ const vMap=(b,c,v)=>{
  return `<div class="dsx-blk bk-map"><h5>Where in the world</h5><button class="vmap" data-dp="cmap" aria-label="Open the map of this chapter"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(pts.map(p=>p.n).join(', '))}"><rect width="${W}" height="${H}" rx="12" fill="#E3EBF7"/>${grid}${hull}${dots}</svg><span>Positions are to scale. Tap to open the map.</span></button></div>`};
 function vDetail(b,c,v,nv,ev,ek){
  const nt=notes()[b+'.'+c+'.'+v]||'';
- const X=window.VDX&&KJ?VDX.html({b,c,v,nv,vt,ev,ek,EV,KJ,WB,evs:chapEvents(b,c),cc:((window.CHAPINFO||{})[b]||[])[c-1],bi:(window.BOOKINFO||[])[b],redraw}):null,XL=XR&&XR[b+'.'+c+'.'+v]?XR[b+'.'+c+'.'+v].split(' ').map(tok):[];
+ const X=window.VDX&&KJ?VDX.html({b,c,v,nv,vt,dt,ev,ek,EV,KJ,WB,evs:chapEvents(b,c),cc:((window.CHAPINFO||{})[b]||[])[c-1],bi:(window.BOOKINFO||[])[b],redraw}):null,XL=XR&&XR[b+'.'+c+'.'+v]?XR[b+'.'+c+'.'+v].split(' ').map(tok):[];
  const what=ev?`<p class="dsx-big"><b>${esc(ev.t)}</b></p><p class="dp-m">${when(ev)}</p>${ev.who&&ev.who.length?`<div class="dsx-row"><small>Who</small>${chips(ev.who)}</div>`:''}${ev.at&&ev.at.length?`<div class="dsx-row"><small>Where</small>${chips(ev.at,1)}</div>`:''}
   <p class="dp-m">This event runs from ${esc(nm(ev.r[0][0],ev.r[0][1],ev.r[0][2],0))} to ${esc(nm(ev.r[1][0],ev.r[1][1],ev.r[1][2],0))}.</p>${ev.at&&ev.at.length?`<button class="dsx-lk" data-atle="${ek[0]}">${PIN} Show this event on the map</button>`:''}`
   :'<p>No single event is recorded for this verse.</p>';
@@ -130,7 +147,7 @@ function tSide(b,c,nv,cc,evs){
    xl=F.lk&&XR&&XR[key]?XR[key].split(' ').length:0;
   if(starts)h+=`<div class="dsx-evh"><b>${esc(ev.t)}</b>${when(ev)?'<em>'+when(ev)+'</em>':''}</div>`;
   const note=(plain?`<p class="sn-pl"><small>In plain words</small>${esc(plain)}</p>`:'')+(pe.length?`<div class="sn-row"><small>People</small>${chips(pe)}</div>`:'')+(at.length?`<div class="sn-row"><small>Places</small>${chips(at,1)}</div>`:'')+(xl?`<button class="sn-lk" data-dp="tov:${v}">${xl} connected verse${xl===1?'':'s'}</button>`:'');
-  h+=`<div class="dsx-sr${sel?' on':''}"><button class="dsx-vb" data-dp="vs:${v}" aria-expanded="${sel?'true':'false'}"><span class="dsx-vn">${v}</span><span class="dsx-vt">${esc(t)}</span></button><div class="dsx-sn${note?'':' empty'}">${note}</div>${sel?`<div class="dsx-sd">${vDetail(b,c,v,nv,ev,ek)}</div>`:''}</div>`}
+  h+=`<div class="dsx-sr${sel?' on':''}"><button class="dsx-vb" data-dp="vs:${v}" aria-expanded="${sel?'true':'false'}"><span class="dsx-vn">${v}</span><span class="dsx-vt${tamC()}">${esc(dt(b,c,v))}</span></button><div class="dsx-sn${note?'':' empty'}">${note}</div>${sel?`<div class="dsx-sd">${vDetail(b,c,v,nv,ev,ek)}</div>`:''}</div>`}
  return `<section class="card dsx-c dsx-read dsx-sbsc"><div class="dsx-tip"><div class="dsx-sf" role="group" aria-label="What to show beside each verse">${fl.map(([k,l])=>`<button data-dp="sf:${k}" aria-pressed="${F[k]?'true':'false'}" class="${F[k]?'on':''}">${l}</button>`).join('')}</div>${layBtns()}</div>${h}</section>`}
 
 const ERAS=['Creation','Patriarchs','Exodus','Kings','Exile','Return','Jesus','Church'];
@@ -160,7 +177,7 @@ function tGlance(b,c,nv,cc,why,bi,evs,state){
  const ws=why?String(why).split(/(?<=[.!?])\s+/).filter(Boolean).slice(0,2).join(' '):'';
  const sec=(t,x)=>x?`<section class="card dsx-c"><h4 class="gl-h">${t}</h4>${x}</section>`:'';
  const kv=keyVerse(b,c,nv,cc),th=themesOf(cc,why),read=typeof rcv==='function'&&rcv(b,c-1);
- const kvh=kv?`<button class="gl-kv" data-dp="tov:${kv}" aria-label="Open ${esc(nm(b,c,kv))}"><small>Key verse \u00B7 ${esc(nm(b,c,kv))}</small><q>${esc(cutS(vt(b,c,kv),230))}</q><em>The verse that best matches the chapter summary</em></button>`:'';
+ const kvh=kv?`<button class="gl-kv" data-dp="tov:${kv}" aria-label="Open ${esc(nm(b,c,kv))}"><small>Key verse \u00B7 ${esc(nm(b,c,kv))}</small><q>${esc(cutS(dt(b,c,kv),230))}</q><em>The verse that best matches the chapter summary</em></button>`:'';
  const thh=th.length?`<div class="gl-th" aria-label="Themes">${th.map((t,i)=>`<span style="background:${TCOL[i%4][0]};color:${TCOL[i%4][1]}">${esc(t)}</span>`).join('')}</div>`:'';
  return `<section class="card dsx-c"><h3 class="dsx-h">Chapter at a glance</h3>${lead}</section>`
   +sec('Where this sits in the Bible story',`<div class="gl-eras">${ERAS.map((n,i)=>`<span class="${i===ei?'on':''}">${n}</span>`).join('')}</div><p class="gl-here">You are here: ${esc(ERAS[ei])}${yr?' \u2022 '+esc(yr):''}</p>${ctxHtml(b,c)}`)
@@ -196,7 +213,7 @@ function tPlaces(b,c,evs){
 function tLinks(b,c,nv){
  let rows='',tot=0,vs=0;
  for(let v=1;v<=nv;v++){const L=XR&&XR[b+'.'+c+'.'+v];if(!L)continue;const A=L.split(' ').map(tok);vs++;tot+=A.length;
-  rows+=`<details class="dsx-ld"><summary><span class="dsx-vn">${v}</span><span class="dsx-lt">${esc(vt(b,c,v))}</span><em>${A.length}</em></summary><div class="dsx-lb">${A.slice(0,8).map(o=>`<button class="dp-x" data-dp="go:${o.k}"><b>${esc(nm(o.b,o.c,o.v,o.v2))}</b><span>${esc(tx(o))}</span></button>`).join('')}${A.length>8?`<p class="dp-m">${A.length-8} more are shown when you open the verse in Verse by verse.</p>`:''}<button class="dsx-lk" data-dp="tov:${v}">Open this verse</button></div></details>`}
+  rows+=`<details class="dsx-ld"><summary><span class="dsx-vn">${v}</span><span class="dsx-lt${tamC()}">${esc(dt(b,c,v))}</span><em>${A.length}</em></summary><div class="dsx-lb">${A.slice(0,8).map(o=>`<button class="dp-x" data-dp="go:${o.k}"><b>${esc(nm(o.b,o.c,o.v,o.v2))}</b><span>${esc(tx(o))}</span></button>`).join('')}${A.length>8?`<p class="dp-m">${A.length-8} more are shown when you open the verse in Verse by verse.</p>`:''}<button class="dsx-lk" data-dp="tov:${v}">Open this verse</button></div></details>`}
  return `<section class="card dsx-c"><h3 class="dsx-h"><i>\u25CF</i>How this chapter connects to the rest of the Bible</h3>${vs?`<p class="dp-m">${vs} verse${vs===1?'':'s'} here link to ${tot} other passages. Open a verse to follow the links.</p>${rows}`:'<p class="dp-m">No connected verses are recorded for this chapter.</p>'}</section>`}
 
 function tTime(b,c,evs){
@@ -242,12 +259,12 @@ function tMind(b,c,nv,cc,evs,bi){
  const bookMap=bi?MM.render(BIB[b][0],[{t:'Author',l:[{t:bi[0]}]},{t:'Written',l:[{t:bi[1]}]},{t:'Type',l:[{t:bi[2]}]},{t:'Setting',l:[{t:bi[3]}]},{t:'Big idea',l:[{t:bi[4]}]},{t:'Key verse',l:[{t:bi[5]}]}]):'';
  const h=(t)=>`<h3 class="dsx-h"><i>\u25CF</i>${t}</h3>`;
  return `<section class="card dsx-c">${h('Mind map of '+esc(BIB[b][0])+' '+c)}${chapMap}<p class="dp-m">Tap an event, place or connected verse to open it.</p></section>
- <section class="card dsx-c">${h('Mind map of one verse')}<div class="dp-row"><select data-mmv aria-label="Verse">${Array.from({length:nv},(_,i)=>`<option value="${i+1}"${i+1===v?' selected':''}>Verse ${i+1}</option>`).join('')}</select></div><p class="dp-m" style="margin-top:0">${esc(txt)}</p>${verseMap}</section>
+ <section class="card dsx-c">${h('Mind map of one verse')}<div class="dp-row"><select data-mmv aria-label="Verse">${Array.from({length:nv},(_,i)=>`<option value="${i+1}"${i+1===v?' selected':''}>Verse ${i+1}</option>`).join('')}</select></div><p class="dp-m${tamC()}" style="margin-top:0">${esc(dt(b,c,v))}</p>${verseMap}</section>
  ${bookMap?`<section class="card dsx-c">${h('Mind map of '+esc(BIB[b][0]))}${bookMap}</section>`:''}`}
 
 /* ---------- main view ---------- */
 views.deep=()=>{
- load();
+ load();warm=0;
  if(KJ===false)return `<div class="card"><p>The Bible text could not be loaded. Check your connection and reopen this tab.</p></div>`;
  if(!KJ)return `<div class="card"><p class="dp-m">Loading the Bible and study data\u2026</p></div>`;
  ST.b=Math.min(Math.max(0,ST.b|0),BIB.length-1);const nc=BIB[ST.b][1];ST.c=Math.min(Math.max(1,ST.c|0),nc);
@@ -265,7 +282,7 @@ views.deep=()=>{
   <div class="dsx-pick"><select data-dp="b" aria-label="Book">${BIB.map((x,i)=>`<option value="${i}"${i===b?' selected':''}>${esc(x[0])}</option>`).join('')}</select><select data-dp="c" aria-label="Chapter">${opts(nc,c,x=>'Chapter '+x)}</select></div>
   <div class="dsx-nav"><button data-dp="pc"${first?' disabled':''}>\u2039 Previous chapter</button><button data-dp="nc"${last?' disabled':''}>Next chapter \u203A</button></div>
   <div class="dsx-stats">${stat(nv,'Verses')}${stat(evs.length,'Events')}${stat(people,'People')}${stat(at.size,'Places')}</div></div>
-  <div class="dsx-tabs" role="tablist">${TABS.map(([k,l])=>`<button role="tab" class="${k===ST.t?'on':''}" aria-selected="${k===ST.t}" data-dp="tab:${k}">${l}</button>`).join('')}</div>`;
+  <div class="dsx-tabs" role="tablist">${TABS.map(([k,l])=>`<button role="tab" class="${k===ST.t?'on':''}" aria-selected="${k===ST.t}" data-dp="tab:${k}">${l}</button>`).join('')}</div>${ST.t==='verses'||ST.t==='links'||ST.t==='mind'?vbar(b,c):''}`;
  const two=wide()&&ST.t==='verses';
  let body='';
  switch(ST.t){
@@ -295,6 +312,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(a==='pc')stepChap(-1);else if(a==='nc')stepChap(1);
  else if(a==='vp')stepVerse(-1);else if(a==='vn')stepVerse(1);
  else if(a==='xall'){ST.xall=ST.xall?0:1;save();render()}
+ else if(a.startsWith('ver:')){const x=X();if(x&&x.setVer){x.setVer(a.slice(4));save();render()}}
  else if(a==='cmap'){window.ATL&&ATL.chapter(ST.b,ST.c)}
  else if(a==='read'){window.NM&&NM.cfg&&NM.cfg.go&&NM.cfg.go(ST.b,ST.c,ST.v)}
  else if(a==='mread'){if(typeof rcs==='function'){rcs(ST.b,ST.c-1,1);save();render()}}

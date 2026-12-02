@@ -25,7 +25,7 @@ const clean=n=>String(n).replace(/\s*\([^)]*\)/g,'').trim();
 function build(bk,ch){
  const {e:EV,x:XR,k:KJ}=DATA,nm=BIB[bk][0],tot=BIB[bk][1],kind=gen(bk),
   ci=((window.CHAPINFO||{})[bk]||[])[ch-1],why=window.CHAPWHY&&window.CHAPWHY[bk]&&window.CHAPWHY[bk][ch],bi=(window.BOOKINFO||[])[bk],
-  vers=KJ&&KJ[bk]&&KJ[bk].chapters[ch-1]?KJ[bk].chapters[ch-1]:null,nv=vers?vers.length:0;
+  vers=KJ&&KJ[bk]&&KJ[bk].chapters[ch-1]?KJ[bk].chapters[ch-1]:null,alt=(()=>{const x=window.STUDYX;if(!x||!x.vget||x.ST.ver==='KJV')return null;const a=x.vget(x.ST.ver,bk,ch,null);return Array.isArray(a)?a:null})(),nv=vers?vers.length:0;
  const vlabel=(a,b)=>a===b?'v. '+a:'vv. '+a+'\u2013'+b,_l=0;
  // 1) flow of the chapter: runs of verses that belong to the same event
  let runs=[],people=new Set(),places=new Set();
@@ -66,7 +66,7 @@ function build(bk,ch){
  // render
  const bar=runs.length?`<div class="cvbar" role="list">${(()=>{let h='',pos=1;runs.forEach((r,i)=>{if(r.a>pos)h+=`<span class="gap" style="flex-grow:${r.a-pos}"></span>`;h+=`<a href="#" role="listitem" data-sx="ref:${bk}:${ch}" style="flex-grow:${r.b-r.a+1};background:${PAL[i%6]}" title="${esc(r.t)} (${vlabel(r.a,r.b)})"></a>`;pos=r.b+1});if(pos<=nv)h+=`<span class="gap" style="flex-grow:${nv-pos+1}"></span>`;return h})()}</div>
   <ul class="cvleg">${runs.map((r,i)=>`<li><i style="background:${PAL[i%6]}"></i><b>${esc(r.t)}</b><span>${vlabel(r.a,r.b)}</span></li>`).join('')}</ul>`:'';
- const kvh=kv.length&&vers?kv.map(([v])=>{const t=vers[v-1]||'';return `<blockquote><b>${esc(nm)} ${ch}:${v}</b> ${esc(t.length>190?t.slice(0,189).replace(/\s+\S*$/,'')+'\u2026':t)}</blockquote>`}).join(''):'';
+ const kvh=kv.length&&vers?kv.map(([v])=>{const t=(alt&&alt[v-1])||vers[v-1]||'';return `<blockquote><b>${esc(nm)} ${ch}:${v}</b> ${esc(t.length>190?t.slice(0,189).replace(/\s+\S*$/,'')+'\u2026':t)}</blockquote>`}).join(''):'';
  let steps='';if(!runs.length&&ci){const ss=String(ci[0]).replace(/\s+/g,' ').match(/[^.!?]+(?:[.!?]+["\u201d')]*|$)/g)||[];const L=ss.map(x=>x.trim()).filter(x=>x.length>12);
   if(L.length>=2)steps='<ol class="cvsteps">'+L.map(x=>`<li>${esc(x)}</li>`).join('')+'</ol>'}
  const chip=(a,k)=>a.map(x=>`<span class="cvchip ${k}">${esc(x)}</span>`).join('');

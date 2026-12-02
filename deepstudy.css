@@ -149,3 +149,10 @@
 .gl-act button{padding:11px 20px;border-radius:99px;font:600 13.5px Inter,sans-serif;cursor:pointer;box-shadow:none}
 .gl-b1{background:var(--lx-night,#0F1533);color:#fff;border:0}.gl-b1:hover{background:#1D2757}
 .gl-b2{background:#fff;color:var(--ink);border:1px solid var(--line)}.gl-b2:hover{border-color:var(--gold,#B8913F)}.gl-b2.done{background:#E5F4EC;color:#1F7A4D;border-color:#bfe3c8}
+/* Bible version switcher (Deep Study) */
+.dsx-ver{margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.dsx-vl{font:600 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.dsx-ver .dp-m{flex:1 0 100%;margin:2px 0 0}
+.dsx-key{flex:1 0 100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dsx-key .srch{flex:1 1 180px;min-width:0}
+.dsx-cr{flex:1 0 100%;margin:2px 0 0;font:400 11px/1.45 Inter,sans-serif;color:var(--mute)}
+.parkey{display:flex;gap:8px;flex-wrap:wrap}.parkey .srch{flex:1 1 180px;min-width:0}

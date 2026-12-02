@@ -43,17 +43,24 @@ function renderNow(){try{render()}catch(e){}}
 // ---- the view ----
 function view(){const x=X(),p=P(),S=SETS();if(!x)return'';
  const K=x.kjv();if(!K)return'<div class="card"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
- if(p.ver==='TAM'&&!x.tam())return'<div class="card"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
- const lens=(b,c)=>(K[b].chapters[c-1]||[]).length,TM=p.ver==='TAM'?x.tam():null,text=(b,c,v)=>((TM||K)[b].chapters[c-1]||[])[v-1];
+ const V=x.ST.ver||'KJV';if(V==='TAM'&&!x.tam())return'<div class="card"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
+ const lens=(b,c)=>(K[b].chapters[c-1]||[]).length,TM=V==='TAM'?x.tam():null;let text=(b,c,v)=>((TM||K)[b].chapters[c-1]||[])[v-1];
  const groups=GROUPS(),idxs=S.map((s,i)=>i).filter(i=>p.g==='all'||S[i][0]===p.g);if(!idxs.length)return'<div class="card"><p class="mute">No parallel passages found.</p></div>';
  if(!idxs.includes(p.i))p.i=idxs[0];
  const set=S[p.i],pos=idxs.indexOf(p.i),here=chapOf(),inCh=setsIn(here.b,here.c);
- const cols=set[2].split('|').map(r=>{const pr=parseRef(r,lens);return pr?Object.assign({p:pr},buildCol(pr,text)):null}).filter(Boolean);
+ // NIV, NKJV, NLT and GNT: load every chapter this set touches, then compare in that version
+ let vmsg='',credit='';const VN=V==='TAM'?'Tamil':V,keyBox=m=>`<p class="mute">${m}</p><div class="parkey"><input id="abk" class="srch" type="password" autocomplete="off" placeholder="API.Bible key"><button class="s" data-sx="absave">Save key</button></div>`;
+ if(V!=='KJV'&&V!=='TAM'&&x.vget){const need=new Map(),got={};set[2].split('|').forEach(r=>{const pr=parseRef(r,lens);if(pr)pr.segs.forEach(sg=>need.set(pr.b+':'+sg.c,[pr.b,sg.c]))});let ld=0,bad='';
+  need.forEach(([b,c])=>{const a=x.vget(V,b,c,renderNow);if(Array.isArray(a))got[b+':'+c]=a;else if(a==='load')ld=1;else bad=bad||a});
+  if(bad)vmsg=bad==='nokey'?keyBox(`The ${VN} is licensed, so it comes through your own API.Bible key. Paste it once; it stays on this device.`):bad==='key'?keyBox('API.Bible did not accept this key. Check it and save again.'):bad==='na'?`<p class="mute">Your API.Bible account does not include the ${VN}.</p>`:`<p class="mute">The ${VN} is unavailable right now (it needs internet).</p>`;
+  else if(ld)vmsg='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+  else{text=(b,c,v)=>(got[b+':'+c]||[])[v-1];const f=[...need.values()][0];credit=x.credit?x.credit(V,f[0],f[1]):''}}
+ const cols=vmsg?[]:set[2].split('|').map(r=>{const pr=parseRef(r,lens);return pr?Object.assign({p:pr},buildCol(pr,text)):null}).filter(Boolean);
  compare(cols);const N=cols.length,fs=Math.max(15,Math.round((x.ST.fs||21)*0.8));
  const sel=`<optgroup label="">${''}</optgroup>`;
  const opts=(p.g==='all'?groups:[p.g]).map(g=>`<optgroup label="${esc(g)}">${idxs.filter(i=>S[i][0]===g).map(i=>`<option value="${i}"${i===p.i?' selected':''}>${esc(S[i][1])} \u2014 ${esc(S[i][2].split('|').map(r=>r.replace(/-.*$/,'').replace(/ \d+:\d+.*$/,'')).filter((v,k,a)=>a.indexOf(v)===k).join(', '))}</option>`).join('')}</optgroup>`).join('');
  const card=c=>{const first=c.p.segs[0],lb=c.p.label;const body=c.items.map(it=>it.sup!==undefined?`<sup class="parn">${it.sup}</sup>`:it.t!==undefined?esc(it.t):`<span class="pw ${it.f}">${esc(it.w)}</span>`).join('');
-  return `<article class="card parc"><div class="parch"><div><b>${esc(lb)}</b><span class="mute small parmeta">${c.nw} words \u00B7 ${c.shared}% shared</span></div><button class="g s" data-sx="ref:${c.p.b}:${first.c}:${first.v1}" title="Open this passage in the reader">Open</button></div><div class="partext${p.diff?' dif':''}${p.ver==='TAM'?' tam':''}" style="font-size:${fs}px">${body}</div></article>`};
+  return `<article class="card parc"><div class="parch"><div><b>${esc(lb)}</b><span class="mute small parmeta">${c.nw} words \u00B7 ${c.shared}% shared</span></div><button class="g s" data-sx="ref:${c.p.b}:${first.c}:${first.v1}" title="Open this passage in the reader">Open</button></div><div class="partext${p.diff?' dif':''}${V==='TAM'?' tam':''}" style="font-size:${fs}px">${body}</div></article>`};
  const leg=N>2?'<span class="pw a">In every passage</span><span class="pw s">In some passages</span><span class="pw n">Only in this passage</span>':'<span class="pw a">Shared</span><span class="pw n">Only in this passage</span>';
  return `<div class="card parsel"><h2 class="parh">Parallel passages</h2><p class="mute small">The same story or text in more than one place, side by side. Words that are only in one passage are highlighted.</p>
 <div class="parrow"><label class="parlbl">Group<select id="parg" aria-label="Group"><option value="all">All (${S.length})</option>${groups.map(g=>`<option value="${esc(g)}"${p.g===g?' selected':''}>${esc(g)} (${S.filter(s=>s[0]===g).length})</option>`).join('')}</select></label>
@@ -61,15 +68,15 @@ function view(){const x=X(),p=P(),S=SETS();if(!x)return'';
 <div class="parrow"><input id="parq" class="srch" type="search" placeholder="Search a title or book, e.g. temple, Peter, Mark 4" autocomplete="off" aria-label="Search parallel passages"></div><div id="parres" class="parres" hidden></div>
 ${inCh.length?`<div class="parhere"><span class="mute small">In ${esc(BIBN[here.b])} ${here.c}</span>${inCh.map(i=>`<button class="g s${i===p.i?' on':''}" data-par="go:${i}">${esc(S[i][1])}</button>`).join('')}</div>`:''}
 <div class="parnav"><button class="g s" data-par="prev"${pos<=0?' disabled':''}>\u2039 Previous</button><span class="mute small">${pos+1} of ${idxs.length}</span><button class="g s" data-par="next"${pos>=idxs.length-1?' disabled':''}>Next \u203A</button></div>
-<div class="parctl"><div class="rtools" role="group" aria-label="Language"><button class="g s${p.ver!=='TAM'?' on':''}" data-par="ver:KJV">KJV</button><button class="g s${p.ver==='TAM'?' on':''}" data-par="ver:TAM">\u0BA4\u0BAE\u0BBF\u0BB4\u0BCD</button></div>
+<div class="parctl"><div class="rtools" role="group" aria-label="Bible version">${(x.VERS||[['KJV','KJV'],['TAM','\u0BA4\u0BAE\u0BBF\u0BB4\u0BCD']]).map(([k,l])=>`<button class="g s${k===V?' on':''}" data-par="ver:${k}">${l}</button>`).join('')}</div>
 <button class="df-tog${p.diff?' on':''}" data-par="diff" aria-pressed="${!!p.diff}"><span class="df-sw" aria-hidden="true"></span>Show only differences</button></div><div class="parleg">${leg}</div></div>
-<h2 class="ref parttl"><span class="mute small">${esc(set[0])}</span> ${esc(set[1])}</h2><div class="pargrid pc${N}">${cols.map(card).join('')}</div>`}
+<h2 class="ref parttl"><span class="mute small">${esc(set[0])}</span> ${esc(set[1])}</h2>${vmsg?`<div class="card">${vmsg}</div>`:`<div class="pargrid pc${N}">${cols.map(card).join('')}</div>`}${credit?`<p class="mute small">${esc(credit)}</p>`:''}`}
 // ---- actions ----
 function move(d){const S=SETS(),p=P(),idxs=S.map((s,i)=>i).filter(i=>p.g==='all'||S[i][0]===p.g),k=idxs.indexOf(p.i)+d;if(k>=0&&k<idxs.length){p.i=idxs[k];persist();renderNow();scrollTo({top:0})}}
 function focus(b,c){const p=P(),hit=setsIn(b,c);if(hit.length){p.g='all';if(!hit.includes(p.i))p.i=hit[0];persist()}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-par]');if(!t)return;const a=t.dataset.par,p=P();
  if(a==='prev')return move(-1);if(a==='next')return move(1);
- if(a==='diff'){p.diff=p.diff?0:1}else if(a.startsWith('ver:')){p.ver=a.slice(4)==='TAM'?'TAM':'KJV'}else if(a.startsWith('go:')){p.i=+a.slice(3);p.g='all'}else return;
+ if(a==='diff'){p.diff=p.diff?0:1}else if(a.startsWith('ver:')){const q=X();if(q&&q.setVer)q.setVer(a.slice(4))}else if(a.startsWith('go:')){p.i=+a.slice(3);p.g='all'}else return;
  persist();renderNow()});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='parg'){const p=P();p.g=t.value;persist();renderNow()}else if(t.id==='pari'){const p=P();p.i=+t.value;persist();renderNow();scrollTo({top:0})}});
 document.addEventListener('input',e=>{if(e.target.id!=='parq')return;const q=e.target.value.trim().toLowerCase(),box=document.getElementById('parres');if(!box)return;if(!q){box.hidden=true;box.innerHTML='';return}

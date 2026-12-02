@@ -168,7 +168,7 @@ const comm=(b,c,v,t)=>{const bh=slug(b,'_'),bs=slug(b,'-'),ot=b<39,bk=BIB[b][0];
  return `<p class="dp-m">Tap a name to read that commentary on ${esc(bk)} ${c} (opens in your browser).</p><div class="vdx-cm"><div class="vdx-cmv"><b>This verse, all commentaries</b>${A('https://biblehub.com/commentaries/'+bh+'/'+c+'-'+v+'.htm','BibleHub')}${A('https://studylight.org/commentary/'+bs+'/'+c+'-'+v+'.html','StudyLight')}</div>${gs.map(grp).join('')}${modern}${conc}</div><p class="dp-m">Commentaries and concordances are people’s study notes. Test them against the verse itself.</p>`};
 function html(ctx){
  const{b,c,v,nv,vt,ev,cc,bi,evs,redraw,WB}=ctx,t=vt(b,c,v),g=gen(b),K=kind(t,g,b),bk=BIB[b][0];
- const prev=v>1?vt(b,c,v-1):'',next=v<nv?vt(b,c,v+1):'',nn=near(ctx);
+ const dd=ctx.dt||vt,prev=v>1?dd(b,c,v-1):'',next=v<nv?dd(b,c,v+1):'',nn=near(ctx);
  const plain=WB&&WB[b]&&WB[b].chapters[c-1]&&WB[b].chapters[c-1][v-1]||'';
  // who is speaking
  const m=SPK.exec(t),spk=m&&m[1]?(/^(LORD|Lord)$/.test(m[1])?'the '+m[1]:m[1]==='God'?'God':/^angel/.test(m[1])?'the '+m[1]:m[1]):'';
