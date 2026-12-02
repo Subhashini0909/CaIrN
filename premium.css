@@ -583,3 +583,16 @@ button.gd.td:not(.on){font-weight:700;color:var(--acc)}
 .grh{font-size:12px;color:var(--mute);margin-top:8px;text-align:center}
 .bp-row .card:has(.grp){position:relative;z-index:5}
 .sk-chips{max-height:150px;overflow:auto}
+button.grf:hover,button.grf:focus-visible{background:#fff;color:var(--ink);border-color:var(--acc);box-shadow:none}
+button.gd:hover:not(.on){background:var(--track);color:var(--ink);box-shadow:none}
+button.gd.on:hover{background:var(--acc);color:#fff}
+.grh{text-transform:none;letter-spacing:0}
+
+/* date range calendar: sits inside the card instead of floating */
+.grp{position:static;width:100%;max-width:360px;margin:10px 0 0;box-shadow:none;background:#FBF8F2}
+button.gd{border-radius:99px}
+button.gd.in,button.gd.in:hover{background:#E9E3F6;color:var(--ink);border-radius:0}
+button.gd.in.ws{border-radius:99px 0 0 99px}button.gd.in.we{border-radius:0 99px 99px 0}
+button.gd.on.rs{border-radius:99px 0 0 99px}button.gd.on.re{border-radius:0 99px 99px 0}
+button.gd{width:100%}
+.grh{font-size:12px}
