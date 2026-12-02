@@ -511,3 +511,5 @@ button.bp-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color
 .scr .phd::before{content:attr(data-t)}
 .scr .phd:first-child{margin-top:.3em}
 .card.rd>.jrn{order:3}
+.w-day{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.w-db{font-size:12px;font-weight:500;color:var(--mute)}
