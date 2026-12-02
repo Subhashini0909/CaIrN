@@ -5,11 +5,14 @@
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 let KJ=null,EV=null,XR=null,WB=null,busy=0,TI=null,CEI=null;
 let ST={};try{ST=JSON.parse(localStorage.getItem('cairn-deep'))||{}}catch(e){}
-ST=Object.assign({b:0,c:1,v:1,vo:0,t:'verses',xall:0},ST);
+ST=Object.assign({b:0,c:1,v:1,vo:0,t:'verses',xall:0,pt:'chapter',sb:0},ST);ST.sbf=Object.assign({pl:1,pe:1,pc:1,lk:1},ST.sbf);
 const save=()=>{try{localStorage.setItem('cairn-deep',JSON.stringify(ST))}catch(e){}};
 const notes=()=>{try{return JSON.parse(localStorage.getItem('cairn-deepnotes'))||{}}catch(e){return {}}};
 const redraw=()=>{if(typeof tab!=='undefined'&&tab==='deep')render()};
 const get=u=>fetch(u).then(r=>r.json());
+/* Wide screens (1360px and up) get a reading column plus a study companion panel, or verse and plain-words side by side. */
+const mq=window.matchMedia?matchMedia('(min-width:1360px)'):null,wide=()=>!!(mq&&mq.matches);
+if(mq){const onw=()=>{if(KJ&&typeof tab!=='undefined'&&tab==='deep'&&ST.t==='verses')redraw()};mq.addEventListener?mq.addEventListener('change',onw):mq.addListener(onw)}
 const TABS=[['mind','Mind map'],['verses','Verse by verse'],['links','Connections'],['time','Timeline'],['book','The book'],['notes','Notes']];
 const PIN='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 const load=()=>{if(busy)return;busy=1;
@@ -58,13 +61,13 @@ function tOver(b,c,nv,cc,why,bi,evs,state){
  <section class="card dsx-c"><h3 class="dsx-h"><i>2</i>Why it matters</h3>${whyB||'<p class="dp-m">No background recorded for this chapter yet.</p>'}</section>
  <section class="card dsx-c"><h3 class="dsx-h"><i>3</i>What happens, step by step</h3>${steps}</section>`}
 
-function tVerses(b,c,nv,evs){
+function tVerses(b,c,nv,evs,two){
  let h='';
  for(let v=1;v<=nv;v++){
   const ek=EV&&EV.v[b+'.'+c+'.'+v],ev=ek?EV.e[ek[0]]:null,starts=ev&&ev.r[0][0]===b&&ev.r[0][1]===c&&ev.r[0][2]===v,sel=ST.vo&&ST.v===v;
   if(starts)h+=`<div class="dsx-evh"><b>${esc(ev.t)}</b>${when(ev)?'<em>'+when(ev)+'</em>':''}</div>`;
-  h+=`<div class="dsx-vr${sel?' on':''}"><button class="dsx-vb" data-dp="vs:${v}" aria-expanded="${sel?'true':'false'}"><span class="dsx-vn">${v}</span><span class="dsx-vt">${esc(vt(b,c,v))}</span></button>${sel?vDetail(b,c,v,nv,ev,ek):''}</div>`}
- return `<section class="card dsx-c dsx-read"><p class="dp-m dsx-tip">Tap any verse to see what is happening, who and where, and the verses it connects to.</p>${h}</section>`}
+  h+=`<div class="dsx-vr${sel?' on':''}"><button class="dsx-vb" data-dp="vs:${v}" aria-expanded="${sel?'true':'false'}"><span class="dsx-vn">${v}</span><span class="dsx-vt">${esc(vt(b,c,v))}</span></button>${sel&&!two?vDetail(b,c,v,nv,ev,ek):''}</div>`}
+ return `<section class="card dsx-c dsx-read"><div class="dsx-tip"><p class="dp-m">Tap any verse to see what is happening, who and where, and the verses it connects to.</p>${two?layBtns():''}</div>${h}</section>`}
 
 const mhl={};
 const mhc=(b,c,v)=>{const M=window.MHC&&window.MHC[b];if(!M){if(mhl[b]===undefined){mhl[b]=1;const e=document.createElement('script');e.src='mh-'+String(b).padStart(2,'0')+'.js';e.onload=()=>{mhl[b]=3;redraw()};e.onerror=()=>{mhl[b]=2;redraw()};document.head.appendChild(e)}return mhl[b]===2?0:null}
@@ -91,6 +94,58 @@ function vDetail(b,c,v,nv,ev,ek){
  ${X&&X.comm?`<details class="dsx-blk vdx-cmd"><summary><h5 style="display:inline">More commentaries and word-study tools (opens browser)</h5></summary>${X.comm}</details>`:''}
  <div class="dsx-blk"><h5>My note on this verse</h5><textarea id="dpnote" data-nk="${b}.${c}.${v}" rows="3" placeholder="What stood out? What will you do about it?">${esc(nt)}</textarea></div>
  <div class="dsx-acts"><button class="dsx-lk" data-dp="vp"${v<=1?' disabled':''}>\u2039 Previous verse</button><button class="dsx-lk" data-dp="vn"${v>=nv?' disabled':''}>Next verse \u203A</button><button class="dsx-lk" data-dp="read">Open in Bible reader</button>${X?`<button class="dsx-lk" data-ov="${b}">Book overview</button>`:''}</div></div>`}
+
+/* ---------- Wide screens: layout switch, side-by-side notes, study companion ---------- */
+const layBtns=()=>`<div class="dsx-lay" role="group" aria-label="Page layout"><button data-dp="lay:p" class="${ST.sb?'':'on'}">Panel</button><button data-dp="lay:s" class="${ST.sb?'on':''}">Side by side</button></div>`;
+const cutS=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1).trim()+'\u2026':s};
+const verseNames=(b,c,v,t)=>{const N=window.NM;if(!N||!N.ready||!N.ready())return[];const seen=new Set(),out=[];
+ [...String(N.mark(b,c,v,t)).matchAll(/data-nm="([^"]+)"/g)].forEach(m=>String(m[1]).split(/[,\s]+/).forEach(x=>{const e=N.names(+x);if(e&&!seen.has(e.n)){seen.add(e.n);out.push(e)}}));return out};
+const CN={};
+const chapNames=(b,c,nv)=>{const k=b+'.'+c,none={pe:[],pl:[]},N=window.NM;if(CN[k])return CN[k];if(!N||!KJ)return none;
+ if(!N.ready||!N.ready()){if(N.load&&!CN.ask){CN.ask=1;try{N.load(()=>redraw())}catch(e){}}return none}
+ const pe=new Set(),pl=new Set();for(let v=1;v<=nv;v++)verseNames(b,c,v,vt(b,c,v)).forEach(e=>{if(e.t==='l')pl.add(e.n);else if(e.t==='p')pe.add(e.n)});
+ return CN[k]={pe:[...pe],pl:[...pl]}};
+const plainOf=(b,c,v)=>{const w=WB&&WB[b]&&WB[b].chapters[c-1];return w&&w[v-1]||''};
+function tSide(b,c,nv,cc,evs){
+ const F=ST.sbf,fl=[['pl','Plain words'],['pe','People'],['pc','Places'],['lk','Links']];
+ let h='';
+ for(let v=1;v<=nv;v++){
+  const key=b+'.'+c+'.'+v,t=vt(b,c,v),low=t.toLowerCase(),ek=EV&&EV.v[key],ev=ek?EV.e[ek[0]]:null,sel=ST.vo&&ST.v===v,
+   starts=ev&&ev.r[0][0]===b&&ev.r[0][1]===c&&ev.r[0][2]===v;
+  const plain=F.pl?plainOf(b,c,v):'',
+   ents=(F.pe||F.pc)?verseNames(b,c,v,t):[],
+   pe=F.pe?ents.filter(e=>e.t==='p').map(e=>e.n).slice(0,5):[],
+   at=F.pc?ents.filter(e=>e.t==='l').map(e=>e.n).slice(0,4):[],
+   xl=F.lk&&XR&&XR[key]?XR[key].split(' ').length:0;
+  if(starts)h+=`<div class="dsx-evh"><b>${esc(ev.t)}</b>${when(ev)?'<em>'+when(ev)+'</em>':''}</div>`;
+  const note=(plain?`<p class="sn-pl"><small>In plain words</small>${esc(plain)}</p>`:'')+(pe.length?`<div class="sn-row"><small>People</small>${chips(pe)}</div>`:'')+(at.length?`<div class="sn-row"><small>Places</small>${chips(at,1)}</div>`:'')+(xl?`<button class="sn-lk" data-dp="tov:${v}">${xl} connected verse${xl===1?'':'s'}</button>`:'');
+  h+=`<div class="dsx-sr${sel?' on':''}"><button class="dsx-vb" data-dp="vs:${v}" aria-expanded="${sel?'true':'false'}"><span class="dsx-vn">${v}</span><span class="dsx-vt">${esc(t)}</span></button><div class="dsx-sn${note?'':' empty'}">${note}</div>${sel?`<div class="dsx-sd">${vDetail(b,c,v,nv,ev,ek)}</div>`:''}</div>`}
+ return `<section class="card dsx-c dsx-read dsx-sbsc"><div class="dsx-tip"><div class="dsx-sf" role="group" aria-label="What to show beside each verse">${fl.map(([k,l])=>`<button data-dp="sf:${k}" aria-pressed="${F[k]?'true':'false'}" class="${F[k]?'on':''}">${l}</button>`).join('')}</div>${layBtns()}</div>${h}</section>`}
+
+const ERAS=['Creation','Patriarchs','Exodus','Kings','Exile','Return','Jesus','Church'];
+const eraOf=(b,c)=>b===0?(c<=11?0:1):b===17?1:b<=4?2:(b<=13||(b>=18&&b<=22)||(b>=27&&b<=35))?3:(b>=23&&b<=26)?4:(b===14||b===15||b===16||(b>=36&&b<=38))?5:(b>=39&&b<=42)?6:7;
+function tGlance(b,c,nv,cc,why,bi,evs,state){
+ const ss=cc&&cc[0]?String(cc[0]).split(/(?<=[.!?])\s+/).filter(Boolean):[];
+ const lead=cc?(ss.length>3?`<p class="gl-lead">${esc(ss.slice(0,3).join(' '))}</p><details class="gl-more"><summary>Read the full summary</summary><p>${esc(ss.slice(3).join(' '))}</p></details>`:`<p class="gl-lead">${esc(ss.join(' '))}</p>`):loadingP(state);
+ const e0=evs.find(x=>x.o.y),yr=e0?e0.o.y:'',ei=eraOf(b,c);
+ const chars=(cc&&cc[1])||[],at=new Set();evs.forEach(x=>(x.o.at||[]).forEach(a=>at.add(a)));chapNames(b,c,nv).pl.forEach(a=>at.add(a));
+ const ppl=chars.length?`<div class="gl-ppl">${chars.slice(0,6).map(ch=>`<div class="gl-p"><span class="dsx-av">${esc((ch[0]||'?')[0])}</span><div><b>${esc(ch[0])}</b><small>${esc(cutS(ch[1],72))}</small></div></div>`).join('')}</div>${chars.length>6?`<button class="dp-more" data-dp="pt:people">See all ${chars.length} people</button>`:''}`:'';
+ const ws=why?String(why).split(/(?<=[.!?])\s+/).filter(Boolean).slice(0,2).join(' '):'';
+ const sec=(t,x)=>x?`<section class="card dsx-c"><h4 class="gl-h">${t}</h4>${x}</section>`:'';
+ return `<section class="card dsx-c"><h3 class="dsx-h">Chapter at a glance</h3>${lead}</section>`
+  +sec('Where this sits in the Bible story',`<div class="gl-eras">${ERAS.map((n,i)=>`<span class="${i===ei?'on':''}">${n}</span>`).join('')}</div><p class="gl-here">You are here: ${esc(ERAS[ei])}${yr?' \u2022 '+esc(yr):''}</p>${ctxHtml(b,c)}`)
+  +sec('People in this chapter',ppl)
+  +sec('Why it matters',ws?`<p>${esc(ws)}</p>`:'')
+  +sec('Places',at.size?`<div>${[...at].slice(0,8).map(a=>`<span class="dp-chip pl">${PIN} ${esc(a)}</span>`).join('')}</div><div class="dsx-acts"><button class="dsx-lk" data-dp="cmap">${PIN} Map of this chapter</button></div>`:'')
+  +`<div class="dsx-acts"><button class="dsx-lk gold" data-cg="open">Chapter guide</button><button class="dsx-lk" data-dp="read">Open in Bible reader</button><button class="dsx-lk" data-dp="pt:notes">My notes</button></div>`}
+const PT=[['verse','Verse'],['chapter','Chapter'],['people','People'],['places','Places'],['notes','My notes']];
+function sidePanel(b,c,nv,cc,why,bi,evs,state){
+ const pt=PT.some(x=>x[0]===ST.pt)?ST.pt:'chapter';let inner='';
+ if(pt==='verse'){if(ST.vo){const key=b+'.'+c+'.'+ST.v,ek=EV&&EV.v[key],ev=ek?EV.e[ek[0]]:null;inner=vDetail(b,c,ST.v,nv,ev,ek)}
+  else inner='<section class="card dsx-c"><p class="dp-m">Tap a verse in the text to see what is happening in it, who and where, and the verses it connects to.</p></section>'}
+ else if(pt==='people')inner=tPeople(cc,evs,state);else if(pt==='places')inner=tPlaces(b,c,evs);else if(pt==='notes')inner=tNotes(b,c);
+ else inner=tGlance(b,c,nv,cc,why,bi,evs,state);
+ return `<div class="dsx-pp" role="tablist" aria-label="Study companion">${PT.map(([k,l])=>`<button role="tab" class="${k===pt?'on':''}" aria-selected="${k===pt}" data-dp="pt:${k}">${l}</button>`).join('')}</div>${inner}`}
 
 function tPeople(cc,evs,state){
  const chars=cc&&cc[1]||[],who=new Set();evs.forEach(x=>(x.o.who||[]).forEach(w=>who.add(w)));
@@ -170,7 +225,7 @@ views.deep=()=>{
  const{b,c}=ST,ci=chap(b),cc=ci&&ci[c-1],bi=(window.BOOKINFO||[])[b],state=cl[b],
   why=cc&&typeof cc[2]==='string'&&cc[2]?cc[2]:(((window.CHAPWHY||{})[b]||{})[c]||''),evs=chapEvents(b,c);
  const chars=cc&&cc[1]||[],who=new Set(),at=new Set();evs.forEach(x=>{(x.o.who||[]).forEach(w=>who.add(w));(x.o.at||[]).forEach(a=>at.add(a))});
- const people=chars.length+[...who].filter(w=>!chars.some(ch=>same(ch[0],w))).length;
+ const people=chars.length+[...who].filter(w=>!chars.some(ch=>same(ch[0],w))).length;chapNames(b,c,nv).pl.forEach(a=>at.add(a));
  const stat=(n,l)=>`<div><b>${n}</b><span>${l}</span></div>`;
  const opts=(n,sel,f)=>Array.from({length:n},(_,i)=>`<option value="${i+1}"${i+1===sel?' selected':''}>${f?f(i+1):i+1}</option>`).join('');
  const first=b===0&&c===1,last=b===BIB.length-1&&c===nc;
@@ -180,10 +235,11 @@ views.deep=()=>{
   <div class="dsx-nav"><button data-dp="pc"${first?' disabled':''}>\u2039 Previous chapter</button><button data-dp="nc"${last?' disabled':''}>Next chapter \u203A</button></div>
   <div class="dsx-stats">${stat(nv,'Verses')}${stat(evs.length,'Events')}${stat(people,'People')}${stat(at.size,'Places')}</div></div>
   <div class="dsx-tabs" role="tablist">${TABS.map(([k,l])=>`<button role="tab" class="${k===ST.t?'on':''}" aria-selected="${k===ST.t}" data-dp="tab:${k}">${l}</button>`).join('')}</div>`;
+ const two=wide()&&ST.t==='verses';
  let body='';
  switch(ST.t){
   case 'mind':body=tMind(b,c,nv,cc,evs,bi);break;
-  case 'verses':body=tVerses(b,c,nv,evs);break;
+  case 'verses':body=two&&ST.sb?tSide(b,c,nv,cc,evs):tVerses(b,c,nv,evs,two);break;
   case 'people':body=tPeople(cc,evs,state);break;
   case 'places':body=tPlaces(b,c,evs);break;
   case 'links':body=tLinks(b,c,nv);break;
@@ -191,29 +247,33 @@ views.deep=()=>{
   case 'book':body=tBook(b,c,bi);break;
   case 'notes':body=tNotes(b,c);break;
   default:body=tOver(b,c,nv,cc,why,bi,evs,state)}
- return `<div class="dsx">${hero}${body}</div>`};
+ const side=two&&!ST.sb?sidePanel(b,c,nv,cc,why,bi,evs,state):'';
+ return `<div class="dsx${two?' dsx-two':''}${two&&ST.sb?' dsx-sbs':''}">${hero}${side?`<div class="dsx-cols"><div class="dsx-main">${body}</div><aside class="dsx-side" aria-label="Study companion">${side}</aside></div>`:body}</div>`};
 
 /* ---------- events ---------- */
 document.addEventListener('change',e=>{const mv=e.target.closest&&e.target.closest('select[data-mmv]');if(mv){ST.v=+mv.value;save();render();return}
 const t=e.target.closest&&e.target.closest('select[data-dp]');if(!t)return;const a=t.dataset.dp,n=+t.value;
- if(a==='b'){ST.b=n;ST.c=1}else ST.c=n;ST.v=1;ST.vo=0;ST.xall=0;save();render()});
+ if(a==='b'){ST.b=n;ST.c=1}else ST.c=n;ST.v=1;ST.vo=0;ST.pt='chapter';ST.xall=0;save();render()});
 document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='dpnote'||!t.dataset.nk)return;const n=notes(),k=t.dataset.nk;n[k]=t.value;if(!t.value)delete n[k];try{localStorage.setItem('cairn-deepnotes',JSON.stringify(n))}catch(x){}});
 const toTabs=()=>{const el=document.querySelector('.dsx-tabs');el&&el.scrollIntoView&&el.scrollIntoView({block:'start'})};
-const toVerse=()=>{const el=document.querySelector('.dsx-vr.on');el&&el.scrollIntoView&&el.scrollIntoView({block:'center'})};
+const toVerse=()=>{const el=document.querySelector('.dsx-vr.on,.dsx-sr.on');el&&el.scrollIntoView&&el.scrollIntoView({block:el.classList.contains('dsx-sr')?'start':'center'})};
 const stepChap=d=>{let{b,c}=ST;c+=d;if(c<1){if(b<=0)return;b--;c=BIB[b][1]}else if(c>BIB[b][1]){if(b>=BIB.length-1)return;b++;c=1}
- ST.b=b;ST.c=c;ST.v=1;ST.vo=0;ST.xall=0;save();render();scrollTo&&scrollTo({top:0})};
-const stepVerse=d=>{const nv=KJ[ST.b].chapters[ST.c-1].length,v=ST.v+d;if(v<1||v>nv)return;ST.v=v;ST.vo=1;ST.xall=0;save();render();toVerse()};
+ ST.b=b;ST.c=c;ST.v=1;ST.vo=0;ST.pt='chapter';ST.xall=0;save();render();scrollTo&&scrollTo({top:0})};
+const stepVerse=d=>{const nv=KJ[ST.b].chapters[ST.c-1].length,v=ST.v+d;if(v<1||v>nv)return;ST.v=v;ST.vo=1;ST.pt='verse';ST.xall=0;save();render();toVerse()};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button[data-dp]');if(!t||!KJ||t.disabled)return;const a=t.dataset.dp;
  if(a==='pc')stepChap(-1);else if(a==='nc')stepChap(1);
  else if(a==='vp')stepVerse(-1);else if(a==='vn')stepVerse(1);
  else if(a==='xall'){ST.xall=ST.xall?0:1;save();render()}
  else if(a==='cmap'){window.ATL&&ATL.chapter(ST.b,ST.c)}
  else if(a==='read'){window.NM&&NM.cfg&&NM.cfg.go&&NM.cfg.go(ST.b,ST.c,ST.v)}
+ else if(a.startsWith('pt:')){ST.pt=a.slice(3);save();render()}
+ else if(a.startsWith('lay:')){ST.sb=a==='lay:s'?1:0;save();render()}
+ else if(a.startsWith('sf:')){const k=a.slice(3);ST.sbf[k]=ST.sbf[k]?0:1;save();render()}
  else if(a.startsWith('tab:')){ST.t=a.slice(4);save();render();toTabs()}
- else if(a.startsWith('ch:')){ST.c=+a.slice(3);ST.v=1;ST.vo=0;ST.t='verses';ST.xall=0;save();render();scrollTo&&scrollTo({top:0})}
- else if(a.startsWith('vs:')){const v=+a.slice(3);ST.vo=ST.vo&&ST.v===v?0:1;ST.v=v;ST.xall=0;save();render();ST.vo&&toVerse()}
- else if(a.startsWith('tov:')){ST.v=+a.slice(4);ST.vo=1;ST.t='verses';ST.xall=0;save();render();toVerse()}
- else if(a.startsWith('go:')){const o=tok(a.slice(3));ST.b=o.b;ST.c=o.c;ST.v=o.v;ST.vo=1;ST.t='verses';ST.xall=0;save();render();toVerse()}});
-window.addEventListener('mmgo',e=>{const[b,c,v]=e.detail;ST.b=b;ST.c=c;ST.v=v;ST.vo=1;ST.t='verses';ST.xall=0;save();if(typeof tab!=='undefined'&&tab!=='deep')tab='deep';render(true)});
+ else if(a.startsWith('ch:')){ST.c=+a.slice(3);ST.v=1;ST.vo=0;ST.pt='chapter';ST.t='verses';ST.xall=0;save();render();scrollTo&&scrollTo({top:0})}
+ else if(a.startsWith('vs:')){const v=+a.slice(3);ST.vo=ST.vo&&ST.v===v?0:1;ST.v=v;ST.pt=ST.vo?'verse':'chapter';ST.xall=0;save();render();ST.vo&&toVerse()}
+ else if(a.startsWith('tov:')){ST.v=+a.slice(4);ST.vo=1;ST.pt='verse';ST.t='verses';ST.xall=0;save();render();toVerse()}
+ else if(a.startsWith('go:')){const o=tok(a.slice(3));ST.b=o.b;ST.c=o.c;ST.v=o.v;ST.vo=1;ST.pt='verse';ST.t='verses';ST.xall=0;save();render();toVerse()}});
+window.addEventListener('mmgo',e=>{const[b,c,v]=e.detail;ST.b=b;ST.c=c;ST.v=v;ST.vo=1;ST.pt='verse';ST.t='verses';ST.xall=0;save();if(typeof tab!=='undefined'&&tab!=='deep')tab='deep';render(true)});
 window.DEEPX={get ST(){return ST},save};
 })();
