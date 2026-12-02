@@ -147,3 +147,9 @@
 #view>.sdock .hubtabs button.hubguide{margin-left:auto;align-self:center;background:#0F1530;color:#fff;border:0;border-radius:99px;padding:6px 14px;font-weight:600;font-size:13px}
 #view>.sdock .hubtabs button.hubguide:hover{background:#1D2757;color:#fff}
 #view>.sdock .hubtabs button.hubguide+.hubmoreb{margin-left:0}
+/* Guide panel: merged "Chapter summary" tab */
+.cgsum .exp{margin:0 0 18px!important}
+.cgsum .chs{margin:0 0 14px;line-height:1.65}
+.cgsum>h3{margin:4px 0 10px;font:600 16px var(--serif,Georgia,serif);color:var(--ink)}
+.cgsum .chc{margin:0 0 10px;padding:10px 14px;border-radius:12px;background:#FBF5E4;border-left:3px solid var(--gold,#B8913F)}
+.cgsum .chc b{display:block;font:600 16px var(--serif,Georgia,serif);color:var(--ink)}.cgsum .chc p{margin:3px 0 0;font-size:14px;line-height:1.55;color:#3a3f55}

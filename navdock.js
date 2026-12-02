@@ -67,10 +67,23 @@ function addGuide(v){
 
 /* ---- panel ---- */
 function parts(){const v=$('#view'),o=[],q=s=>v&&v.querySelector('.rd '+s),g=q('.rguide'),p=q('.nmlist');
- [['explain','Explain','.exp'],['chap','Chapter','.chintro'],['abook','About the book','.bkabout']].forEach(([k,l,s])=>{const e=q(s);if(e)o.push([k,l,e])});
+ {const e=q('.exp'),c=q('.chintro');if(e||c)o.push(['chap','Chapter summary',summary(e,c)])}
+ {const e=q('.bkabout');if(e)o.push(['abook','About the book',e])}
  if(g)o.push(['guide','How to read',g]);if(p){const n=p.querySelector('.nmtag');o.push(['people','People and places'+(n?' ('+n.textContent+')':''),p])}
  if(window.KW)o.push(['kw','Key words'+(KW.count()?' ('+KW.count()+')':''),KW.panel()]);
  o.push(['explore','Explore',explore()]);return o}
+/* One tab for "Explain this passage" and "Chapter summary and character study": the full summary replaces the two-sentence one,
+   "Why it matters" and the chapter overview button stay, and the character study follows. */
+function summary(ex,ch){const w=document.createElement('div');w.className='cgsum';
+ const chs=ch&&ch.querySelector('.chs'),chars=ch?[...ch.querySelectorAll('.chc')]:[];
+ if(ex){const c=ex.cloneNode(true),rows=[...c.querySelectorAll('dl>div')],h=c.querySelector('h3');
+  if(h)h.remove();
+  if(chs&&rows[0]){const dd=rows[0].querySelector('dd');if(dd)dd.innerHTML=chs.innerHTML}
+  if(rows[1]&&chars.length)rows[1].remove();   // the character study below already names everyone
+  w.appendChild(c)}
+ else if(chs)w.appendChild(chs.cloneNode(true));
+ if(chars.length){const h=ch.querySelector('h3');if(h)w.appendChild(h.cloneNode(true));chars.forEach(x=>w.appendChild(x.cloneNode(true)))}
+ return w}
 function explore(){const d=document.createElement('div'),c=cur();d.className='cgex';
  let np=0;try{const x=window.STUDYX;if(x&&window.PARX)np=PARX.count(x.ST.bk,x.ST.ch)}catch(e){}
  d.innerHTML=EXPLORE.map(([k,l,s,i])=>`<button type="button" class="${k===c?'on':''}" data-hub="${k}"><span class="cgi" aria-hidden="true">${i}</span><span class="cgt"><b>${l}${k==='s:par'&&np?` <em class="cgn">${np} in this chapter</em>`:''}</b><small>${s}</small></span><span class="cgo" aria-hidden="true">\u203A</span></button>`).join('');return d}
@@ -86,7 +99,7 @@ function fill(){const p=$('.cgpanel');if(!p)return;const L=parts();if(!L.length)
 function open(t){ensurePanel();trig=t||null;fill();$('.cgscrim').classList.add('on');const p=$('.cgpanel');p.classList.add('on');const c=p.querySelector('header button');c&&c.focus()}
 function close(){const s=$('.cgscrim'),p=$('.cgpanel');if(!p)return;s.classList.remove('on');p.classList.remove('on');if(trig&&trig.isConnected)trig.focus();trig=null}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cg]');if(!t)return;const a=t.dataset.cg;
- if(a==='open'){const L=parts();cgTab=L.some(x=>x[0]==='explain')?'explain':'explore';open(t)}else if(a==='close')close();else if(a.startsWith('tab:')){cgTab=a.slice(4);fill()}});
+ if(a==='open'){const L=parts();cgTab=L.some(x=>x[0]==='chap')?'chap':'explore';open(t)}else if(a==='close')close();else if(a.startsWith('tab:')){cgTab=a.slice(4);fill()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.cgpanel.on')&&!$('.nmsheet'))close()});
 
 /* ---- tuck away on scroll down, return on scroll up ---- */
