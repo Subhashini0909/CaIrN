@@ -35,7 +35,7 @@ function openHub(id){const X=window.STUDYX,D=window.DEEPX;if(!X||!D)return;const
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hub]');
  if(!b){if(!e.target.closest('.hubmenu'))closeMenu();return}
  const a=b.dataset.hub;if(a==='more')return openMenu(b);closeMenu();if($('.cgpanel.on'))close();openHub(a)});
-window.NAVDOCK={go:openHub,close,open:(t)=>{if(t)cgTab=t;open(null)},refresh:()=>{if($('.cgpanel.on'))fill()}};
+window.NAVDOCK={go:openHub,close,open:(t)=>{if(t)cgTab=t;open(null)},refresh:()=>{if($('.cgpanel.on'))fill();sideFill()}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 addEventListener('scroll',closeMenu,{passive:true});addEventListener('resize',closeMenu);
 
@@ -118,6 +118,14 @@ function sideRail(v){const rd=v.querySelector('.card.rd');if(!rd||rd.querySelect
  const items=['.bgwrap','.jrn'].map(s=>rd.querySelector(':scope>'+s)).filter(Boolean),scr=rd.querySelector(':scope>.scr');
  if(!items.length||!scr)return;const a=document.createElement('div');a.className='rdside';a.setAttribute('role','complementary');a.setAttribute('aria-label','Chapter context');
  rd.insertBefore(a,scr);items.forEach(e=>a.appendChild(e))}
+/* People and places + Key words, in short, under the journal: always open, nothing to expand. The Guide keeps the full versions. */
+function sideFill(){const v=$('#view'),a=v&&v.querySelector('.card.rd>.rdside');if(!a)return;let q=a.querySelector(':scope>.rdq');
+ const nl=v.querySelector('.rd .nmlist'),gs=nl?[...nl.querySelectorAll('.nmgrp')]:[],n=nl&&nl.querySelector('.nmtag'),kw=window.KW?KW.quick():'',kn=window.KW?KW.count():0;
+ if(!gs.length&&!kw){if(q)q.remove();return}
+ if(!q){q=document.createElement('section');q.className='rdq';a.appendChild(q)}
+ const act=document.activeElement,typing=act&&act.id==='kwin'&&q.contains(act);if(typing)return;
+ q.innerHTML=(gs.length?`<div class="rdq-s"><h3>People and places${n?` <i>${n.textContent}</i>`:''}</h3>${gs.map(g=>g.outerHTML).join('')}</div>`:'')
+  +(kw?`<div class="rdq-s"><h3>Key words${kn?` <i>${kn}</i>`:''}</h3>${kw}</div>`:'')}
 (WIDE.addEventListener?WIDE.addEventListener.bind(WIDE,'change'):WIDE.addListener.bind(WIDE))(()=>{if(typeof tab!=='undefined'&&(tab==='study'||tab==='deep'))render()});
 function floatBtn(v){let f=$('.cgfab');const rd=v.querySelector('.card.rd'),ok=rd&&!WIDE.matches&&parts().length;
  if(!ok){if(f)f.remove();return}
@@ -128,6 +136,6 @@ function covBtn(v){const x=v.querySelector('.rd .exp');if(!x||x.querySelector('.
  const b=document.createElement('button');b.type='button';b.className='g s cvbtn';b.dataset.cov='1';b.setAttribute('aria-haspopup','dialog');b.innerHTML='\u{1F4CA} Chapter overview';x.appendChild(b)}
 
 /* ---- follow every render ---- */
-function run(){const v=$('#view');if(!v)return;build(v);addGuide(v);sideRail(v);covBtn(v);floatBtn(v);if($('.cgpanel.on'))fill();lastY=scrollY}
+function run(){const v=$('#view');if(!v)return;build(v);addGuide(v);sideRail(v);sideFill();covBtn(v);floatBtn(v);if($('.cgpanel.on'))fill();lastY=scrollY}
 const v=$('#view');if(v){new MutationObserver(run).observe(v,{childList:true});run()}
 })();

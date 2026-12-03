@@ -113,6 +113,12 @@ function panel(){const d=D.createElement('div');d.className='kw';if(!ready()){re
  else h+=`<p class="kwempty mute">No words tracked yet. Pick one of the repeated words above, type your own, or tap words in the text.</p>`;
  h+=`<div class="kwconn"><button type="button" class="df-tog${k.conn?' on':''}" data-kw="conn" aria-pressed="${!!k.conn}"><span class="df-sw" aria-hidden="true"></span>Colour the argument words</button><p class="mute small">Underlines show how a passage reasons \u2014 especially helpful in letters like Romans and Ephesians.</p><div class="kwleg"><span class="kcl kc-co">But \u00B7 yet \u00B7 however</span><span class="kcl kc-re">Therefore \u00B7 thus</span><span class="kcl kc-ra">Because \u00B7 for</span><span class="kcl kc-pu">So that \u00B7 in order that</span><span class="kcl kc-if">If \u00B7 unless</span></div></div>`;
  d.innerHTML=h;return d}
+// Compact key-words block for the Read page side column: tracked words, repeated words to tap, and a box to add one. Always open; no expanding.
+function quick(){if(!ready())return '';const k=st(),here=cur(),Ir=index(readSrc())||index('kjv');
+ const tr=k.w.map(w=>{const I=index(srcOf(w.k,k)),c=I?ids(I,w.k,here.b,here.c,'c').length:0;
+  return `<span class="kwq"><button type="button" class="kwsw k${w.c}" data-kw="color:${esc(w.k)}" aria-label="Change colour of ${esc(w.d)}" title="Change colour"></button><b>${esc(w.d)}</b><em>${c}\u00D7</em><button type="button" class="kwqx" data-kw="rm:${esc(w.k)}" aria-label="Stop tracking ${esc(w.d)}">\u2715</button></span>`}).join('');
+ const sg=Ir&&Ir.n?suggest(Ir,here.b,here.c).slice(0,8):[];
+ return `<div class="kw kwquick">${tr?`<div class="kwchips">${tr}</div>`:''}${sg.length?`<div class="kwsug"><span class="mute small">Repeated in this chapter \u2014 tap to track</span><div class="kwchips">${sg.map(x=>`<button type="button" class="kwchip" data-kw="addw:${esc(x.d)}">${esc(x.d)} <b>${x.n}</b></button>`).join('')}</div></div>`:''}${!tr&&!sg.length?`<p class="kwempty mute small">No words tracked yet.</p>`:''}<div class="kwadd"><input id="kwin" type="text" class="srch" placeholder="Track a word\u2026" autocomplete="off" autocapitalize="off" aria-label="Word to track"><button type="button" class="g s" data-kw="add">Track</button></div></div>`}
 // ---------- tap a word in the text ----------
 let pick=false;
 function setPick(on){pick=!!on;D.body.classList.toggle('kwpick',pick);let bar=$('#kwbar');if(!pick){if(bar)bar.remove();return}
@@ -144,5 +150,5 @@ D.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='kwin'){e.pre
 // ---------- start ----------
 function start(){const v=$('#view');if(!v)return;mo=new MutationObserver(schedule);mo.observe(v,{childList:true,subtree:true});schedule()}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
-W.KW={panel,refresh,apply,stem,marksFor,add,count:()=>ready()?st().w.length:0};
+W.KW={panel,quick,refresh,apply,stem,marksFor,add,count:()=>ready()?st().w.length:0};
 })();

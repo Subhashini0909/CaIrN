@@ -95,17 +95,90 @@ const mhBlock=(b,c,v)=>{const r=mhc(b,c,v);
  const rng=r[1]>=999||r[0]===r[1]?'':' on verses '+r[0]+'\u2013'+r[1];
  const ps=r[2].split(/(?<=[.!?]["\u201D)]?) (?=[A-Z\u201C"])/);const paras=[];let cur='';ps.forEach(x=>{cur+=(cur?' ':'')+x;if(cur.length>420){paras.push(cur);cur=''}});if(cur)paras.push(cur);
  return `<div class="dsx-blk dsx-mhc"><h5>Commentary \u00B7 Matthew Henry${rng}</h5>${paras.map(p=>`<p>${esc(p)}</p>`).join('')}<small>Matthew Henry\u2019s Concise Commentary (public domain). It explains the whole passage, so the note may cover the verses around this one.</small></div>`};
+/* ---------- Where in the world: a drawn map with coastlines, plus a plain list of each place ---------- */
+const LET='A-Za-z\\u00C0-\\u024F',FRX=new Map();
+const frx=f=>{let r=FRX.get(f);if(!r){r=new RegExp(`(^|[^${LET}])(${f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})(s|es)?(?:['\\u2019]s)?(?![${LET}])`);FRX.set(f,r)}return r};
+/* the earliest of these spellings that is written in the text (longest wins a tie), or '' */
+const findForm=(t,forms)=>{let best=null;(forms||[]).forEach(f=>{const m=frx(f).exec(t||'');if(!m)return;const i=m.index+m[1].length,w=m[2]+(m[3]||'');if(!best||i<best.i||(i===best.i&&w.length>best.w.length))best={i,w}});return best?best.w:''};
+const capOne=f=>f.length>=3&&/^[A-Z]/.test(f)&&!/\s/.test(f);
+/* every spelling the names data knows for one person or place */
+const formsOf=e=>[...new Set([e.n].concat(...(e.rw||[]).map(r=>r.k||[])).concat((window.NM&&NM.alias?NM.alias(e):[]),String(e.ob||'').split(/[;,]/).map(x=>x.trim())))].filter(capOne);
+/* the word the KJV verse itself uses for this person or place (Ethiopia, Shushan, Elias...) */
+const kjvWord=(e,t)=>findForm(t,formsOf(e));
+const hav=(a,b)=>{const r=Math.PI/180,dl=(b.lo-a.lo)*r,dp=(b.la-a.la)*r,h=Math.sin(dp/2)**2+Math.cos(a.la*r)*Math.cos(b.la*r)*Math.sin(dl/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const kmTxt=k=>(k>=1000?Math.round(k/100)*100:Math.round(k/10)*10).toLocaleString('en-US')+' km';
 const vMap=(b,c,v)=>{
- const ents=verseNames(b,c,v,vt(b,c,v)).filter(e=>e.t==='l'&&Array.isArray(e.ll)&&!(e.ll[0]===0&&e.ll[1]===14));
+ const t=vt(b,c,v),N=window.NM,ents=verseNames(b,c,v,t).filter(e=>e.t==='l'&&N&&N.ll&&N.ll(e));
  if(!ents.length)return '';
- const W=560,H=150,pad=38,pts=ents.slice(0,8).map(e=>({n:e.n,la:+e.ll[0],lo:+e.ll[1]})),la0=pts.reduce((a,p)=>a+p.la,0)/pts.length,k=Math.cos(la0*Math.PI/180);
- const xs=pts.map(p=>p.lo*k),ys=pts.map(p=>p.la),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
- const sx=Math.max(x1-x0,5),sy=Math.max(y1-y0,2.5),sc=Math.min((W-2*pad-40)/sx,(H-2*pad)/sy),ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2;
- pts.forEach((p,i)=>{p.x=ox+(xs[i]-x0)*sc;p.y=H-(oy+(ys[i]-y0)*sc)});
- const grid=[1,2,3].map(i=>`<line x1="0" x2="${W}" y1="${i*H/4}" y2="${i*H/4}" stroke="#fff" stroke-width="1.5" opacity=".8"/>`).join('')+[1,2,3,4,5].map(i=>`<line y1="0" y2="${H}" x1="${i*W/6}" x2="${i*W/6}" stroke="#fff" stroke-width="1.5" opacity=".8"/>`).join('');
- const hull=pts.length>2?`<ellipse cx="${(Math.min(...pts.map(p=>p.x))+Math.max(...pts.map(p=>p.x)))/2}" cy="${(Math.min(...pts.map(p=>p.y))+Math.max(...pts.map(p=>p.y)))/2}" rx="${(Math.max(...pts.map(p=>p.x))-Math.min(...pts.map(p=>p.x)))/2+30}" ry="${(Math.max(...pts.map(p=>p.y))-Math.min(...pts.map(p=>p.y)))/2+26}" fill="#C9A24B" fill-opacity=".14" stroke="#C9A24B" stroke-dasharray="5 4"/>`:'';
- const dots=pts.map(p=>{const r=p.x>W-110;return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6" fill="#0F1533" stroke="#fff" stroke-width="2"/><text x="${(p.x+(r?-11:11)).toFixed(1)}" y="${(p.y+4).toFixed(1)}" text-anchor="${r?'end':'start'}" font-family="Inter,sans-serif" font-size="12.5" font-weight="600" fill="#0F1533">${esc(p.n)}</text>`}).join('');
- return `<div class="dsx-blk bk-map"><h5>Where in the world</h5><button class="vmap" data-dp="cmap" aria-label="Open the map of this chapter"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(pts.map(p=>p.n).join(', '))}"><rect width="${W}" height="${H}" rx="12" fill="#E3EBF7"/>${grid}${hull}${dots}</svg><span>Positions are to scale. Tap to open the map.</span></button></div>`};
+ const pts=ents.slice(0,8).map(e=>{const q=N.ll(e);return{e,n:e.n,la:+q[0],lo:+q[1],kj:kjvWord(e,t)}});
+ const las=pts.map(p=>p.la),los=pts.map(p=>p.lo),la0=(Math.min(...las)+Math.max(...las))/2,lo0=(Math.min(...los)+Math.max(...los))/2,k=Math.cos(la0*Math.PI/180);
+ let dlo=Math.max((Math.max(...los)-Math.min(...los))*1.45+10,26),dla=Math.max((Math.max(...las)-Math.min(...las))*1.6+5,dlo*k*.5);
+ if(dla>dlo*k*.8)dlo=dla/(k*.8);
+ const box=[lo0-dlo/2,lo0+dlo/2,la0-dla/2,la0+dla/2];
+ pts.forEach((p,i)=>{p.fx=(p.lo-box[0])/dlo;p.fy=(p.la-box[2])/dla;p.sd=p.fx>.68?'l':'r';
+  for(let j=0;j<i;j++){const q=pts[j];if(Math.abs(p.fx-q.fx)<.22&&Math.abs(p.fy-q.fy)<.16)p.sd=q.sd==='b'?'t':'b'}});
+ let far=null;for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const dd=hav(pts[i],pts[j]);if(!far||dd>far.d)far={d:dd,a:pts[i],b:pts[j]}}
+ let svg='';
+ if(typeof window.WMAP==='function')svg=window.WMAP({box,w:window.innerWidth<600?330:560,title:nm(b,c,v),label:'Map showing '+pts.map(p=>p.n).join(' and '),km:far&&far.d>=30?'about '+kmTxt(far.d):'',pins:pts.map(p=>({n:p.n,lo:p.lo,la:p.la,sd:p.sd}))});
+ const list=pts.map(p=>{const mo=window.modernName?modernName(p.n):'',same=p.kj&&p.kj.toLowerCase()!==p.n.toLowerCase(),what=cutS(p.e.br||p.e.bf||'',110);
+  return `<li><span class="vm-pin">${PIN}</span><div><b>${esc(p.n)}</b>${same?` <span class="vm-kjv">the KJV says \u201C${esc(p.kj)}\u201D</span>`:''}${what?`<small>${esc(what)}</small>`:''}${mo?`<small class="vm-now"><i>Today</i>${esc(mo)}</small>`:''}</div></li>`}).join('');
+ const dist=far&&far.d>=30?`<p class="vm-dist">${pts.length===2?`${esc(far.a.n)} and ${esc(far.b.n)} are`:`The two farthest, ${esc(far.a.n)} and ${esc(far.b.n)}, are`} about <b>${kmTxt(far.d)}</b> apart in a straight line.</p>`:'';
+ return `<div class="dsx-blk bk-map"><h5>Where in the world</h5>${svg?`<button class="vmap" data-dp="cmap" aria-label="Open the full map of this chapter"><span class="vm-svg">${svg}</span><span class="vm-cap">Tap the map to open the full map of this chapter. Grey capitals are modern countries.</span></button>`:''}<ul class="vm-list">${list}</ul>${dist}</div>`};
+
+/* ---------- Different names in other versions ---------- */
+/* Everyday words where the KJV differs from modern versions. [KJV word, how to spot it, what other versions say, plain explanation] */
+const VTERMS=[['Holy Ghost',/\bHoly Ghost\b/,[['Holy Spirit',/\bHoly Spirit\b/]],'The same Person. \u201CGhost\u201D was the old English word for spirit.'],
+ ['Jehovah',/\bJehovah\b/,[['the LORD',/\bLORD\b/],['Yahweh',/\bYahweh\b/]],'God\u2019s personal name in Hebrew. Most versions print it as LORD in capital letters.'],
+ ['hell',/\bhell\b/i,[['Hades',/\bHades\b/],['Sheol',/\bSheol\b/],['the grave',/\bthe grave\b/i],['the realm of the dead',/realm of the dead/i]],'The KJV uses one word for several Hebrew and Greek words (Sheol, Hades, Gehenna). Other versions keep them apart.'],
+ ['publican',/\bpublicans?\b/i,[['tax collector',/\btax collectors?\b/i]],'A tax collector working for Rome, disliked by many Jews.'],
+ ['charity',/\bcharity\b/i,[['love',/\blove\b/i]],'In 1611 English, \u201Ccharity\u201D meant love (the Greek word is agape).'],
+ ['Easter',/\bEaster\b/,[['Passover',/\bPassover\b/]],'The Greek word means Passover.'],
+ ['Lucifer',/\bLucifer\b/,[['morning star',/morning star/i],['shining one',/shining one/i],['day star',/day star/i]],'A Latin word meaning \u201Clight bearer\u201D. The Hebrew means \u201Cshining one\u201D.'],
+ ['conversation',/\bconversation\b/i,[['conduct',/\bconduct\b/i],['way of life',/way of life/i],['life',/\blife\b/i]],'In 1611 English, \u201Cconversation\u201D meant how you live, not talking.'],
+ ['peculiar',/\bpeculiar\b/i,[['own possession',/own possession/i],['treasured',/\btreasured\b/i],['special',/\bspecial\b/i]],'\u201CPeculiar\u201D meant \u201Cone\u2019s very own\u201D, not \u201Cstrange\u201D.']];
+const VLIST=[['KJV','KJV'],['NKJV','NKJV'],['NIV','NIV'],['NLT','NLT'],['GNT','GNT'],['WEB','WEB']];
+const VNOTE={'Cush':'Cush is the land south of Egypt (Nubia, today mostly Sudan). It is not the modern country of Ethiopia, even though the KJV and some other versions translate it that way.',
+ 'Ahasuerus':'Ahasuerus is the Hebrew spelling. Xerxes is the Greek form of the same Persian king\u2019s name, so many versions use it.',
+ 'Susa':'Shushan is the Hebrew spelling of Susa, one of the capitals of the Persian kings.',
+ 'Syria':'The KJV says \u201CSyria\u201D where the Hebrew says Aram, the kingdom around Damascus. Many versions write Aram.',
+ 'Chaldea':'Chaldea was the southern part of Babylonia. Some versions simply say Babylonia.',
+ 'Egypt':'Mizraim is the Hebrew word for Egypt.',
+ 'Zion':'Sion is the Greek spelling of Zion, the hill in Jerusalem.'};
+let wv=0;
+/* The text of one verse in one version: KJV and WEB are in the app; the others only once they have been fetched (they need internet, and NIV, NKJV and GNT need the person's own API.Bible key). */
+const verseIn=(ver,b,c,v)=>{
+ if(ver==='KJV')return{t:vt(b,c,v)};
+ if(ver==='WEB'){if(!WB)return{st:'load'};const t=plainOf(b,c,v);return t?{t}:{st:'na'}}
+ const x=X();if(!x)return{st:'err'};let a=x.texts?x.texts(ver,b,c):null;
+ if(Array.isArray(a))return a[v-1]?{t:a[v-1]}:{st:'na'};
+ if(x.vget&&wv<10){wv++;a=x.vget(ver,b,c,redraw)}else a='load';
+ if(Array.isArray(a))return a[v-1]?{t:a[v-1]}:{st:'na'};
+ return{st:a==='nokey'||a==='key'?'key':a==='load'?'load':'err'}};
+const vVers=(b,c,v)=>{
+ const kt=vt(b,c,v);if(!kt)return '';
+ const src=VLIST.map(([k,l])=>Object.assign({k,l},verseIn(k,b,c,v))),got=src.filter(s=>s.t),others=got.length>1;
+ const ents=verseNames(b,c,v,kt).filter(e=>e.t==='p'||e.t==='l');
+ const diff=[],same=[];
+ ents.forEach(e=>{const kw=kjvWord(e,kt);if(!kw)return;
+  const cand=[...new Set([kw,e.n,...(window.NM&&NM.alias?NM.alias(e):[])].concat(String(e.ob||'').split(/[;,]/).map(x=>x.trim())).filter(capOne))];
+  const found=got.map(s=>({k:s.k,w:s.k==='KJV'?kw:findForm(s.t,cand)})).filter(x=>x.w);
+  const words=[...new Set(found.map(x=>x.w))],al=(window.NM&&NM.alias?NM.alias(e):[]).find(x=>x.toLowerCase()!==kw.toLowerCase()),other=e.n.toLowerCase()!==kw.toLowerCase()?e.n:(al||'');
+  if(words.length>1||other)diff.push({e,kw,found,words,other,hard:words.length>1,nt:b>=39&&e.t==='p'&&other&&e.n.toLowerCase()!==kw.toLowerCase()});else same.push(kw)});
+ const terms=[];
+ VTERMS.forEach(([lab,re,alts,why])=>{if(!re.test(kt))return;
+  const found=got.map(s=>{if(s.k==='KJV')return{k:s.k,w:lab};if(re.test(s.t))return{k:s.k,w:lab};for(const [al,ar] of alts)if(ar.test(s.t))return{k:s.k,w:al};return null}).filter(Boolean);
+  const words=[...new Set(found.map(x=>x.w))];terms.push({lab,why,found,words,other:alts[0][0],hard:words.length>1})});
+ const rowsOf=(found,words)=>words.map((w,i)=>{const vs=found.filter(x=>x.w===w).map(x=>x.k);return `<div class="vx-r${i&&words.length>1?' alt':''}"><span class="vx-vs">${vs.map(k=>`<i>${k}</i>`).join('')}</span><span class="vx-w">${esc(w)}</span></div>`}).join('');
+ const item=(kind,title,sub,found,words,hard,other)=>`<div class="vx-item${hard?' hard':''}"><div class="vx-top"><b>${esc(title)}</b><span class="vx-kind">${kind}</span><span class="vx-tag">${hard?'Differs between versions':'Some versions use another form'}</span></div>${sub?`<p class="vx-what">${sub}</p>`:''}<div class="vx-rows">${rowsOf(found,words)}</div>${!hard&&other?`<p class="vx-also">Also written: <b>${esc(other)}</b></p>`:''}</div>`;
+ const items=diff.map(d=>{const mo=window.modernName?modernName(d.e.n):'',what=VNOTE[d.e.n]?esc(VNOTE[d.e.n]):d.nt?esc('The KJV New Testament uses the Greek spelling of this Old Testament name. Most other versions write '+d.e.n+'.'):[cutS(d.e.br||d.e.bf||'',120),mo&&d.e.t==='l'?'Today: '+mo:''].filter(Boolean).map(esc).join('. ');
+   return item(d.e.t==='l'?'Place':'Person',d.kw+(d.hard||d.other?' / '+(d.hard?d.words.filter(w=>w!==d.kw)[0]:d.other):''),what,d.found,d.words,d.hard,d.other)}).join('')
+  +terms.map(t=>item('Word',t.lab,esc(t.why),t.found,t.words,t.hard,t.other)).join('');
+ if(!items&&!same.length)return '';
+ const miss=src.filter(s=>!s.t&&s.k!=='KJV'),key=miss.filter(s=>s.st==='key').map(s=>s.l),ld=miss.filter(s=>s.st==='load').map(s=>s.l),er=miss.filter(s=>s.st==='err').map(s=>s.l);
+ const notes=[`Compared: <b>${got.map(s=>s.l).join(', ')}</b>.`,
+  key.length?`${key.join(', ')} ${key.length>1?'need':'needs'} your own API.Bible key. Pick one under \u201CBible version\u201D above and paste the key once, then it is compared here too.`:'',
+  ld.length?`Loading ${ld.join(', ')}\u2026`:'',er.length?`${er.join(', ')} could not be loaded (${er.length>1?'they need':'it needs'} internet).`:''].filter(Boolean).join(' ');
+ return `<div class="dsx-blk bk-vers"><h5>Different names in other versions</h5><p class="vx-intro">Bible versions do not always use the same word for the same person, place or idea. This is how each version writes them in this verse.</p>${items||'<p class="vx-same">Every name in this verse is written the same way in the versions compared.</p>'}${items&&same.length?`<p class="vx-same"><b>Written the same in the versions compared:</b> ${[...new Set(same)].map(esc).join(', ')}</p>`:''}<p class="vx-note">${notes}</p></div>`};
 function vDetail(b,c,v,nv,ev,ek){
  const nt=notes()[b+'.'+c+'.'+v]||'';
  const X=window.VDX&&KJ?VDX.html({b,c,v,nv,vt,dt,ev,ek,EV,KJ,WB,evs:chapEvents(b,c),cc:((window.CHAPINFO||{})[b]||[])[c-1],bi:(window.BOOKINFO||[])[b],redraw}):null,XL=XR&&XR[b+'.'+c+'.'+v]?XR[b+'.'+c+'.'+v].split(' ').map(tok):[];
@@ -114,7 +187,7 @@ function vDetail(b,c,v,nv,ev,ek){
   :'<p>No single event is recorded for this verse.</p>';
  const what2=(ev?what:'')+(X?X.what:(ev?'':what));
  return `<div class="dsx-vd"><div class="dsx-vh"><small>${esc(nm(b,c,v))}</small><h4>What is happening here</h4></div>
- <div class="dsx-blk bk-what">${what2}</div>${vMap(b,c,v)}
+ <div class="dsx-blk bk-what">${what2}</div>${vMap(b,c,v)}${vVers(b,c,v)}
  ${mhBlock(b,c,v)}
  ${X&&X.stand?`<div class="dsx-blk bk-stand"><h5>What stands out in this verse</h5>${X.stand}</div>`:''}${X&&X.flow?`<div class="dsx-blk bk-flow"><h5>How it fits with the verses around it</h5>${X.flow}</div>`:''}${X&&X.words?`<div class="dsx-blk bk-words"><h5>Word help</h5>${X.words}</div>`:''}
  <div class="dsx-blk bk-conn"><h5>Connected verses</h5>${X?VDX.web(b,c,v,XL):''}${refsHtml(b,c,v)}</div>${X?`<div class="dsx-blk bk-ask"><h5>Think about it</h5>${X.ask.map(q=>`<p class="vdx-ask">${esc(q)}</p>`).join('')}</div>`:''}
@@ -127,7 +200,7 @@ function vDetail(b,c,v,nv,ev,ek){
 const layBtns=()=>`<div class="dsx-lay" role="group" aria-label="Page layout"><button data-dp="lay:p" class="${ST.sb?'':'on'}">Panel</button><button data-dp="lay:s" class="${ST.sb?'on':''}">Side by side</button></div>`;
 const cutS=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1).trim()+'\u2026':s};
 const verseNames=(b,c,v,t)=>{const N=window.NM;if(!N||!N.ready||!N.ready())return[];const seen=new Set(),out=[];
- [...String(N.mark(b,c,v,t)).matchAll(/data-nm="([^"]+)"/g)].forEach(m=>String(m[1]).split(/[,\s]+/).forEach(x=>{const e=N.names(+x);if(e&&!seen.has(e.n)){seen.add(e.n);out.push(e)}}));return out};
+ [...String(N.mark(b,c,v,t)).matchAll(/data-nm="([^"]+)"/g)].forEach(m=>String(m[1]).split(/[,\s]+/).forEach(x=>{const e=N.names(parseInt(x,10));if(e&&!seen.has(e.n)){seen.add(e.n);out.push(e)}}));return out};
 const CN={};
 const chapNames=(b,c,nv)=>{const k=b+'.'+c,none={pe:[],pl:[]},N=window.NM;if(CN[k])return CN[k];if(!N||!KJ)return none;
  if(!N.ready||!N.ready()){if(N.load&&!CN.ask){CN.ask=1;try{N.load(()=>redraw())}catch(e){}}return none}
@@ -264,7 +337,7 @@ function tMind(b,c,nv,cc,evs,bi){
 
 /* ---------- main view ---------- */
 views.deep=()=>{
- load();warm=0;
+ load();warm=0;wv=0;
  if(KJ===false)return `<div class="card"><p>The Bible text could not be loaded. Check your connection and reopen this tab.</p></div>`;
  if(!KJ)return `<div class="card"><p class="dp-m">Loading the Bible and study data\u2026</p></div>`;
  ST.b=Math.min(Math.max(0,ST.b|0),BIB.length-1);const nc=BIB[ST.b][1];ST.c=Math.min(Math.max(1,ST.c|0),nc);

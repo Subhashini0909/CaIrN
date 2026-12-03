@@ -172,3 +172,19 @@
  .rd .rtools::-webkit-scrollbar,.rd .tools::-webkit-scrollbar{display:block;height:5px}
  .rd .rtools::-webkit-scrollbar-thumb,.rd .tools::-webkit-scrollbar-thumb{background:#B8913F66;border-radius:99px}
 }
+/* Read page side column: short People and places + Key words under the journal (the Guide keeps the full versions) */
+.rdq{background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 16px 14px}
+.rdq-s{padding-top:12px}.rdq-s+.rdq-s{margin-top:12px;border-top:1px solid var(--line)}
+.rdq h3{margin:0 0 4px;font:700 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a6a24;display:flex;align-items:center;gap:8px}
+.rdq h3 i{font-style:normal;background:#F4EFE2;color:var(--ink);border-radius:99px;padding:1px 8px;font-size:11px;letter-spacing:0}
+.rdq .nmlist{display:block}.rdq .nmgrp{margin-top:10px}.rdq .nmgrp>b{margin-bottom:5px}
+.rdq .nmcs{gap:5px}.rdq .nmc{padding:4px 10px;font-size:12.5px}
+.rdq .kwquick{gap:10px;margin-top:8px}
+.rdq .kwchips{gap:6px}
+.rdq .kwq{display:inline-flex;align-items:center;gap:6px;background:#FBF7EA;border:1px solid var(--line);border-radius:99px;padding:3px 4px 3px 6px;font:500 12.5px Inter,sans-serif;color:var(--ink)}
+.rdq .kwq em{font-style:normal;color:var(--mute);font-size:11.5px}
+.rdq .kwq .kwsw{width:16px;height:16px;border-width:1.5px}
+.rdq .kwqx{background:none;border:0;box-shadow:none;color:var(--mute);font-size:11px;padding:3px 6px;border-radius:99px;cursor:pointer}
+.rdq .kwqx:hover{color:#B3261E;background:#FDECEA}
+.rdq .kwchip{padding:4px 10px;font-size:12.5px}
+.rdq .kwadd .srch{padding:7px 12px;font-size:13px}.rdq .kwadd .g{padding:7px 14px;font-size:13px}

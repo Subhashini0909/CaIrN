@@ -46,7 +46,7 @@ const L='A-Za-z\\u00C0-\\u024F',RC=new Map();
 const rx=(f,ci)=>{const k=(ci?'i:':'s:')+f;let r=RC.get(k);if(!r){r=new RegExp(`(^|[^${L}])(${f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})(s|es)?(?:['\u2019]s?)?(?![${L}])`,ci?'gi':'g');RC.set(k,r)}r.lastIndex=0;return r};
 // Modern renderings that the NLT/NIV use for names the KJV spells differently (record name -> other spellings). Keyed by type:name.
 const ALIAS={'p:Ahasuerus':['Xerxes'],'l:Cush':['Ethiopia','Nubia'],'l:Syria':['Aram'],'l:Chaldea':['Babylonia'],'l:Shinar':['Babylonia'],'l:Mizraim':['Egypt'],'l:Zoar':['Bela'],'l:Sion':['Zion'],'l:Hellas':['Greece'],'l:Javan':['Greece'],'l:Kittim':['Cyprus'],'l:Elam':['Persia'],'p:Huram':['Hiram'],'p:Oshea':['Joshua'],'p:Salathiel':['Shealtiel'],'p:Jimnah':['Imnah']};
-const alias=e=>ALIAS[e.t+':'+e.n]||[];
+const alias=e=>ALIAS[e.t+':'+e.n]||[];NM.alias=alias;
 const skel=w=>w.toLowerCase().replace(/ph/g,'f').replace(/ch|ck|k|q/g,'c').replace(/th/g,'t').replace(/sh/g,'s').replace(/h/g,'').replace(/[yj]/g,'i').replace(/(.)\1+/g,'$1');
 let KNOWN=null,CHI=null;
 const NOFB=/^(Jesus|Christ|Lord|God|Mark)$/;
