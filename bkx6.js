@@ -1,5 +1,6 @@
 /* More study cards, attached to the books where they help. Same format as bkx5: Tiles are Title|Reference|Text, one per line. Original wording.
-   Cards here: names, covenants, women, prayers, lordsprayer, resurrection, mountains, titles, angels, signs, story.
+   Cards in this file: names, covenants, women, prayers, lordsprayer, resurrection, mountains, titles, angels, signs, story;
+   and (Part 2 below) isaiah, jeremiah, lamentations, ezekiel, minor, ecclesiastes, songofsongs, hebrews, prison, pastoral, thess, kingschr, elijah.
    Loaded after bkx5.js and readguide.js. Add a card by adding one entry to C and its books to AT. */
 (function(){
 const mk=(t,s,r,v,tiles,keys)=>({t,s,r,v,it:tiles.trim().split('\n').map(l=>{const p=l.split('|');return[p[0],p[1],p.slice(2).join('|')]}),k:keys.trim().split('\n')});
@@ -204,5 +205,238 @@ Jesus is the centre, the one the story points to
 The ending answers the beginning: paradise lost becomes paradise restored`)
 };
 const AT={0:['names','covenants','women','prayers','angels','story'],1:['names','covenants','women','prayers','mountains','angels'],4:['mountains'],5:['women','mountains'],6:['women','angels'],7:['women'],8:['women','prayers','mountains'],9:['covenants'],10:['prayers','mountains'],11:['prayers'],12:['prayers'],15:['prayers'],16:['women'],18:['names','prayers','mountains','angels'],22:['titles'],23:['covenants','names'],25:['names','covenants'],26:['prayers','angels'],31:['prayers'],34:['prayers'],37:['mountains'],39:['lordsprayer','prayers','resurrection','mountains','titles','angels'],40:['resurrection','titles'],41:['lordsprayer','prayers','women','resurrection','mountains','titles','angels'],42:['signs','resurrection','prayers','titles','women'],43:['prayers','resurrection','mountains','angels','story','women'],44:['women'],45:['resurrection'],46:['covenants'],47:['covenants'],48:['prayers'],49:['prayers','titles'],53:['titles'],57:['covenants','titles','angels'],65:['story','titles','angels']};
+if(window.BKG){Object.assign(window.BKG.CARDS,C);const a=window.BKG.AT=window.BKG.AT||{};for(const k in AT)a[k]=(a[k]||[]).concat(AT[k].filter(x=>!(a[k]||[]).includes(x)))}
+})();
+
+/* ---- Part 2: cards for books that only had a shared or narrow card ----
+   Cards here: isaiah, jeremiah, lamentations, ezekiel, minor, ecclesiastes, songofsongs, hebrews,
+   prison, pastoral, thess, kingschr, elijah. Also attaches the existing "proverbs" card (bkx5) to Proverbs. */
+(function(){
+const mk=(t,s,r,v,tiles,keys)=>({t,s,r,v,it:tiles.trim().split('\n').map(l=>{const p=l.split('|');return[p[0],p[1],p.slice(2).join('|')]}),k:keys.trim().split('\n')});
+const C={
+isaiah:mk('Isaiah at a Glance','Judgment, comfort and hope','Isaiah 1–66','Isaiah 40:31',`
+The call of Isaiah|Isaiah 6:1–8|Isaiah sees the Lord high and lifted up, is cleansed, and answers, “Here am I. Send me.”
+Peace among the nations|Isaiah 2:2–4|Nations stream to the Lord’s house and turn their swords into plowshares.
+A sign called Immanuel|Isaiah 7:14|A child is promised to David’s family and named “God with us”. Matthew applies this to Jesus (Matthew 1:22–23).
+A child is born|Isaiah 9:6–7|A coming king is called Wonderful Counselor, Mighty God, Everlasting Father and Prince of Peace.
+The shoot from Jesse|Isaiah 11:1–10|A king from David’s line rules with justice, and the earth fills with the knowledge of the Lord.
+Comfort my people|Isaiah 40:1–11|The second half of the book opens with comfort, and God comes as a shepherd who carries his lambs.
+No one like the Lord|Isaiah 40:25–31|The Creator never grows tired, and those who wait for him find new strength.
+The Servant of the Lord|Isaiah 42:1–4|A gentle servant brings justice to the nations. More Servant songs are in chapters 49, 50 and 52–53.
+The suffering Servant|Isaiah 53:1–12|He is wounded for the wrongs of others and carries them. The New Testament sees Jesus here (Acts 8:32–35; 1 Peter 2:24).
+Come to the waters|Isaiah 55:1–9|A free invitation to everyone who is thirsty, with the reminder that God’s ways are higher than ours.
+Good news for the poor|Isaiah 61:1–3|The Lord’s anointed brings good news and freedom. Jesus read these words in Nazareth (Luke 4:16–21).
+New heavens and a new earth|Isaiah 65:17–25|God promises to make a new world where weeping and crying are no more.`,
+`Chapters 1–39 mostly warn of judgment; chapters 40–66 mostly bring comfort and hope
+Isaiah is quoted often in the New Testament, especially about the coming king and the Servant
+The Servant songs point forward to one who suffers for others
+Isaiah holds God’s holiness and God’s mercy together`),
+
+jeremiah:mk('Jeremiah: The Weeping Prophet','A costly message, and a new covenant','Jeremiah 1–52','Jeremiah 31:33',`
+Called before birth|Jeremiah 1:4–10|God knew Jeremiah before he was born and set him apart, even though he felt too young to speak.
+The temple sermon|Jeremiah 7:1–15|He warns that the temple will not protect people who keep doing wrong.
+The linen belt|Jeremiah 13:1–11|A ruined belt becomes a picture of a people who have lost their closeness to God.
+The potter and the clay|Jeremiah 18:1–11|At the potter’s house God shows he can reshape a nation that turns back to him.
+Fire in my bones|Jeremiah 20:7–9|Jeremiah wants to be silent, but God’s word burns inside him until he speaks.
+The yoke of Babylon|Jeremiah 27:1–11; 28:1–17|He wears a wooden yoke to show that Babylon will rule for a time, and he stands against a prophet who promises a quick end.
+A letter to the exiles|Jeremiah 29:4–14|Build homes, seek the good of the city, and trust that God has a future and a hope for his people.
+The new covenant|Jeremiah 31:31–34|God promises to write his law on their hearts and forgive their sins. Hebrews 8 and Luke 22:20 point to Jesus.
+A field in Anathoth|Jeremiah 32:6–15|With Jerusalem under siege, he buys a field as a sign that people will one day own land here again.
+The scroll burned|Jeremiah 36:1–32|King Jehoiakim cuts up and burns the scroll, and Jeremiah dictates it all over again.
+Lowered into a cistern|Jeremiah 38:1–13|Officials leave him in a muddy pit, and Ebed-Melech, a foreign servant, speaks up and rescues him.
+The fall of Jerusalem|Jeremiah 39:1–10; 52:1–30|Babylon breaks into the city, the temple is burned and many are taken into exile.`,
+`Jeremiah spoke through the last years of Judah and into the exile
+He is often called the weeping prophet because he felt his people’s pain
+His faithfulness cost him, yet God kept him through every trial
+The new covenant is the high point of the book`),
+
+lamentations:mk('Lamentations: Grief with Hope','Five poems about a fallen city','Lamentations 1–5','Lamentations 3:22–23',`
+The lonely city|Lamentations 1|Jerusalem sits alone with no one to comfort her, and she cries out to God.
+The Lord’s anger|Lamentations 2|The writer sees the ruin of the city as God’s judgment and weeps over it.
+Hope in the darkest hour|Lamentations 3:19–26|In the middle of the pain, the poet remembers that the Lord’s mercies never end and are new every morning.
+Wait quietly|Lamentations 3:25–33|It is good to wait for the Lord, who does not reject people forever.
+Hunger in the siege|Lamentations 4|The poet remembers how the city’s children and leaders suffered when it fell.
+Remember us|Lamentations 5|A closing prayer asks the Lord to bring his people back and renew their days.
+Written as poems|Lamentations 1–4|The first four poems follow the Hebrew alphabet, giving grief a careful shape.`,
+`Lamentations gives people words for grief and loss
+It does not hide the pain, and it does not lose hope in God
+The centre of the book (3:22–23) is among the best-loved promises of God’s faithfulness
+It is often read alongside Jeremiah`),
+
+ezekiel:mk('Ezekiel: Visions and Signs','A prophet among the exiles','Ezekiel 1–48','Ezekiel 36:26',`
+Glory by the river|Ezekiel 1:1–28|Among the exiles in Babylon, Ezekiel sees the glory of the Lord on a moving throne.
+Eating the scroll|Ezekiel 2:8–3:3|He is told to eat a scroll of God’s words, and it tastes as sweet as honey.
+A watchman for Israel|Ezekiel 3:16–21|Ezekiel is made a watchman who must warn people of danger. The call returns in chapter 33.
+Acting out the siege|Ezekiel 4:1–3|He draws a model of Jerusalem under siege, as a sign the people can see.
+The glory leaves|Ezekiel 10:18–19; 11:22–23|The glory of the Lord leaves the temple and then the city, a sad turning point.
+The shepherds of Israel|Ezekiel 34:1–16|God rebukes leaders who feed themselves and promises to shepherd his sheep himself.
+A new heart|Ezekiel 36:24–28|God promises to give his people a new heart and to put his Spirit within them.
+The valley of dry bones|Ezekiel 37:1–14|Bones come together and live, a picture of Israel’s restoration by the breath of God.
+Two sticks, one nation|Ezekiel 37:15–28|Two sticks joined in his hand picture a reunited people under one king.
+The glory returns|Ezekiel 43:1–5|In a vision of a new temple, the glory of the Lord comes back from the east.
+The river from the temple|Ezekiel 47:1–12|Water flows from the temple and grows deeper, bringing life wherever it goes.
+The Lord is there|Ezekiel 48:35|The book ends with the new name of the city, which is a promise of God’s presence.`,
+`Ezekiel speaks to people already in exile, first with warning and then with hope
+Many messages are given as signs and visions that he acts out
+God’s glory leaves in the first half and returns in the second
+The promise of a new heart and God’s Spirit looks forward to the work of Jesus`),
+
+minor:mk('The Twelve Minor Prophets','Twelve short books, one call to return','Hosea – Malachi','Micah 6:8',`
+Hosea|Hosea 3:1; 11:8|God’s faithful love is shown through a prophet whose wife is unfaithful, and through a father’s heart for his people.
+Joel|Joel 2:12–13, 28–29|A plague of locusts calls for a return to God, and Joel promises that his Spirit will be poured out on all (Acts 2:16–21).
+Amos|Amos 5:21–24|A shepherd from Tekoa says that God wants justice to roll like a river, not empty worship.
+Obadiah|Obadiah 1–4, 15|The shortest Old Testament book warns Edom that pride will fall.
+Jonah|Jonah 3:10–4:11|A reluctant prophet learns that God’s mercy reaches even Nineveh.
+Micah|Micah 6:8; 5:2|Do justice, love mercy and walk humbly with God. A ruler is promised from Bethlehem.
+Nahum|Nahum 1:7–8|Nineveh will fall, and the Lord is a refuge for those who trust him.
+Habakkuk|Habakkuk 2:4; 3:17–19|A prophet who asks hard questions learns that the righteous live by faith, and he rejoices even when the harvest fails.
+Zephaniah|Zephaniah 3:14–17|After warnings of the day of the Lord, God is pictured rejoicing over his people with singing.
+Haggai|Haggai 1:3–8|He urges the returned exiles to rebuild the temple instead of looking only after their own houses.
+Zechariah|Zechariah 9:9|Visions encourage the builders, and a humble king is promised who rides on a donkey (Matthew 21:5).
+Malachi|Malachi 3:1; 4:2|The last book promises a messenger who prepares the way, and the sun of righteousness who rises with healing.`,
+`They are called “minor” because they are short, not because they matter less
+They speak before, during and after the exile
+Common themes are justice, faithfulness and returning to the Lord
+They end by looking ahead to the coming of the Messiah`),
+
+ecclesiastes:mk('Ecclesiastes: Life Under the Sun','A Teacher asks what is worth living for','Ecclesiastes 1–12','Ecclesiastes 12:13',`
+Everything is a breath|Ecclesiastes 1:1–11|The Hebrew word often translated “meaningless” pictures a vapor: life is short and hard to grasp.
+Pleasure and work tested|Ecclesiastes 2:1–11|The Teacher tries pleasure, building and wealth, and finds that they cannot fill the heart.
+A time for everything|Ecclesiastes 3:1–8|Birth and death, weeping and laughing: life moves in seasons.
+Eternity in our hearts|Ecclesiastes 3:11|God makes everything fitting in its time and puts a sense of eternity in people’s hearts.
+Two are better than one|Ecclesiastes 4:9–12|Friends help each other, and a cord of three strands is hard to break.
+Be slow to speak to God|Ecclesiastes 5:1–7|Come to God’s house to listen and keep your promises.
+Money never satisfies|Ecclesiastes 5:10–12|Whoever loves money never has enough.
+Enjoy God’s gifts|Ecclesiastes 9:7–10|Eat, work and share life with those you love as gifts from God.
+Take wise risks|Ecclesiastes 11:1–6|Give generously and work diligently, even though you cannot control the outcome.
+Remember your Creator|Ecclesiastes 12:1–8|Remember God in the days of youth, before age and death arrive.
+The end of the matter|Ecclesiastes 12:13–14|Fear God and keep his commands, because he will bring every deed into judgment.`,
+`The Teacher looks honestly at the limits of life “under the sun”
+Work, wealth and wisdom are good gifts but make poor gods
+The book moves toward trust in God as the answer
+It is a good book for people asking whether life has a purpose`),
+
+songofsongs:mk('Song of Solomon: The Poetry of Love','A love song in the Bible','Song of Solomon 1–8','Song of Solomon 8:7',`
+The best of songs|Song of Solomon 1:1|The title calls it the Song of Songs, meaning the finest of songs.
+Longing and delight|Song of Solomon 1:2–4|Two lovers speak in turn, and a chorus of friends joins in.
+A lily among thorns|Song of Solomon 2:1–3|They praise each other with pictures from gardens and orchards.
+Winter is past|Song of Solomon 2:8–13|Spring arrives as a picture of love awakening.
+A caution|Song of Solomon 2:7; 8:4|Love should not be stirred up or awakened before its time.
+Searching in the night|Song of Solomon 3:1–5|She goes looking for the one she loves, and finds him.
+The wedding procession|Song of Solomon 3:6–11|A royal carriage arrives for a wedding day.
+A garden to cherish|Song of Solomon 4:12–5:1|Faithful marriage is pictured as a private garden, kept for one.
+A dream of loss|Song of Solomon 5:2–8|He knocks, she delays, and he is gone. She searches again.
+I am my beloved’s|Song of Solomon 6:3; 7:10|The lovers belong to each other.
+Love is strong as death|Song of Solomon 8:6–7|Love burns like a flame, and many waters cannot put it out.`,
+`The book celebrates married love as a gift from God
+It is poetry, full of pictures from nature and gardens
+Many Jewish and Christian readers have also seen it as a picture of God’s love for his people
+The voices change between the woman, the man and their friends`),
+
+hebrews:mk('Hebrews: Jesus Is Better','Why Christ is greater than all that came before','Hebrews 1–13','Hebrews 12:2',`
+Better than the prophets|Hebrews 1:1–4|God spoke in many ways long ago and has now spoken by his Son.
+Better than the angels|Hebrews 1:5–14|The Son is worshiped and rules, while angels serve.
+A warning to listen|Hebrews 2:1–4|Pay careful attention, so that we do not drift away.
+He shares our humanity|Hebrews 2:14–18|Jesus became like us, so he can help us when we are tempted.
+Better than Moses|Hebrews 3:1–6|Moses was faithful as a servant, and Jesus is faithful as the Son over God’s house.
+A rest for God’s people|Hebrews 4:1–11|God’s promised rest is still open, and we are told to enter it.
+Our great high priest|Hebrews 4:14–16|Because Jesus understands our weakness, we may come to God’s throne with confidence.
+A priest forever|Hebrews 7:1–28|Jesus is a priest like Melchizedek, whose priesthood does not end.
+A better covenant|Hebrews 8:6–13|The new covenant promised by Jeremiah is now in place.
+A better sacrifice|Hebrews 9:11–14; 10:10–14|Christ offered himself once for all, so the sacrifices no longer need to be repeated.
+Heroes of faith|Hebrews 11:1–40|Faith is shown in the lives of Abel, Noah, Abraham, Moses and many others.
+Run with endurance|Hebrews 12:1–3|Keep running the race with eyes on Jesus, who endured the cross.
+Hold on together|Hebrews 10:24–25|Meet together, encourage one another and spur each other on to love and good works.`,
+`Hebrews is a sermon written to people tempted to turn back
+The word “better” runs through the book, showing Jesus as greater than prophets, angels, Moses and the priests
+The warnings are balanced by strong encouragement
+The book points readers to look steadily at Jesus`),
+
+prison:mk('Paul’s Letters from Prison','Four letters written while Paul was held for the gospel','Ephesians, Philippians, Colossians, Philemon','Philippians 4:4',`
+Where Paul wrote from|Acts 28:30–31|Paul spent two years in Rome under guard, welcoming visitors and teaching about Jesus.
+Saved by grace|Ephesians 2:8–10|Salvation is a gift of God’s grace, received by faith and leading to good works.
+One new people|Ephesians 2:14–22|Christ breaks down the wall between Jew and Gentile, and makes them one household.
+Joy in chains|Philippians 1:12–14; 4:4–7|Even in prison Paul rejoices, and he teaches others to bring everything to God in prayer.
+The mind of Christ|Philippians 2:5–11|Christ humbled himself to the cross and was lifted up by God.
+Christ is supreme|Colossians 1:15–20|Christ is the image of the invisible God, over all creation and the head of the church.
+Set your heart above|Colossians 3:1–4|Those raised with Christ are called to fix their hearts on things above.
+A runaway slave|Philemon 8–21|Paul asks Philemon to welcome Onesimus back as a brother and not just a slave.
+The messengers|Ephesians 6:21–22; Colossians 4:7–9|Tychicus carries the letters, and Onesimus travels with him.`,
+`These letters were written from custody, most likely in Rome
+Ephesians and Colossians show who Christ is and what the church is
+Philippians is Paul’s most joyful letter, and Philemon is his most personal
+Each one shows how the gospel changes ordinary relationships`),
+
+pastoral:mk('The Pastoral Letters','Paul’s advice to Timothy and Titus','1 Timothy, 2 Timothy, Titus','2 Timothy 3:16',`
+Paul and Timothy|2 Timothy 1:1–5|Timothy’s faith began with his mother Eunice and grandmother Lois.
+Pray for everyone|1 Timothy 2:1–4|Paul urges prayers for all people, including those in authority.
+Leaders and servants|1 Timothy 3:1–13; Titus 1:5–9|Character matters more than skill, and leaders should be above reproach.
+Be an example|1 Timothy 4:12|Timothy should not let anyone look down on his youth, but set an example in speech, life and faith.
+Godliness with contentment|1 Timothy 6:6–10|Contentment is great gain, and the love of money leads people astray.
+Fan into flame|2 Timothy 1:6–7|God gives a spirit of power, love and self-control, not of fear.
+Handle the word rightly|2 Timothy 2:15|Be a worker who does not need to be ashamed and who explains the truth correctly.
+Scripture is God-breathed|2 Timothy 3:14–17|It is useful for teaching, correcting and training for good works.
+Finishing the race|2 Timothy 4:6–8|Near the end of his life, Paul says he has fought the good fight and kept the faith.
+Grace teaches us|Titus 2:11–14|God’s grace brings salvation and trains us to live self-controlled and upright lives.
+Ready for good works|Titus 3:1–8|Believers are saved by God’s mercy and should be devoted to doing good.`,
+`They are called “pastoral” because they guide church leaders
+Timothy was in Ephesus and Titus in Crete (1 Timothy 1:3; Titus 1:5)
+They stress sound teaching, steady character and practical goodness
+2 Timothy is Paul’s last letter, written with the end of his life in view`),
+
+thess:mk('Thessalonians: Waiting for the Lord','Two short letters to a young church','1 & 2 Thessalonians','1 Thessalonians 4:16–17',`
+Faith, love and hope|1 Thessalonians 1:2–3|Paul thanks God for their work of faith, labor of love and steady hope.
+A church that spread the word|1 Thessalonians 1:6–10|They turned from idols to serve the living God and to wait for his Son.
+Gentle like a mother|1 Thessalonians 2:7–12|Paul cared for them like a nurse caring for her children, and like a father.
+Timothy brings good news|1 Thessalonians 3:6–10|News of their faith and love encourages Paul in his own troubles.
+Live to please God|1 Thessalonians 4:1–8|They are called to holiness in daily life.
+Love and quiet work|1 Thessalonians 4:9–12|Keep loving one another, and live quietly and earn your own living.
+The Lord’s return|1 Thessalonians 4:13–18|Believers who have died are not lost, and this brings comfort.
+Be ready|1 Thessalonians 5:1–11|The day of the Lord comes like a thief, so stay awake and be self-controlled.
+Short instructions|1 Thessalonians 5:16–24|Rejoice always, pray continually, and give thanks in all circumstances.
+Do not be shaken|2 Thessalonians 2:1–3|Do not be alarmed by false reports that the day of the Lord has already come.
+Stand firm|2 Thessalonians 2:13–17|Hold to the teachings Paul passed on, and trust God to strengthen them.
+Keep working|2 Thessalonians 3:6–13|Those who can work should do so, and not live off others.`,
+`These are among Paul’s earliest letters
+Both speak about the return of Jesus, to comfort and to encourage readiness
+Paul links hope for the future with everyday faithfulness
+The church was young and under pressure, yet Paul thanks God for them`),
+
+kingschr:mk('Kings and Chronicles Compared','One history, told in two ways','1 Kings – 2 Chronicles','2 Chronicles 7:14',`
+Solomon builds the temple|1 Kings 6–8; 2 Chronicles 3–7|Both books give the temple a central place, ending with the glory of God filling the house.
+The kingdom divides|1 Kings 12:1–24; 2 Chronicles 10|Rehoboam answers harshly, and the northern tribes follow Jeroboam.
+Elijah at Mount Carmel|1 Kings 18:20–40|Elijah calls the people to choose between the Lord and Baal, and fire falls from heaven.
+The fall of Samaria|2 Kings 17:1–23|The northern kingdom is taken by Assyria because the people ignored the Lord.
+Hezekiah trusts God|2 Kings 18–19; 2 Chronicles 29–32|He cleanses the temple and prays when Assyria threatens Jerusalem.
+Josiah finds the Book|2 Kings 22–23; 2 Chronicles 34–35|The law is found in the temple, and Josiah leads the people back to the covenant.
+Jerusalem falls|2 Kings 25; 2 Chronicles 36:15–21|Babylon destroys the city and takes the people into exile.
+A light for David’s line|2 Kings 25:27–30|The books end with the exiled king Jehoiachin shown kindness in Babylon.
+Roots of the people|1 Chronicles 1–9|Chronicles begins with family lists that remind the returned exiles who they are.
+A call to humble themselves|2 Chronicles 7:14|If God’s people humble themselves and pray, he promises to hear and heal their land.
+A way home|2 Chronicles 36:22–23|Chronicles ends with the decree of Cyrus, inviting the exiles to go back and rebuild.`,
+`Kings explains why the kingdoms fell, judging each king by faithfulness to the Lord
+Chronicles retells the story for people who have returned, focusing on David’s line, the temple and worship
+Reading both together gives the fuller picture
+Both end with exile and a note of hope`),
+
+elijah:mk('Elijah and Elisha','Two prophets among the kings','1 Kings 17 – 2 Kings 13','1 Kings 19:12',`
+Elijah announces a drought|1 Kings 17:1|Elijah tells King Ahab that there will be no rain until he says so.
+Fed by ravens|1 Kings 17:2–6|God provides for Elijah by the brook Cherith.
+The widow’s flour and oil|1 Kings 17:8–24|Elijah stays with a widow whose supplies never run out, and her son is restored to life.
+Fire on Carmel|1 Kings 18:20–40|On Mount Carmel the people see that the Lord is God.
+A gentle whisper|1 Kings 19:9–18|At Mount Horeb God speaks to the discouraged prophet in a quiet voice, not in wind, quake or fire.
+Naboth’s vineyard|1 Kings 21|Ahab and Jezebel take a man’s vineyard unjustly, and Elijah confronts them.
+A chariot of fire|2 Kings 2:1–12|Elijah is taken up to heaven in a whirlwind.
+Elisha takes the cloak|2 Kings 2:13–15|Elisha picks up Elijah’s cloak and carries on his work.
+The widow’s oil|2 Kings 4:1–7|A widow’s small jar of oil fills every vessel she can borrow.
+A son restored|2 Kings 4:8–37|A woman who showed hospitality to Elisha receives a son, and later he is raised.
+Naaman is healed|2 Kings 5:1–19|A commander from Syria washes in the Jordan and is cleansed.
+Horses and chariots of fire|2 Kings 6:8–23|Elisha’s servant sees that “those with us are more than those with them.”`,
+`Elijah and Elisha speak for God to a nation that has turned to Baal
+Their stories show God’s care for the poor, the foreigner and the discouraged
+God is shown as a God of power and of gentleness
+Jesus mentions both prophets (Luke 4:25–27)`)
+};
+const AT={10:['elijah','kingschr'],11:['elijah','kingschr'],12:['kingschr'],13:['kingschr'],19:['proverbs'],20:['ecclesiastes'],21:['songofsongs'],22:['isaiah'],23:['jeremiah'],24:['lamentations'],25:['ezekiel'],27:['minor'],28:['minor'],29:['minor'],30:['minor'],31:['minor'],32:['minor'],33:['minor'],34:['minor'],35:['minor'],36:['minor'],37:['minor'],38:['minor'],48:['prison'],49:['prison'],50:['prison'],56:['prison'],51:['thess'],52:['thess'],53:['pastoral'],54:['pastoral'],55:['pastoral'],57:['hebrews']};
 if(window.BKG){Object.assign(window.BKG.CARDS,C);const a=window.BKG.AT=window.BKG.AT||{};for(const k in AT)a[k]=(a[k]||[]).concat(AT[k].filter(x=>!(a[k]||[]).includes(x)))}
 })();
