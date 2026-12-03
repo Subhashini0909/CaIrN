@@ -216,18 +216,21 @@ const exEvents=(bk,ch)=>{if(exEv.d===null){if(!exEv.p){exEv.p=1;fetch('events.js
 const taLoad={};
 // Tamil card data lives in ta-NN.js (window.CHAPTA[book][chapter-1] = [summary, who, why, [[name, note],...]]); books without a file keep the English card
 const taGet=(bk,ch)=>{if(ST.ver!=='TAM')return null;const d=(window.CHAPTA||{})[bk];if(!d&&!taLoad[bk]){taLoad[bk]=1;const e=document.createElement('script');e.src='ta-'+String(bk).padStart(2,'0')+'.js';e.onload=e.onerror=()=>{taLoad[bk]=2;if(U.sub==='read'&&ST.bk===bk&&typeof rr==='function')rr()};document.head.appendChild(e)}return d&&d[ch-1]||null};
+let ckLoad=0;const ent=x=>`<div class="chc"><b>${esc(x[0])}</b><p>${esc(x[1])}</p></div>`;
 const chapIntro=()=>{const bk=ST.bk,d=(window.CHAPINFO||{})[bk],again=()=>{if(U.sub==='read'&&ST.bk===bk&&typeof rr==='function')rr()},ta=taGet(bk,ST.ch);
  if(!d&&!ta&&chapLoad[bk]!==2){if(!chapLoad[bk]){chapLoad[bk]=1;const e=document.createElement('script');e.src='ch-'+String(bk).padStart(2,'0')+'.js';e.onload=()=>{if(!(window.CHAPINFO||{})[bk])chapLoad[bk]=2;again()};e.onerror=()=>{chapLoad[bk]=2;again()};document.head.appendChild(e)}return ''}
  const c=d&&d[ST.ch-1],T=!!ta;let a='',w='',y='';
+ if(c&&!window.CHAPKEY&&!ckLoad){ckLoad=1;const e=document.createElement('script');e.src='chapkeys.js';e.onload=again;e.onerror=again;document.head.appendChild(e)}
+ const k=!T&&c&&window.CHAPKEY&&(window.CHAPKEY[bk]||[])[ST.ch-1]||null,kp=k?(k[2]||[]).map(i=>c[1][i]).filter(Boolean):[];
  if(T){a=exSent(ta[0],260);w=ta[1];y=ta[2]}
- else if(c){a=exSent(c[0],190);w=exList((c[1]||[]).map(x=>String(x[0]).replace(/\s*\([^)]*\)/g,'')).slice(0,3))}
+ else if(c){a=exSent(c[0],190);w=exList((k?kp:(c[1]||[])).map(x=>String(x[0]).replace(/\s*\([^)]*\)/g,'')).slice(0,3))}
  else{const ev=exEvents(bk,ST.ch);if(ev===null)return '';if(ev.length){a='In this chapter: '+ev.map(e=>e.t).join('; ')+'.';w=exList([...new Set(ev.flatMap(e=>e.who||[]))].slice(0,4))}}
  if(!a)return '';
  const L=T?['இந்தப் பகுதியின் விளக்கம்','என்ன நடக்கிறது','யார் பேசுகிறார்','ஏன் முக்கியம்','அதிகாரச் சுருக்கமும் கதாபாத்திர ஆய்வும்','கதாபாத்திர ஆய்வு']:['Explain this passage','What is happening','Who is speaking','Why it matters','Chapter summary and character study','Character study'],lg=T?' lang="ta"':'';
  const bi=(window.BOOKINFO||[])[bk];if(!T)y=c&&typeof c[2]==='string'&&c[2]?c[2]:((window.CHAPWHY||{})[bk]||{})[ST.ch]?window.CHAPWHY[bk][ST.ch]:bi&&bi[4]?`It builds the book’s main theme — ${bi[4]}.`:'';
  const row=(l,v)=>v?link(`<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`):'',ds=T?ta:c;
- const card=`<section class="exp"${lg} aria-label="${L[0]}"><h3>${L[0]}</h3><dl>${row(L[1],a)}${row(L[2],w)}${row(L[3],y)}</dl></section>`;
- return card+(!T&&window.JRN?JRN.html(bk,ST.ch):'')+(ds?`<details class="chintro"${lg} ${U.chopen?'open':''}><summary>${L[4]}</summary>${link(`<p class="chs">${esc(ds[0])}</p>`)}<h3>${L[5]}</h3>${(T?ta[3]:c[1]).map(x=>`<div class="chc"><b>${esc(x[0])}</b><p>${esc(x[1])}</p></div>`).join('')}</details>`:'')};
+ const card=`<section class="exp"${lg} aria-label="${L[0]}"><h3>${L[0]}</h3><dl>${row(L[1],a)}${row(k?'People and places':L[2],w)}${row(L[3],y)}</dl></section>`;
+ return card+(!T&&window.JRN?JRN.html(bk,ST.ch):'')+(ds?`<details class="chintro"${lg} ${U.chopen?'open':''}><summary>${k?'Chapter summary and key ideas':L[4]}</summary>${link(`<p class="chs">${esc(ds[0])}</p>`)}${k?`<h3>Key ideas</h3>${ent(['Main teaching',k[0]])}${ent(['What it shows about God',k[1]])}${kp.length?`<h3>People and places</h3>${kp.map(ent).join('')}`:''}`:`<h3>${L[5]}</h3>${(T?ta[3]:c[1]).map(ent).join('')}`}</details>`:'')};
 document.addEventListener('toggle',e=>{const c=e.target.classList;if(!c)return;if(c.contains('chintro'))U.chopen=e.target.open;if(c.contains('bkabout'))U.abt={k:ST.bk+':'+ST.ch,o:e.target.open}},true);
 const bkExtras=()=>{const X=window.BKX;if(!X)return{h:'',on:0};X.warm(()=>{typeof rr==='function'&&rr()});
  const mp=X.maps(ST.bk),tc=X.tlCount(ST.bk),k=U.bkx&&U.bkx.bk===ST.bk?U.bkx.k:null,btn=(a,ic,l)=>`<button class="g s ${k===a?'on':''}" data-sx="bkx:${a}" aria-pressed="${k===a}">${ic} ${l}</button>`;
