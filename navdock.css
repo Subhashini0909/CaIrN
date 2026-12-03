@@ -153,3 +153,22 @@
 .cgsum>h3{margin:4px 0 10px;font:600 16px var(--serif,Georgia,serif);color:var(--ink)}
 .cgsum .chc{margin:0 0 10px;padding:10px 14px;border-radius:12px;background:#FBF5E4;border-left:3px solid var(--gold,#B8913F)}
 .cgsum .chc b{display:block;font:600 16px var(--serif,Georgia,serif);color:var(--ink)}.cgsum .chc p{margin:3px 0 0;font-size:14px;line-height:1.55;color:#3a3f55}
+/* Reader toolbars on desktop: wrap instead of hiding buttons behind a scroll that has no scrollbar.
+   (The slim nowrap row above is for phones/tablets, where swiping works.) */
+@media(min-width:861px){
+ .rd .rdh{flex-wrap:wrap;max-width:100%;row-gap:8px}
+ .rd .rdh>*{min-width:0}
+ .rd .rdh .pick{flex:1 1 280px}
+ .rd .rdh .tools{flex-wrap:wrap;flex:0 1 auto;max-width:100%;row-gap:6px;justify-content:flex-end}
+ .rd .rdh .tools button{flex:none}
+ .rd .rtools{flex-wrap:wrap;overflow-x:visible;overflow-y:visible;-webkit-mask-image:none;mask-image:none;row-gap:8px;max-width:100%}
+ .rd .rtools .rtg{flex:0 1 auto;flex-wrap:wrap;row-gap:6px}
+ .rd .rtools .rtb{flex-wrap:wrap;row-gap:6px}
+ .rd .rtools .rtg-hl .rtb{flex-wrap:wrap}
+}
+/* Narrow screens keep the swipe row, but give mouse/trackpad users a visible thin scrollbar and let the fade mask go */
+@media(max-width:860px){
+ .rd .rtools,.rd .tools{scrollbar-width:thin;scrollbar-color:#B8913F66 transparent;padding-bottom:8px}
+ .rd .rtools::-webkit-scrollbar,.rd .tools::-webkit-scrollbar{display:block;height:5px}
+ .rd .rtools::-webkit-scrollbar-thumb,.rd .tools::-webkit-scrollbar-thumb{background:#B8913F66;border-radius:99px}
+}
