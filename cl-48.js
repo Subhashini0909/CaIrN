@@ -1,0 +1,10 @@
+/* Ephesians: per-chapter main idea, key verse, Christ connection and reflection questions.
+   Format per chapter: [main idea, key verse (verse or range in this chapter, KJV numbering), Christ connection, [questions]] */
+(window.CHAPLENS=window.CHAPLENS||{})[48]=[
+["God blessed us \"with all spiritual blessings in heavenly places in Christ\": he chose us, adopted us and sealed us with the Spirit.", "3", "Jesus is the one in whom we have redemption through his blood (Ephesians 1:7).", ["Which blessing is most meaningful to you?", "How do you respond to being chosen?"]],
+["\"By grace are ye saved through faith; and that not of yourselves: it is the gift of God... we are his workmanship.\"", "8-9", "Jesus is our peace and the one who brings us near by his blood (Ephesians 2:13-14).", ["What is your part and God's part?", "How does Paul say Gentiles and Jews are one?"]],
+["Paul prays that Christ may dwell in your hearts by faith, and that you may know \"the love of Christ, which passeth knowledge\".", "17-19", "Jesus is the one whose love we are to know (Ephesians 3:19).", ["How do you grasp his love?", "What does Paul ask for?"]],
+["Paul urges unity: \"one Lord, one faith, one baptism\", and says to put off the old self and put on the new, \"speaking the truth in love\".", "15", "Jesus gives gifts to equip his church, and is the head (Ephesians 4:11-16).", ["How do you protect unity?", "What do you put off and put on?"]],
+["\"Be ye therefore followers of God, as dear children\", walk in love and light, and be filled with the Spirit; husbands, love your wives as Christ loved the church.", "2", "Jesus loved us and gave himself for us (Ephesians 5:2,25).", ["How do you walk in love?", "What does Christ's love for the church teach about marriage?"]],
+["Paul says to children and parents, slaves and masters, and then \"be strong in the Lord, and in the power of his might\": put on the armour of God.", "10-11", "Jesus is the Lord whose power we stand in (Ephesians 6:10).", ["How do you stand in the evil day?", "What piece of armour do you need?"]]
+];

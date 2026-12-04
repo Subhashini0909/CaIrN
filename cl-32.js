@@ -1,0 +1,11 @@
+/* Micah: per-chapter main idea, key verse, Christ connection and reflection questions.
+   Format per chapter: [main idea, key verse (verse or range in this chapter, KJV numbering), Christ connection, [questions]] */
+(window.CHAPLENS=window.CHAPLENS||{})[32]=[
+["God comes down to judge Samaria and Jerusalem for idolatry, and Micah laments.", "3", "Jesus came down from heaven to bring salvation (John 3:13).", ["What do you notice about God's coming?", "How does Micah respond to judgment?"]],
+["Micah condemns those who plot to seize land and houses, and promises that the King will go before his people like a shepherd.", "13", "Jesus is the King who goes before his people and breaks open the way (John 10:3-4).", ["How does greed show up in your life?", "What does the promise of the King give you?"]],
+["Micah rebukes leaders who devour the people, and says he is full of power by the Spirit of the LORD.", "8", "Jesus was anointed by the Spirit to proclaim justice (Luke 4:18).", ["What do you do when leaders fail?", "How does the Spirit give courage?"]],
+["In the last days the mountain of the Lord will be established, and everyone will sit under their vine and fig tree, unafraid.", "4", "Jesus is the Prince of Peace who brings this hope (Isaiah 9:6).", ["What would peace look like for you?", "How do you walk in God's name now?"]],
+["A ruler will come from Bethlehem Ephrathah, \"whose goings forth have been from of old, from everlasting\".", "2", "Matthew applies this to the birth of Jesus (Matthew 2:5-6).", ["What does it mean that the ruler comes from small Bethlehem?", "How does God use small places?"]],
+["God asks what he requires: \"to do justly, and to love mercy, and to walk humbly with thy God\".", "8", "Jesus fulfils justice, mercy and humility (Matthew 23:23; Philippians 2:8).", ["Which of the three do you need to grow in?", "How do you answer God's case against his people?"]],
+["Micah laments, but trusts in the Lord: \"Who is a God like unto thee, that pardoneth iniquity?\"", "18-19", "Jesus is the pardon that casts our sins into the depths of the sea (Colossians 2:13-14).", ["What does it mean to be pardoned?", "How do you wait for the God of your salvation?"]]
+];

@@ -1,0 +1,10 @@
+/* Galatians: per-chapter main idea, key verse, Christ connection and reflection questions.
+   Format per chapter: [main idea, key verse (verse or range in this chapter, KJV numbering), Christ connection, [questions]] */
+(window.CHAPLENS=window.CHAPLENS||{})[47]=[
+["Paul is astonished that the Galatians are turning to another gospel and says his gospel came \"by the revelation of Jesus Christ\".", "12", "Jesus gave himself for our sins to deliver us from this present evil age (Galatians 1:4).", ["What distorts the gospel today?", "How did Paul receive it?"]],
+["Paul recounts the council at Jerusalem and confronting Peter, saying, \"I am crucified with Christ: nevertheless I live; yet not I, but Christ liveth in me\".", "20", "Jesus loved me and gave himself for me (Galatians 2:20).", ["What does it mean to be crucified with Christ?", "How are we justified?"]],
+["Abraham's offspring are those of faith; \"Christ hath redeemed us from the curse of the law, being made a curse for us\".", "13", "Jesus became a curse for us so the blessing of Abraham comes to the Gentiles (Galatians 3:13-14).", ["How does the law lead you to Christ?", "What does it mean to be \"all one in Christ Jesus\"?"]],
+["\"When the fulness of the time was come, God sent forth his Son\", so that we might receive adoption as sons.", "4-5", "Jesus was born under the law to redeem those under the law (Galatians 4:4-5).", ["What difference does it make to be a child, not a slave?", "How do you avoid going back to old ways?"]],
+["\"Stand fast therefore in the liberty wherewith Christ hath made us free\", and \"the fruit of the Spirit is love, joy, peace\".", "1", "Jesus set us free, and the fruit of the Spirit comes from life in him (Galatians 5:22-25).", ["What fruit of the Spirit do you most need?", "How do you walk by the Spirit?"]],
+["Paul says to bear one another's burdens, \"whatsoever a man soweth, that shall he also reap\", and \"God forbid that I should glory, save in the cross of our Lord Jesus Christ\".", "14", "Jesus is the cross in which Paul boasts and the new creation (Galatians 6:14-15).", ["Whose burden might you bear?", "What do you sow?"]]
+];

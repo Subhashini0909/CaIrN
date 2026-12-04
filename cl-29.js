@@ -1,0 +1,13 @@
+/* Amos: per-chapter main idea, key verse, Christ connection and reflection questions.
+   Format per chapter: [main idea, key verse (verse or range in this chapter, KJV numbering), Christ connection, [questions]] */
+(window.CHAPLENS=window.CHAPLENS||{})[29]=[
+["God judges Damascus, Gaza, Tyre, Edom and Ammon for atrocities in their wars.", "3", "Jesus is the judge of all nations (Acts 17:31).", ["What does God's judgment of nations say about human cruelty?", "How do you respond to the idea that God cares about justice for all?"]],
+["God judges Moab, Judah and Israel, for selling \"the righteous for silver, and the poor for a pair of shoes\".", "6", "Jesus was sold for silver (Matthew 26:15).", ["How do you see the vulnerable being sold in your world?", "What does the passage say about privilege and responsibility?"]],
+["\"Can two walk together, except they be agreed?\" and the Lord reveals his plans to his prophets.", "3", "Jesus walks with his people and reveals the Father's plans (Luke 24:15; John 15:15).", ["What does it mean to walk with God?", "How does God warn before judging?"]],
+["God rebukes the wealthy women of Samaria, and calls Israel to \"prepare to meet thy God\".", "12", "Jesus will return as judge, and we should be ready (Matthew 24:44).", ["How do you prepare to meet God?", "How do you respond to warnings that were not heeded?"]],
+["\"Let judgment run down as waters, and righteousness as a mighty stream\" - God hates empty festivals.", "24", "Jesus calls us to justice, mercy and faithfulness (Matthew 23:23).", ["How could you pursue justice in the world?", "How do you worship in a way God accepts?"]],
+["God warns the complacent who lie on beds of ivory and are \"not grieved for the affliction of Joseph\".", "6", "Jesus grieved over the afflicted and over Jerusalem (Luke 19:41).", ["Where are you comfortable while others suffer?", "How does complacency blind us?"]],
+["A plumb line is set among God's people, and Amos, a herdsman, is told to stop prophesying at Bethel.", "8", "Jesus is the measure of what is true and straight (Colossians 1:15-19).", ["What does God's plumb line show?", "How do you respond to correction?"]],
+["A basket of summer fruit pictures the end of Israel, and God warns of a famine \"of hearing the words of the LORD\".", "11", "Jesus is the Bread of life and the Word of God (John 6:35).", ["What do you hunger for?", "How do you value God's word?"]],
+["God's judgment cannot be escaped, but he promises to raise up David's fallen tent and bring back his people.", "11", "James quotes this to show the Gentiles joining Christ's people (Acts 15:16-17).", ["How does the book end in hope?", "What does God promise to rebuild?"]]
+];

@@ -1,0 +1,9 @@
+/* 1 Peter: per-chapter main idea, key verse, Christ connection and reflection questions.
+   Format per chapter: [main idea, key verse (verse or range in this chapter, KJV numbering), Christ connection, [questions]] */
+(window.CHAPLENS=window.CHAPLENS||{})[59]=[
+["Peter praises God for \"a lively hope by the resurrection of Jesus Christ from the dead\" and says we were redeemed with \"the precious blood of Christ\".", "3", "Jesus is the lamb without blemish who redeems us (1 Peter 1:18-19).", ["What does a living hope mean?", "How do you respond to trials?"]],
+["Peter calls believers \"living stones\" and \"a royal priesthood\", and says Jesus \"bare our sins in his own body on the tree\".", "9", "Jesus is the living stone, chosen and precious, the cornerstone (1 Peter 2:4-6,24).", ["What does it mean to be God's own people?", "How do you follow Jesus' example in suffering?"]],
+["Peter instructs wives and husbands and says, \"be ready always to give an answer to every man that asketh you a reason of the hope that is in you\".", "15", "Jesus suffered once for sins, the righteous for the unrighteous, to bring us to God (1 Peter 3:18).", ["How do you share your hope?", "How do you do good in suffering?"]],
+["Peter says, \"Beloved, think it not strange concerning the fiery trial\", and, \"if any man suffer as a Christian, let him not be ashamed\".", "12-13", "Jesus suffered, and we share his sufferings in order to share his glory (1 Peter 4:13).", ["How do you respond to suffering?", "How do you love each other?"]],
+["Peter urges elders to shepherd God's flock and everyone to humble themselves: \"Casting all your care upon him; for he careth for you\".", "7", "Jesus is the chief Shepherd who will appear and give the crown of glory (1 Peter 5:4).", ["What cares can you cast?", "How do you resist the devil?"]]
+];

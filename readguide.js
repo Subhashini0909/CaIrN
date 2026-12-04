@@ -76,12 +76,12 @@ const html=(bk,ch)=>{if(typeof BIB==='undefined'||!BIB[bk])return '';css();
  const th=bi&&bi[4]?` The book’s main theme: ${bi[4]}.`:'';
  const L=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
  const here=(ppl.length?`<p>People in this chapter: <b>${esc(ppl.join(', '))}</b>.</p>`:'')+(kv.length?`<p>Key verse here: <b>${kv.map(v=>esc(v[0])).join('; ')}</b> (${esc(kv[0][1])}).</p>`:'');
- const open=OPEN===null?false:OPEN;
+ const open=OPEN===null?false:OPEN,cl=((window.CHAPLENS||{})[bk]||[])[ch-1]; /* when this chapter has its own questions (cl-NN.js), they are shown in the chapter card at the top, so the genre questions are skipped here */
  return `<details class="rguide" data-rg ${open?'open':''}><summary>How to read this chapter · ${esc(g.n)}</summary><div class="rgb">
 <section class="rg1"><h4>1 · Before you read</h4><ol><li>Pray: “Lord, open my eyes to see you in this chapter.”</li><li>${esc(pos+th)}</li><li>${esc(g.tip)}</li></ol></section>
 <section class="rg2"><h4>2 · While you read</h4>${L(g.look)}${here}<p class="rgm">Tip: read it twice, once for the big picture and once slowly. You can tap “Listen” or “Compare” above.</p></section>
-<section class="rg3"><h4>3 · Pause and ask</h4><ol>${g.q.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>
-<section class="rg4"><h4>4 · After you read</h4><ul><li>Pick one verse that stood out.</li><li>Write one truth about God and one step for today.</li><li>Pray it back to God in your own words.</li></ul><div class="rgx" style="margin-top:8px"><button class="g s" data-sx="note">＋ Write a reflection</button><button class="g s" data-sx="mark">✓ Mark chapter read</button>${bi?`<button class="g s" data-ov="${bk}">📊 Book overview</button>`:''}</div></section></div></details>`+oia(bk,ch)};
+${cl?'':`<section class="rg3"><h4>3 · Pause and ask</h4><ol>${g.q.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>`}
+<section class="rg4"><h4>${cl?3:4} · After you read</h4><ul><li>Pick one verse that stood out.</li><li>Write one truth about God and one step for today.</li><li>Pray it back to God in your own words.</li></ul><div class="rgx" style="margin-top:8px"><button class="g s" data-sx="note">＋ Write a reflection</button><button class="g s" data-sx="mark">✓ Mark chapter read</button>${bi?`<button class="g s" data-ov="${bk}">📊 Book overview</button>`:''}</div></section></div></details>`+oia(bk,ch)};
 document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-rg'))OPEN=t.open},true);
 window.RGUIDE={html,genre:gen};
 })();
